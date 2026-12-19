@@ -1450,9 +1450,17 @@
       state.streak = 0;
     }
 
-    function saveState() {
+    let hasPendingCloudSync = false;
+    let cloudSyncInFlight = false;
+    let hydratedUserId = null;
+
+    function saveState(opts = {}) {
       ensureDailyCounters();
       const key = getUserStorageKey(state.currentUser ? state.currentUser.id : null);
+      const pending = opts.synced ? false : (opts.pending !== undefined ? !!opts.pending : (isCloudConnected && !!state.currentUser));
+      if (isCloudConnected && state.currentUser) {
+        hasPendingCloudSync = pending;
+      }
       try {
         localStorage.setItem(key, JSON.stringify({
           words: state.words,
@@ -1462,7 +1470,9 @@
           srsDate: state.srsDate,
           flashcardFrontMode: state.flashcardFrontMode,
           streak: state.streak,
-          hidePinyin: state.hidePinyin
+          hidePinyin: state.hidePinyin,
+          pendingCloudSync: pending,
+          clearedByUser: state.words.length === 0
         }));
         if (state.currentUser) localStorage.setItem(SESSION_KEY, state.currentUser.id);
         else localStorage.removeItem(SESSION_KEY);
@@ -4267,10 +4277,18 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         }
 
         supabaseClient.auth.onAuthStateChange(async (_event, session) => {
-          if (session && session.user) {
-            await hydrateCloudUser(session.user);
-          } else if (_event === 'SIGNED_OUT') {
+          if (_event === 'SIGNED_OUT') {
+            hydratedUserId = null;
+            hasPendingCloudSync = false;
             updateAdminNavVisibility();
+            return;
+          }
+          // Avoid overwriting unsynced local state on TOKEN_REFRESHED or duplicate INITIAL_SESSION
+          if (session && session.user) {
+            if (hydratedUserId === session.user.id && (_event === 'TOKEN_REFRESHED' || _event === 'INITIAL_SESSION' || _event === 'SIGNED_IN')) {
+              return;
+            }
+            await hydrateCloudUser(session.user);
           }
         });
       } catch (err) {
@@ -4281,8 +4299,10 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       }
     }
 
-    async function hydrateCloudUser(sbUser) {
+    async function hydrateCloudUser(sbUser, force = false) {
       if (!supabaseClient || !sbUser) return;
+      if (!force && hydratedUserId === sbUser.id) return;
+      hydratedUserId = sbUser.id;
       state.currentUser = {
         id: sbUser.id,
         name: (sbUser.user_metadata && (sbUser.user_metadata.full_name || sbUser.user_metadata.name)) || sbUser.email.split('@')[0],
@@ -4290,6 +4310,13 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         role: 'user'
       };
       updateHeaderUserUI();
+
+      // Read local cache for this cloud user to rescue any words that didn't finish syncing before reload
+      let localCache = null;
+      try {
+        const rawLocal = localStorage.getItem(getUserStorageKey(sbUser.id));
+        if (rawLocal) localCache = JSON.parse(rawLocal);
+      } catch (e) {}
 
       try {
         const { data: prof } = await supabaseClient.from('profiles').select('*').eq('id', sbUser.id).maybeSingle();
@@ -4299,76 +4326,155 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           state.currentUser.role = prof.role || 'user';
         }
         updateAdminNavVisibility();
-        const { data: cloudWords } = await supabaseClient.from('words').select('*').eq('user_id', sbUser.id).order('created_at', { ascending: false });
-        if (Array.isArray(cloudWords) && cloudWords.length > 0) {
-          state.words = cloudWords.map(w => normalizeWordSrs(w));
+
+        const { data: cloudWords, error: fetchErr } = await supabaseClient
+          .from('words')
+          .select('*')
+          .eq('user_id', sbUser.id)
+          .order('created_at', { ascending: false });
+
+        if (fetchErr) {
+          console.error('HanziLab cloud fetch error:', fetchErr);
+          showToast('Не удалось загрузить словарь из облака: ' + fetchErr.message);
+          return;
+        }
+
+        const safeCloud = Array.isArray(cloudWords) ? cloudWords.map(w => normalizeWordSrs(w)) : [];
+
+        if (localCache && localCache.pendingCloudSync && Array.isArray(localCache.words) && localCache.words.length > 0) {
+          // Merge unsynced local words with cloud words so nothing imported is ever lost on refresh
+          const cloudIds = new Set(safeCloud.map(w => w.id));
+          const cloudHanzi = new Set(safeCloud.map(w => w.hanzi));
+          const unsyncedLocal = localCache.words
+            .map(w => normalizeWordSrs(w))
+            .filter(w => w.hanzi && !cloudIds.has(w.id) && !cloudHanzi.has(w.hanzi));
+          state.words = [...unsyncedLocal, ...safeCloud];
           resetSrsQueue();
+          if (unsyncedLocal.length > 0) {
+            await syncAllWordsToCloud();
+          } else {
+            _origSaveState({ synced: true });
+          }
+        } else if (safeCloud.length > 0) {
+          state.words = safeCloud;
+          resetSrsQueue();
+          _origSaveState({ synced: true });
+        } else if (localCache && localCache.clearedByUser) {
+          // User explicitly cleared their dictionary; do not resurrect starter words
+          state.words = [];
+          resetSrsQueue();
+          _origSaveState({ synced: true });
         } else {
           // Seed starter words for brand-new cloud user
+          if (state.words.length === 0) {
+            state.words = STARTER_WORDS.map(w => normalizeWordSrs({ ...w }));
+          }
           await syncAllWordsToCloud();
         }
+
+        document.getElementById('nav-word-count').textContent = state.words.length;
         if (state.activeTab === 'dictionary') renderDictionary();
         if (state.activeTab === 'trainers') renderTrainer();
+        if (state.activeTab === 'sentences') renderSentenceChips();
         if (state.activeTab === 'progress') renderProgress();
         if (state.activeTab === 'admin') renderAdminDashboard();
       } catch (e) {
+        console.error('HanziLab hydrateCloudUser error:', e);
         updateAdminNavVisibility();
       }
     }
 
-    async function syncAllWordsToCloud() {
-      if (!isCloudConnected || !supabaseClient || !state.currentUser) return;
+    async function syncAllWordsToCloud(wordsSubset = null) {
+      if (!isCloudConnected || !supabaseClient || !state.currentUser) {
+        return { ok: true, localOnly: true };
+      }
+      cloudSyncInFlight = true;
       try {
         const uid = state.currentUser.id;
         const prefix = `${uid.slice(0, 8)}_`;
-        const rows = state.words.map(w => {
+        const sourceList = Array.isArray(wordsSubset) ? wordsSubset : state.words;
+        const validStatuses = new Set(['new', 'learning', 'mastered', 'hard']);
+        const byId = new Map();
+
+        sourceList.forEach((w, idx) => {
+          if (!w || !String(w.hanzi || '').trim()) return;
           normalizeWordSrs(w);
-          const rowId = String(w.id).startsWith(prefix) ? String(w.id) : `${prefix}${w.id}`;
+          const rawId = w.id ? String(w.id) : `w_${Date.now()}_${idx}`;
+          const rowId = rawId.startsWith(prefix) ? rawId : `${prefix}${rawId}`;
           w.id = rowId;
-          return {
+          byId.set(rowId, {
             id: rowId,
             user_id: uid,
-            hanzi: w.hanzi,
-            pinyin: w.pinyin || '',
-            ru: w.ru || '',
-            en: w.en || '',
-            pos: w.pos || 'other',
-            measure: w.measure || '',
-            tag: w.tag || '',
-            note: w.note || '',
+            hanzi: String(w.hanzi).trim(),
+            pinyin: String(w.pinyin || ''),
+            ru: String(w.ru || ''),
+            en: String(w.en || ''),
+            pos: String(w.pos || 'other'),
+            measure: String(w.measure || ''),
+            tag: String(w.tag || ''),
+            note: String(w.note || ''),
             meanings: Array.isArray(w.meanings) ? w.meanings : [],
-            status: w.status || 'new',
-            mistakes: w.mistakes || 0,
-            reviews: w.reviews || 0,
-            srs_interval: w.srsInterval || 0,
-            srs_ease: w.srsEase || 2.5,
-            srs_reps: w.srsReps || 0,
-            srs_lapses: w.srsLapses || 0,
+            status: validStatuses.has(w.status) ? w.status : 'new',
+            mistakes: Number.isFinite(Number(w.mistakes)) ? Math.max(0, Math.round(Number(w.mistakes))) : 0,
+            reviews: Number.isFinite(Number(w.reviews)) ? Math.max(0, Math.round(Number(w.reviews))) : 0,
+            srs_interval: Number.isFinite(Number(w.srsInterval)) ? Number(w.srsInterval) : 0,
+            srs_ease: Number.isFinite(Number(w.srsEase)) ? Math.min(3.2, Math.max(1.3, Number(w.srsEase))) : 2.5,
+            srs_reps: Number.isFinite(Number(w.srsReps)) ? Math.max(0, Math.round(Number(w.srsReps))) : 0,
+            srs_lapses: Number.isFinite(Number(w.srsLapses)) ? Math.max(0, Math.round(Number(w.srsLapses))) : 0,
             srs_next_review: w.srsNextReview || null,
             srs_last_review: w.srsLastReview || null,
             updated_at: new Date().toISOString()
-          };
+          });
         });
-        if (rows.length > 0) {
-          await supabaseClient.from('words').upsert(rows, { onConflict: 'id' });
+
+        const rows = Array.from(byId.values());
+        const CHUNK_SIZE = 150;
+        for (let i = 0; i < rows.length; i += CHUNK_SIZE) {
+          const chunk = rows.slice(i, i + CHUNK_SIZE);
+          const { error: upErr } = await supabaseClient.from('words').upsert(chunk, { onConflict: 'id' });
+          if (upErr) {
+            console.error('Supabase words upsert error:', upErr);
+            showToast('Ошибка сохранения слов в облако: ' + upErr.message);
+            return { ok: false, error: upErr.message };
+          }
         }
-        await supabaseClient.from('profiles').update({
+
+        const { error: profErr } = await supabaseClient.from('profiles').update({
           reviews_today: state.reviewsToday,
           streak: state.streak,
           last_active_at: new Date().toISOString()
         }).eq('id', uid);
-      } catch (e) {}
+        if (profErr) {
+          console.error('Supabase profile update error:', profErr);
+        }
+
+        _origSaveState({ synced: true });
+        return { ok: true, count: rows.length };
+      } catch (e) {
+        console.error('syncAllWordsToCloud exception:', e);
+        showToast('Не удалось сохранить слова в облако (проверь интернет)');
+        return { ok: false, error: e && e.message ? e.message : 'network error' };
+      } finally {
+        cloudSyncInFlight = false;
+      }
     }
 
     // Wrap saveState so every local mutation also pushes to Supabase when connected
     const _origSaveState = saveState;
-    saveState = function() {
-      _origSaveState();
-      if (isCloudConnected && supabaseClient && state.currentUser) {
+    saveState = function(opts = {}) {
+      _origSaveState(opts);
+      if (isCloudConnected && supabaseClient && state.currentUser && !opts.skipCloud) {
         clearTimeout(window._cloudSyncTimer);
-        window._cloudSyncTimer = setTimeout(() => { syncAllWordsToCloud(); }, 600);
+        window._cloudSyncTimer = setTimeout(() => { syncAllWordsToCloud(); }, 250);
       }
     };
+
+    window.addEventListener('beforeunload', (e) => {
+      if (cloudSyncInFlight || hasPendingCloudSync) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
 
     async function renderAdminDashboard() {
       updateCloudStatusPill();
@@ -4758,12 +4864,16 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
       document.getElementById('imp-download-xlsx-template').addEventListener('click', downloadExcelTemplate);
 
-      document.getElementById('confirm-import-btn').addEventListener('click', () => {
+      document.getElementById('confirm-import-btn').addEventListener('click', async () => {
+        const btn = document.getElementById('confirm-import-btn');
         const fresh = importDraftRows.filter(r => !r.isDuplicate);
         if (fresh.length === 0) return;
+
+        const addedWords = [];
+        const baseTs = Date.now();
         fresh.forEach((r, i) => {
-          state.words.unshift({
-            id: 'imp_' + Date.now() + '_' + i,
+          const w = normalizeWordSrs({
+            id: `imp_${baseTs}_${i}_${Math.random().toString(36).slice(2, 6)}`,
             hanzi: r.hanzi,
             pinyin: r.pinyin,
             ru: r.ru,
@@ -4776,18 +4886,43 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
             mistakes: 0,
             reviews: 0
           });
+          state.words.unshift(w);
+          addedWords.push(w);
         });
-        saveState();
+
+        resetSrsQueue();
+        saveState({ skipCloud: true, pending: true });
+
+        if (isCloudConnected && supabaseClient && state.currentUser) {
+          btn.disabled = true;
+          const prevLabel = btn.textContent;
+          btn.textContent = `Сохраняем в облако (${addedWords.length})...`;
+          const res = await syncAllWordsToCloud(addedWords);
+          btn.disabled = false;
+          btn.textContent = prevLabel;
+          if (!res.ok) {
+            // Keep locally with pendingCloudSync=true so user sees the words & error clearly
+            closeImportModal();
+            if (state.activeTab === 'dictionary') renderDictionary();
+            if (state.activeTab === 'progress') renderProgress();
+            if (state.activeTab === 'sentences') renderSentenceChips();
+            document.getElementById('nav-word-count').textContent = state.words.length;
+            return;
+          }
+        }
+
         closeImportModal();
         if (state.activeTab === 'dictionary') renderDictionary();
         if (state.activeTab === 'progress') renderProgress();
         if (state.activeTab === 'sentences') renderSentenceChips();
         document.getElementById('nav-word-count').textContent = state.words.length;
-        showToast(`Импортировано новых слов: ${fresh.length}`);
+        showToast(isCloudConnected && state.currentUser
+          ? `Импортировано и сохранено в облако: ${fresh.length}`
+          : `Импортировано новых слов: ${fresh.length}`);
       });
 
       // Word form submit
-      document.getElementById('word-form').addEventListener('submit', (e) => {
+      document.getElementById('word-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = document.getElementById('wf-id').value;
         const hanzi = document.getElementById('wf-hanzi').value.trim();
@@ -4801,21 +4936,28 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         const note = document.getElementById('wf-note').value.trim();
         const meanings = readExtraMeaningsFromForm();
 
+        let targetWord = null;
         if (id) {
-          const w = state.words.find(x => x.id === id);
-          if (w) Object.assign(w, { hanzi, pinyin, ru, en, pos, measure, tag, note, meanings });
-          showToast(`Обновлено: ${hanzi}`);
+          targetWord = state.words.find(x => x.id === id);
+          if (targetWord) Object.assign(targetWord, { hanzi, pinyin, ru, en, pos, measure, tag, note, meanings });
         } else {
-          state.words.unshift({
-            id: 'w_' + Date.now(),
+          targetWord = normalizeWordSrs({
+            id: `w_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
             hanzi, pinyin, ru, en, pos, measure, tag, note, meanings,
             status: 'new', mistakes: 0, reviews: 0
           });
-          showToast(`Добавлено в словарь: ${hanzi}`);
+          state.words.unshift(targetWord);
         }
-        saveState();
+        resetSrsQueue();
+        saveState({ skipCloud: true, pending: true });
         closeWordModal();
         renderDictionary();
+        if (isCloudConnected && supabaseClient && state.currentUser && targetWord) {
+          const res = await syncAllWordsToCloud([targetWord]);
+          if (res.ok) showToast(id ? `Обновлено и сохранено: ${hanzi}` : `Добавлено в облако: ${hanzi}`);
+        } else {
+          showToast(id ? `Обновлено: ${hanzi}` : `Добавлено в словарь: ${hanzi}`);
+        }
       });
 
       // Trainer mode & scope
@@ -4942,17 +5084,18 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => {
+        reader.onload = async () => {
           try {
             const arr = JSON.parse(reader.result);
             if (!Array.isArray(arr)) throw new Error();
-            let count = 0;
+            const addedWords = [];
+            const baseTs = Date.now();
             arr.forEach((item, i) => {
-              if (item.hanzi && item.pinyin && !state.words.some(w => w.hanzi === item.hanzi)) {
-                state.words.unshift({
-                  id: 'imp_' + Date.now() + '_' + i,
+              if (item.hanzi && !state.words.some(w => w.hanzi === item.hanzi)) {
+                const w = normalizeWordSrs({
+                  id: `imp_${baseTs}_${i}_${Math.random().toString(36).slice(2, 6)}`,
                   hanzi: item.hanzi,
-                  pinyin: item.pinyin,
+                  pinyin: item.pinyin || '',
                   ru: item.ru || '',
                   en: item.en || '',
                   pos: item.pos || 'other',
@@ -4963,13 +5106,22 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                   mistakes: item.mistakes || 0,
                   reviews: item.reviews || 0
                 });
-                count++;
+                state.words.unshift(w);
+                addedWords.push(w);
               }
             });
-            saveState();
+            resetSrsQueue();
+            saveState({ skipCloud: true, pending: true });
             renderProgress();
+            if (state.activeTab === 'dictionary') renderDictionary();
             document.getElementById('nav-word-count').textContent = state.words.length;
-            showToast(`Импортировано новых слов: ${count}`);
+            if (isCloudConnected && supabaseClient && state.currentUser && addedWords.length > 0) {
+              showToast(`Сохраняем в облако (${addedWords.length})...`);
+              const res = await syncAllWordsToCloud(addedWords);
+              if (res.ok) showToast(`Импортировано и сохранено в облако: ${addedWords.length}`);
+            } else {
+              showToast(`Импортировано новых слов: ${addedWords.length}`);
+            }
           } catch (err) {
             showToast('Не удалось прочитать JSON-файл');
           }
@@ -5143,9 +5295,12 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
       document.getElementById('prof-logout-btn').addEventListener('click', async () => {
         if (isCloudConnected && supabaseClient) { try { await supabaseClient.auth.signOut(); } catch (e) {} }
+        hydratedUserId = null;
+        hasPendingCloudSync = false;
         state.currentUser = null;
         try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
         loadState();
+        resetSrsQueue();
         updateHeaderUserUI();
         updateAdminNavVisibility();
         closeAuthModal();
