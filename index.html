@@ -69,7 +69,7 @@
       perspective: 1200px;
     }
     .flashcard-inner {
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
       transform-style: preserve-3d;
     }
     .flashcard-inner.flipped {
@@ -81,6 +81,70 @@
     }
     .flashcard-back {
       transform: rotateY(180deg);
+    }
+
+    /* Clean Flashcard Stage, Chinese Seal Stamp 「会」 & Round Animations */
+    .fc-card-stage {
+      position: relative;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      will-change: transform, opacity;
+    }
+    .fc-card-stage.fc-enter {
+      animation: fcCardEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .fc-card-stage.fc-stamp-impact {
+      transform: scale(0.982);
+    }
+    .fc-card-stage.fc-exit-know {
+      transform: translateX(115px) rotate(5.5deg) scale(0.96);
+      opacity: 0;
+    }
+    .fc-card-stage.fc-exit-again {
+      transform: translateX(-95px) rotate(-4.5deg) scale(0.97);
+      opacity: 0;
+    }
+    @keyframes fcCardEnter {
+      from { opacity: 0; transform: translateY(10px) scale(0.975); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .fc-seal-stamp {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(2.15) rotate(-18deg);
+    }
+    .fc-seal-stamp.stamped {
+      animation: fcSealSlam 0.32s cubic-bezier(0.2, 0.92, 0.3, 1.06) forwards;
+    }
+    .fc-seal-char {
+      font-family: 'Kaiti SC', 'STKaiti', 'KaiTi', 'Songti SC', 'Noto Serif SC', 'Noto Sans SC', serif;
+    }
+    @keyframes fcSealSlam {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(2.2) rotate(-20deg); }
+      46% { opacity: 0.96; transform: translate(-50%, -50%) scale(0.93) rotate(-8deg); }
+      74% { opacity: 0.93; transform: translate(-50%, -50%) scale(1.02) rotate(-9deg); }
+      100% { opacity: 0.92; transform: translate(-50%, -50%) scale(1) rotate(-9deg); }
+    }
+
+    @keyframes fcPopIn {
+      0% { transform: scale(0.75); opacity: 0.3; }
+      65% { transform: scale(1.16); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .fc-pop {
+      animation: fcPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes fcHintFade {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fc-hint-fade {
+      animation: fcHintFade 0.18s ease both;
     }
 
     .token-chip {
@@ -322,7 +386,7 @@
             <option value="hard">Только сложные</option>
             <option value="selected">Выбранные в словаре</option>
           </select>
-          <div class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-1">
+          <div id="trainer-streak-badge" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-1">
             <i data-lucide="flame" class="w-3.5 h-3.5"></i>
             <span>Серия: <span id="trainer-streak">0</span></span>
           </div>
@@ -1367,6 +1431,8 @@
       dailyNewLimit: 10,
       srsDate: todayDateKey(),
       flashcardFrontMode: 'hanzi', // 'hanzi' | 'audio' | 'meaning'
+      fcRoundSize: 7,
+      fcSoundEnabled: true,
       streak: 0,
       hidePinyin: false,
       activeTab: 'dictionary',
@@ -1436,6 +1502,8 @@
             state.newTodayCount = parsed.newTodayCount || 0;
             state.dailyNewLimit = parsed.dailyNewLimit != null ? Number(parsed.dailyNewLimit) : 10;
             state.flashcardFrontMode = parsed.flashcardFrontMode || 'hanzi';
+            state.fcRoundSize = [5, 7, 10].includes(Number(parsed.fcRoundSize)) ? Number(parsed.fcRoundSize) : 7;
+            state.fcSoundEnabled = parsed.fcSoundEnabled !== undefined ? !!parsed.fcSoundEnabled : true;
             state.streak = parsed.streak || 0;
             state.hidePinyin = !!parsed.hidePinyin;
             ensureDailyCounters();
@@ -1469,6 +1537,8 @@
           dailyNewLimit: state.dailyNewLimit,
           srsDate: state.srsDate,
           flashcardFrontMode: state.flashcardFrontMode,
+          fcRoundSize: state.fcRoundSize,
+          fcSoundEnabled: state.fcSoundEnabled,
           streak: state.streak,
           hidePinyin: state.hidePinyin,
           pendingCloudSync: pending,
@@ -1854,6 +1924,11 @@
         tab = 'dictionary';
       }
       state.activeTab = tab;
+      if (typeof trainerSession !== 'undefined') {
+        trainerSession.isAnimating = false;
+        trainerSession.animToken += 1;
+        trainerSession.settingsOpen = false;
+      }
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       const panel = document.getElementById(`tab-${tab}`);
       if (panel) panel.classList.remove('hidden');
@@ -2609,9 +2684,23 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       index: 0,
       flipped: false,
       pool: [],
-      // SRS session queue & in-session relearn tracking
-      srsQueue: null, // array of word IDs
+      // SRS session queue, mini-rounds & in-session relearn tracking
+      srsQueue: null, // remaining unpassed word IDs
       relearnIds: new Set(),
+      roundIds: [],
+      roundQueue: [],
+      roundStatus: {}, // { [wordId]: 'pending' | 'relearn' | 'done' }
+      roundMissedIds: new Set(),
+      roundCompleted: false,
+      roundNumber: 1,
+      settingsOpen: false,
+      hintUsed: false,
+      cardShownAt: 0,
+      flippedAt: null,
+      cardNonce: 0,
+      activeCardKey: null,
+      isAnimating: false,
+      animToken: 0,
       lastSpokenCardId: null,
       // Tone trainer state
       toneChoices: [],
@@ -2625,6 +2714,109 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       matchSelectedLeft: null,
       matchMatchedIds: []
     };
+
+    // Subtle procedural sound effects for Chinese seal stamp & round completion (Web Audio API)
+    let _fcAudioCtx = null;
+    function getFcAudioCtx() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!_fcAudioCtx) _fcAudioCtx = new Ctx();
+        if (_fcAudioCtx.state === 'suspended') _fcAudioCtx.resume().catch(() => {});
+        return _fcAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playStampSound() {
+      if (!state.fcSoundEnabled) return;
+      try {
+        const ctx = getFcAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        // 1. Soft wooden/ink chop thump
+        const thumpOsc = ctx.createOscillator();
+        const thumpGain = ctx.createGain();
+        thumpOsc.type = 'sine';
+        thumpOsc.frequency.setValueAtTime(165, now);
+        thumpOsc.frequency.exponentialRampToValueAtTime(52, now + 0.085);
+        thumpGain.gain.setValueAtTime(0.001, now);
+        thumpGain.gain.linearRampToValueAtTime(0.22, now + 0.008);
+        thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        thumpOsc.connect(thumpGain);
+        thumpGain.connect(ctx.destination);
+        thumpOsc.start(now);
+        thumpOsc.stop(now + 0.12);
+
+        // 2. Gentle warm chime right after impact
+        const chimeOsc = ctx.createOscillator();
+        const chimeGain = ctx.createGain();
+        chimeOsc.type = 'triangle';
+        chimeOsc.frequency.setValueAtTime(659.25, now + 0.045); // E5
+        chimeGain.gain.setValueAtTime(0.001, now + 0.045);
+        chimeGain.gain.linearRampToValueAtTime(0.055, now + 0.065);
+        chimeGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+        chimeOsc.connect(chimeGain);
+        chimeGain.connect(ctx.destination);
+        chimeOsc.start(now + 0.045);
+        chimeOsc.stop(now + 0.3);
+      } catch (e) {}
+    }
+
+    function playAgainSound() {
+      if (!state.fcSoundEnabled) return;
+      try {
+        const ctx = getFcAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(195, now + 0.09);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.06, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } catch (e) {}
+    }
+
+    function playRoundCompleteSound() {
+      if (!state.fcSoundEnabled) return;
+      try {
+        const ctx = getFcAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        // Soft Chinese pentatonic uplift: C5 - E5 - G5 - A5
+        const notes = [523.25, 659.25, 783.99, 880.0];
+        notes.forEach((freq, idx) => {
+          const t = now + idx * 0.085;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.075, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.44);
+        });
+      } catch (e) {}
+    }
+
+    function pluralWordsRu(n) {
+      const mod10 = Math.abs(n) % 10;
+      const mod100 = Math.abs(n) % 100;
+      if (mod10 === 1 && mod100 !== 11) return 'слово';
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'слова';
+      return 'слов';
+    }
 
     // --- FSRS-inspired Adaptive Spaced Repetition Engine ---
     function formatIntervalRu(days) {
@@ -2756,7 +2948,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       if (!Array.isArray(trainerSession.srsQueue)) {
         trainerSession.srsQueue = buildSrsQueue();
         trainerSession.relearnIds = new Set();
-      } else {
+      } else if (trainerSession.srsQueue.some(id => !validIds.has(id))) {
         trainerSession.srsQueue = trainerSession.srsQueue.filter(id => validIds.has(id));
       }
       return trainerSession.srsQueue;
@@ -2765,15 +2957,123 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     function resetSrsQueue() {
       trainerSession.srsQueue = null;
       trainerSession.relearnIds = new Set();
+      trainerSession.roundIds = [];
+      trainerSession.roundQueue = [];
+      trainerSession.roundStatus = {};
+      trainerSession.roundMissedIds = new Set();
+      trainerSession.roundCompleted = false;
+      trainerSession.roundNumber = 1;
       trainerSession.flipped = false;
+      trainerSession.hintUsed = false;
+      trainerSession.cardShownAt = 0;
+      trainerSession.flippedAt = null;
+      trainerSession.cardNonce += 1;
+      trainerSession.activeCardKey = null;
+      trainerSession.isAnimating = false;
+      trainerSession.animToken += 1;
       trainerSession.lastSpokenCardId = null;
+    }
+
+    function ensureFlashcardRound() {
+      const queue = ensureSrsQueue();
+      const validIds = new Set(state.words.map(w => w.id));
+      if (!Array.isArray(trainerSession.roundIds)) trainerSession.roundIds = [];
+      if (!Array.isArray(trainerSession.roundQueue)) trainerSession.roundQueue = [];
+      if (trainerSession.roundIds.some(id => !validIds.has(id))) {
+        trainerSession.roundIds = trainerSession.roundIds.filter(id => validIds.has(id));
+      }
+      if (trainerSession.roundQueue.some(id => !validIds.has(id))) {
+        trainerSession.roundQueue = trainerSession.roundQueue.filter(id => validIds.has(id));
+      }
+
+      // If round isn't completed and has no active words, pull a fresh mini-round from queue
+      if (!trainerSession.roundCompleted && trainerSession.roundQueue.length === 0) {
+        if (queue.length === 0) {
+          trainerSession.roundIds = [];
+          trainerSession.roundStatus = {};
+          return [];
+        }
+        const roundSize = Math.max(1, Number(state.fcRoundSize) || 7);
+        const batch = queue.slice(0, roundSize);
+        trainerSession.roundIds = [...batch];
+        trainerSession.roundQueue = [...batch];
+        trainerSession.roundStatus = {};
+        batch.forEach(id => { trainerSession.roundStatus[id] = 'pending'; });
+        trainerSession.roundMissedIds = new Set();
+        trainerSession.relearnIds = new Set();
+        trainerSession.roundCompleted = false;
+        trainerSession.flipped = false;
+        trainerSession.hintUsed = false;
+        trainerSession.lastSpokenCardId = null;
+      }
+      return trainerSession.roundQueue;
+    }
+
+    function startNextFlashcardRound() {
+      trainerSession.roundCompleted = false;
+      trainerSession.roundNumber = (trainerSession.roundNumber || 1) + 1;
+      trainerSession.roundIds = [];
+      trainerSession.roundQueue = [];
+      trainerSession.roundStatus = {};
+      trainerSession.roundMissedIds = new Set();
+      trainerSession.relearnIds = new Set();
+      trainerSession.flipped = false;
+      trainerSession.hintUsed = false;
+      trainerSession.cardNonce += 1;
+      trainerSession.activeCardKey = null;
+      trainerSession.isAnimating = false;
+      trainerSession.animToken += 1;
+      trainerSession.lastSpokenCardId = null;
+      renderTrainer();
+    }
+
+    function toggleFlashcardSettings(event) {
+      if (event) event.stopPropagation();
+      trainerSession.settingsOpen = !trainerSession.settingsOpen;
+      const pop = document.getElementById('fc-settings-popover');
+      const btn = document.getElementById('fc-settings-btn');
+      if (pop) pop.classList.toggle('hidden', !trainerSession.settingsOpen);
+      if (btn) {
+        btn.classList.toggle('border-stone-400', trainerSession.settingsOpen);
+        btn.classList.toggle('text-stone-900', trainerSession.settingsOpen);
+        btn.classList.toggle('bg-stone-100', trainerSession.settingsOpen);
+      }
+    }
+
+    function closeFlashcardSettings() {
+      if (!trainerSession.settingsOpen) return;
+      trainerSession.settingsOpen = false;
+      const pop = document.getElementById('fc-settings-popover');
+      const btn = document.getElementById('fc-settings-btn');
+      if (pop) pop.classList.add('hidden');
+      if (btn) {
+        btn.classList.remove('border-stone-400', 'text-stone-900', 'bg-stone-100');
+      }
     }
 
     function setFlashcardFrontMode(mode) {
       state.flashcardFrontMode = mode;
       trainerSession.flipped = false;
       trainerSession.lastSpokenCardId = null;
+      trainerSession.isAnimating = false;
+      trainerSession.animToken += 1;
       saveState();
+      renderTrainer();
+    }
+
+    function setFlashcardRoundSize(size) {
+      const n = Number(size);
+      if (![5, 7, 10].includes(n)) return;
+      state.fcRoundSize = n;
+      saveState();
+      resetSrsQueue();
+      renderTrainer();
+    }
+
+    function toggleFlashcardSound() {
+      state.fcSoundEnabled = !state.fcSoundEnabled;
+      saveState();
+      if (state.fcSoundEnabled) playStampSound();
       renderTrainer();
     }
 
@@ -2821,6 +3121,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       const scopeSel = document.getElementById('trainer-scope');
       if (scopeSel && scopeSel.value !== state.trainerScope) scopeSel.value = state.trainerScope;
       document.getElementById('trainer-streak').textContent = state.streak;
+      const streakBadge = document.getElementById('trainer-streak-badge');
+      if (streakBadge) streakBadge.classList.toggle('hidden', state.trainerMode === 'flashcards');
       document.querySelectorAll('.trainer-mode-btn').forEach(btn => {
         const active = btn.dataset.mode === state.trainerMode;
         btn.className = active
@@ -2851,71 +3153,186 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       lucide.createIcons();
     }
 
-    // --- 6A. SRS FLASHCARDS (All 5 Pro Upgrades) ---
-    function renderFlashcardTrainer(arena) {
-      const queue = ensureSrsQueue();
-      const stats = getSrsDailyStats();
-      const frontMode = state.flashcardFrontMode || 'hanzi';
-      const relearnCount = trainerSession.relearnIds.size;
+    // --- 6A. SRS FLASHCARDS (Clean Quizlet-light UI + Red Seal 「会」 + Mini-Rounds) ---
+    function buildFlashcardSettingsPopoverHtml(queueLen, stats, frontMode) {
+      const roundSize = Number(state.fcRoundSize) || 7;
+      const soundOn = !!state.fcSoundEnabled;
+      return `
+        <div id="fc-settings-wrap" class="relative shrink-0">
+          <button id="fc-settings-btn" type="button" onclick="toggleFlashcardSettings(event)" title="Настройки карточек" aria-label="Настройки карточек" class="w-9 h-9 rounded-full bg-white border border-stone-200 hover:border-stone-300 text-stone-500 hover:text-stone-800 flex items-center justify-center transition shadow-2xs ${trainerSession.settingsOpen ? 'border-stone-400 text-stone-900 bg-stone-100' : ''}">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
 
-      const topControlsHtml = `
-        <div class="bg-white rounded-2xl border border-stone-200 p-3.5 shadow-xs space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-1 rounded-lg bg-red-50 text-[#C83E37] font-semibold">Осталось: ${queue.length}</span>
-              <span class="px-2.5 py-1 rounded-lg bg-stone-100 text-stone-700">Повторов: <b>${stats.dueReviews.length}</b></span>
-              <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700">Новых: <b>${state.newTodayCount}</b> / ${state.dailyNewLimit === 0 ? '∞' : state.dailyNewLimit}</span>
-              ${relearnCount > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-medium">На закреплении: ${relearnCount}</span>` : ''}
+          <div id="fc-settings-popover" onclick="event.stopPropagation()" class="${trainerSession.settingsOpen ? '' : 'hidden'} absolute right-0 top-11 w-[290px] sm:w-[320px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl border border-stone-200 shadow-xl shadow-stone-900/10 p-4 z-30 space-y-4 text-left">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wide text-stone-500">Настройки карточек</span>
+              <button type="button" onclick="closeFlashcardSettings()" class="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition" aria-label="Закрыть">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
             </div>
-            <label class="flex items-center gap-1.5 text-stone-500">
-              <span>Новых/день:</span>
-              <select onchange="setDailyNewLimit(this.value)" class="px-2 py-1 rounded-lg border border-stone-200 bg-white text-stone-800 font-medium text-xs focus:outline-none focus:border-[#C83E37]">
+
+            <!-- Quiet Daily Stats -->
+            <div class="grid grid-cols-3 gap-1.5 text-center">
+              <div class="rounded-xl bg-stone-50 border border-stone-100 py-2 px-1">
+                <div class="text-sm font-bold text-[#C83E37] tabular-nums">${queueLen}</div>
+                <div class="text-[10px] text-stone-500">Осталось</div>
+              </div>
+              <div class="rounded-xl bg-stone-50 border border-stone-100 py-2 px-1">
+                <div class="text-sm font-bold text-stone-800 tabular-nums">${stats.dueReviews.length}</div>
+                <div class="text-[10px] text-stone-500">Повторов</div>
+              </div>
+              <div class="rounded-xl bg-stone-50 border border-stone-100 py-2 px-1">
+                <div class="text-sm font-bold text-sky-700 tabular-nums">${state.newTodayCount}/${state.dailyNewLimit === 0 ? '∞' : state.dailyNewLimit}</div>
+                <div class="text-[10px] text-stone-500">Новых</div>
+              </div>
+            </div>
+
+            <!-- Front side mode -->
+            <div class="space-y-1.5">
+              <div class="text-xs font-medium text-stone-600">Лицевая сторона</div>
+              <div class="grid grid-cols-3 gap-1 bg-stone-100 p-1 rounded-xl">
+                <button type="button" onclick="setFlashcardFrontMode('hanzi')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold transition ${frontMode === 'hanzi' ? 'bg-white text-stone-900 shadow-2xs' : 'text-stone-500 hover:text-stone-800'}">Иероглиф</button>
+                <button type="button" onclick="setFlashcardFrontMode('audio')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold transition ${frontMode === 'audio' ? 'bg-white text-stone-900 shadow-2xs' : 'text-stone-500 hover:text-stone-800'}">На слух</button>
+                <button type="button" onclick="setFlashcardFrontMode('meaning')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold transition ${frontMode === 'meaning' ? 'bg-white text-stone-900 shadow-2xs' : 'text-stone-500 hover:text-stone-800'}">Перевод</button>
+              </div>
+            </div>
+
+            <!-- Round size -->
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-stone-600">Слов в раунде</span>
+              <div class="flex items-center gap-1 bg-stone-100 p-0.5 rounded-xl">
+                ${[5, 7, 10].map(sz => `
+                  <button type="button" onclick="setFlashcardRoundSize(${sz})" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${roundSize === sz ? 'bg-white text-stone-900 shadow-2xs' : 'text-stone-500 hover:text-stone-800'}">${sz}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Daily new limit -->
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-stone-600">Новых в день</span>
+              <select onchange="setDailyNewLimit(this.value)" class="px-2.5 py-1 rounded-xl border border-stone-200 bg-white text-stone-800 font-semibold text-xs focus:outline-none focus:border-[#C83E37]">
                 <option value="5" ${state.dailyNewLimit === 5 ? 'selected' : ''}>5</option>
                 <option value="10" ${state.dailyNewLimit === 10 ? 'selected' : ''}>10</option>
                 <option value="15" ${state.dailyNewLimit === 15 ? 'selected' : ''}>15</option>
                 <option value="20" ${state.dailyNewLimit === 20 ? 'selected' : ''}>20</option>
                 <option value="0" ${state.dailyNewLimit === 0 ? 'selected' : ''}>Без лимита</option>
               </select>
-            </label>
-          </div>
+            </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100">
-            <span class="text-[11px] font-medium text-stone-500">Лицевая сторона:</span>
-            <div class="flex flex-wrap gap-1">
-              <button onclick="setFlashcardFrontMode('hanzi')" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${frontMode === 'hanzi' ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}">Иероглиф</button>
-              <button onclick="setFlashcardFrontMode('audio')" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${frontMode === 'audio' ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}">На слух</button>
-              <button onclick="setFlashcardFrontMode('meaning')" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${frontMode === 'meaning' ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}">Перевод → иероглиф</button>
+            <!-- Stamp sound toggle -->
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-100">
+              <span class="text-xs font-medium text-stone-600">Звук печати</span>
+              <button type="button" onclick="toggleFlashcardSound()" role="switch" aria-checked="${soundOn}" class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${soundOn ? 'bg-[#1F7A5C]' : 'bg-stone-300'}">
+                <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${soundOn ? 'translate-x-6' : 'translate-x-1'}"></span>
+              </button>
             </div>
           </div>
         </div>`;
+    }
 
-      // Daily SRS Queue Complete celebration!
-      if (queue.length === 0) {
+    function renderFlashcardTrainer(arena) {
+      const queue = ensureSrsQueue();
+      const roundQueue = ensureFlashcardRound();
+      const stats = getSrsDailyStats();
+      const frontMode = state.flashcardFrontMode || 'hanzi';
+      const settingsHtml = buildFlashcardSettingsPopoverHtml(queue.length, stats, frontMode);
+
+      // 1. Mini-round completed celebration (when more words remain in today's queue)
+      if (trainerSession.roundCompleted && queue.length > 0) {
+        const roundTotal = trainerSession.roundIds.length || 1;
+        const cleanFirstTry = Math.max(0, roundTotal - trainerSession.roundMissedIds.size);
+        const accuracyPct = Math.round((cleanFirstTry / roundTotal) * 100);
+        const nextBatchCount = Math.min(Number(state.fcRoundSize) || 7, queue.length);
+
+        arena.innerHTML = `
+          <div class="max-w-lg mx-auto space-y-4">
+            <div class="flex items-center justify-between gap-3 px-1">
+              <div class="flex items-center gap-2 flex-1 min-w-0">
+                <span class="text-lg select-none" aria-hidden="true">🍵</span>
+                <div class="flex items-center gap-1.5 flex-1 max-w-[260px]">
+                  ${trainerSession.roundIds.map(() => `<span class="flex-1 h-2 rounded-full bg-[#1F7A5C]"></span>`).join('')}
+                </div>
+                <span class="text-xs font-semibold text-[#1F7A5C] tabular-nums">${roundTotal}/${roundTotal}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${state.streak >= 3 ? `<span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-bold flex items-center gap-1 fc-pop">🔥 ${state.streak}</span>` : ''}
+                ${settingsHtml}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-stone-200/90 shadow-md shadow-stone-900/[0.04] p-7 sm:p-9 text-center space-y-5 fc-enter">
+              <div class="relative w-20 h-20 mx-auto flex items-center justify-center">
+                <div class="w-20 h-20 rounded-3xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-4xl select-none">🍵</div>
+                <div class="absolute -bottom-1.5 -right-1.5 w-9 h-9 rounded-lg border-2 border-[#C83E37] bg-[#FDF2F2] text-[#C83E37] fc-seal-char font-bold text-lg flex items-center justify-center -rotate-6 shadow-xs">会</div>
+              </div>
+
+              <div class="space-y-1.5">
+                <h3 class="text-2xl font-bold text-stone-900">Раунд пройден!</h3>
+                <p class="text-sm text-stone-500">Отличный темп — слова уже укладываются в память.</p>
+              </div>
+
+              <div class="inline-flex items-center divide-x divide-stone-200 bg-stone-50 border border-stone-200/70 rounded-2xl px-2 py-2.5">
+                <div class="px-5">
+                  <div class="text-xl font-bold text-stone-900 tabular-nums">${roundTotal}</div>
+                  <div class="text-[11px] text-stone-500">Закреплено</div>
+                </div>
+                <div class="px-5">
+                  <div class="text-xl font-bold text-[#1F7A5C] tabular-nums">${accuracyPct}%</div>
+                  <div class="text-[11px] text-stone-500">С первого раза</div>
+                </div>
+              </div>
+
+              <div class="pt-1 space-y-2.5">
+                <button type="button" onclick="startNextFlashcardRound()" class="w-full py-3.5 px-6 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white font-semibold text-base shadow-sm shadow-[#C83E37]/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                  <span>Ещё ${nextBatchCount} ${pluralWordsRu(nextBatchCount)}</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+                <div class="text-xs text-stone-400">
+                  Осталось в очереди: ${queue.length} ${pluralWordsRu(queue.length)}
+                </div>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      // 2. Daily SRS Queue Complete celebration!
+      if (queue.length === 0 || roundQueue.length === 0) {
         const nextScheduled = state.words
           .filter(w => w.srsNextReview && Date.parse(w.srsNextReview) > Date.now())
           .sort((a, b) => Date.parse(a.srsNextReview) - Date.parse(b.srsNextReview))[0];
         const nextHint = nextScheduled
-          ? `Ближайшее запланированное повторение: <b>${escapeHtml(nextScheduled.hanzi)}</b> (${formatIntervalRu((Date.parse(nextScheduled.srsNextReview) - Date.now()) / 86400000)}).`
+          ? `Ближайшее повторение: <b>${escapeHtml(nextScheduled.hanzi)}</b> (${formatIntervalRu((Date.parse(nextScheduled.srsNextReview) - Date.now()) / 86400000)}).`
           : 'Все слова в словаре уже пройдены на сегодня.';
 
         arena.innerHTML = `
-          <div class="max-w-xl mx-auto space-y-4">
-            ${topControlsHtml}
-            <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm p-8 text-center space-y-4">
-              <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 text-[#1F7A5C] flex items-center justify-center">
-                <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+          <div class="max-w-lg mx-auto space-y-4">
+            <div class="flex items-center justify-between gap-3 px-1">
+              <div class="flex items-center gap-2 text-xs font-semibold text-[#1F7A5C]">
+                <span class="text-lg">🍵</span>
+                <span>На сегодня всё готово</span>
               </div>
-              <div class="space-y-1">
-                <h3 class="text-xl font-bold text-stone-900">План на сегодня выполнен!</h3>
-                <p class="text-sm text-stone-600">Повторено сегодня: <b>${state.reviewsToday}</b> · Серия без ошибок: <b>${state.streak}</b></p>
-                <p class="text-xs text-stone-500 pt-1">${nextHint}</p>
+              <div class="flex items-center gap-2 shrink-0">
+                ${state.streak >= 3 ? `<span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-bold flex items-center gap-1">🔥 ${state.streak}</span>` : ''}
+                ${settingsHtml}
               </div>
-              <div class="flex flex-wrap justify-center gap-2 pt-2">
+            </div>
+
+            <div class="bg-white rounded-3xl border border-emerald-200/80 shadow-md shadow-stone-900/[0.04] p-7 sm:p-9 text-center space-y-5 fc-enter">
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-50 border border-emerald-200/70 text-[#1F7A5C] flex items-center justify-center text-3xl select-none">
+                🍵
+              </div>
+              <div class="space-y-1.5">
+                <h3 class="text-2xl font-bold text-stone-900">План на сегодня выполнен!</h3>
+                <p class="text-sm text-stone-600">Повторено сегодня: <b>${state.reviewsToday}</b>${state.streak >= 2 ? ` · Серия: <b>${state.streak}</b>` : ''}</p>
+                <p class="text-xs text-stone-400 pt-1">${nextHint}</p>
+              </div>
+              <div class="flex flex-col sm:flex-row justify-center gap-2.5 pt-1">
                 ${stats.allNew.length > 0 ? `
-                  <button onclick="addExtraNewCardsToday(5)" class="px-4 py-2.5 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] text-white text-xs sm:text-sm font-semibold transition">
+                  <button type="button" onclick="addExtraNewCardsToday(5)" class="px-5 py-3 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white text-sm font-semibold shadow-sm shadow-[#C83E37]/20 transition active:scale-[0.98]">
                     Взять ещё +5 новых слов
                   </button>` : ''}
-                <button onclick="switchToFreePracticeAll()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs sm:text-sm font-semibold transition">
+                <button type="button" onclick="switchToFreePracticeAll()" class="px-5 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-sm font-semibold transition active:scale-[0.98]">
                   Повторить все слова свободно
                 </button>
               </div>
@@ -2924,24 +3341,28 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         return;
       }
 
-      const w = state.words.find(x => x.id === queue[0]);
+      // 3. Active Flashcard in Mini-Round
+      const currentId = roundQueue[0];
+      const w = state.words.find(x => x.id === currentId);
       if (!w) {
-        trainerSession.srsQueue.shift();
+        trainerSession.roundQueue.shift();
         renderFlashcardTrainer(arena);
         return;
       }
       normalizeWordSrs(w);
-      const sm = statusMeta(w.status);
-      const diff = wordDifficultyBadge(w);
       const isRelearn = trainerSession.relearnIds.has(w.id);
 
-      // Compute exact next-interval preview for each of the 4 SRS ratings
-      const prevAgain = formatIntervalRu(computeSrsNext(w, 'again').interval);
-      const prevHard = formatIntervalRu(computeSrsNext(w, 'hard').interval);
-      const prevGood = formatIntervalRu(computeSrsNext(w, 'good').interval);
-      const prevEasy = formatIntervalRu(computeSrsNext(w, 'easy').interval);
+      // Track timing & hint per unique card presentation
+      const cardKey = `${trainerSession.cardNonce}_${w.id}`;
+      const isFreshCard = trainerSession.activeCardKey !== cardKey;
+      if (isFreshCard) {
+        trainerSession.activeCardKey = cardKey;
+        trainerSession.cardShownAt = Date.now();
+        trainerSession.flippedAt = null;
+        trainerSession.hintUsed = false;
+      }
 
-      // Build live natural example sentence for the card back using our upgraded Sentence Builder
+      // Build live natural example sentence for the card back
       const example = buildSentenceForWord(w, state.words, 0);
       const exampleHanzi = example.tokens.map(t => t.hanzi).join('');
       const examplePinyinHtml = example.tokens
@@ -2949,110 +3370,143 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         .map(t => renderTonePinyin(t.pinyin || '', false))
         .join(' ');
 
-      // Build Front Face depending on selected smart mode
+      // Round progress dots
+      const roundTotal = trainerSession.roundIds.length || 1;
+      const doneCount = trainerSession.roundIds.filter(id => trainerSession.roundStatus[id] === 'done').length;
+      const progressDotsHtml = trainerSession.roundIds.map(id => {
+        const st = trainerSession.roundStatus[id] || 'pending';
+        const isCurrent = id === w.id;
+        let cls = 'bg-stone-200 h-2';
+        if (st === 'done') cls = 'bg-[#1F7A5C] h-2';
+        else if (isCurrent) cls = isRelearn ? 'bg-amber-500 h-2.5 ring-2 ring-amber-400/35' : 'bg-[#C83E37] h-2.5 ring-2 ring-[#C83E37]/25';
+        else if (st === 'relearn') cls = 'bg-amber-400 h-2';
+        return `<span data-round-dot="${escapeHtml(id)}" class="flex-1 rounded-full transition-all duration-300 ${cls}"></span>`;
+      }).join('');
+
+      // Reusable Hint Slot (clean button -> revealed colored tone pinyin)
+      const hintSlotHtml = trainerSession.hintUsed
+        ? `<span class="px-3.5 py-1.5 rounded-full bg-amber-50/90 border border-amber-200/80 text-sm sm:text-base font-semibold fc-hint-fade">${renderTonePinyin(w.pinyin, false)}</span>`
+        : `<button type="button" onclick="revealFlashcardHint(event)" class="px-3.5 py-2 rounded-full bg-stone-100/80 hover:bg-stone-200/80 text-stone-500 hover:text-stone-800 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+             <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+             <span>Подсказка</span>
+           </button>`;
+
+      // Build Front Face depending on selected smart mode (zero clutter!)
       let frontContentHtml = '';
       if (frontMode === 'hanzi') {
         frontContentHtml = `
-          <div class="text-6xl sm:text-7xl font-bold hanzi text-stone-900">${escapeHtml(w.hanzi)}</div>
-          <div class="text-sm text-stone-400">
-            <span onclick="event.stopPropagation(); this.classList.toggle('revealed')" title="Нажми, чтобы подсмотреть пиньинь" class="pinyin-hidden inline-block px-3 py-1 rounded-full bg-stone-50 border border-stone-200 text-base font-semibold">${renderTonePinyin(w.pinyin, false)}</span>
-          </div>
-          <button onclick="event.stopPropagation(); speakChinese('${escapeHtml(w.hanzi)}')" class="px-4 py-2 rounded-full bg-stone-100 hover:bg-red-50 text-stone-700 hover:text-[#C83E37] text-xs font-medium flex items-center gap-1.5 transition">
-            <i data-lucide="volume-2" class="w-4 h-4"></i>
-            <span>Прослушать</span>
-          </button>
-          <div class="text-xs text-stone-400">Вспомни чтение, тон и перевод · нажми, чтобы перевернуть</div>`;
+          <div class="text-6xl sm:text-7xl font-bold hanzi text-stone-900 tracking-tight leading-none">${escapeHtml(w.hanzi)}</div>
+          <div class="flex items-center justify-center gap-2.5 flex-wrap pt-2">
+            <button type="button" onclick="event.stopPropagation(); speakChinese('${escapeHtml(w.hanzi)}')" class="px-4 py-2 rounded-full bg-stone-100 hover:bg-red-50 text-stone-700 hover:text-[#C83E37] text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+              <span>Озвучить</span>
+            </button>
+            <div id="fc-hint-slot" onclick="event.stopPropagation()">${hintSlotHtml}</div>
+          </div>`;
       } else if (frontMode === 'audio') {
         frontContentHtml = `
-          <div class="text-xs font-semibold uppercase tracking-wide text-[#C83E37]">Режим «На слух»</div>
-          <button onclick="event.stopPropagation(); speakChinese('${escapeHtml(w.hanzi)}')" class="w-24 h-24 rounded-full bg-red-50 hover:bg-red-100 border-2 border-[#C83E37]/30 text-[#C83E37] flex items-center justify-center shadow-sm transition active:scale-95">
+          <button type="button" onclick="event.stopPropagation(); speakChinese('${escapeHtml(w.hanzi)}')" title="Прослушать слово" class="w-24 h-24 rounded-full bg-red-50 hover:bg-red-100 border-2 border-[#C83E37]/25 text-[#C83E37] flex items-center justify-center shadow-xs transition active:scale-95">
             <i data-lucide="volume-2" class="w-10 h-10"></i>
           </button>
-          <div class="text-sm font-medium text-stone-700">Нажми, чтобы прослушать снова</div>
-          <div class="text-xs text-stone-400">Угадай иероглиф, тоны и значение, затем переверни карточку</div>`;
+          <div id="fc-hint-slot" onclick="event.stopPropagation()" class="pt-1">${hintSlotHtml}</div>`;
       } else {
         frontContentHtml = `
-          <div class="text-xs font-semibold uppercase tracking-wide text-[#1F7A5C]">Перевод → иероглиф</div>
-          <div class="text-2xl sm:text-3xl font-bold text-stone-900 max-w-md">${escapeHtml(w.ru)}</div>
-          ${w.en ? `<div class="text-sm text-stone-500">${escapeHtml(w.en)}</div>` : ''}
-          ${w.pos && w.pos !== 'other' ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600">${escapeHtml(posLabel(w.pos))}</span>` : ''}
-          <div class="text-xs text-stone-400 mt-2">Вспомни иероглиф и тоны пиньиня · нажми, чтобы проверить</div>`;
+          <div class="text-2xl sm:text-3xl font-bold text-stone-900 max-w-sm leading-snug">${escapeHtml(w.ru)}</div>
+          ${w.en ? `<div class="text-sm text-stone-400">${escapeHtml(w.en)}</div>` : ''}
+          <div id="fc-hint-slot" onclick="event.stopPropagation()" class="pt-2">${hintSlotHtml}</div>`;
       }
 
+      const showStackGhost = roundQueue.length > 1;
+
       arena.innerHTML = `
-        <div class="max-w-xl mx-auto space-y-4">
-          ${topControlsHtml}
-
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 px-1">
-            <div class="flex items-center gap-1.5">
-              ${isRelearn
-                ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-semibold">Повтор в сессии</span>`
-                : `<span class="px-2 py-0.5 rounded-full border ${diff.cls}">${diff.label}</span>`}
-              ${w.srsInterval > 0 ? `<span class="text-stone-400">Интервал: ${formatIntervalRu(w.srsInterval)}</span>` : ''}
+        <div class="max-w-lg mx-auto space-y-4">
+          <!-- Minimal Round Progress Bar + Streak + Gear -->
+          <div class="flex items-center justify-between gap-3 px-1">
+            <div class="flex items-center gap-2.5 flex-1 min-w-0">
+              <span class="text-lg leading-none select-none shrink-0" title="Мини-раунд">🍵</span>
+              <div class="flex items-center gap-1.5 flex-1 max-w-[260px]">
+                ${progressDotsHtml}
+              </div>
+              <span class="text-xs font-semibold text-stone-400 tabular-nums shrink-0">${doneCount}/${roundTotal}</span>
             </div>
-            <span class="px-2 py-0.5 rounded-full border ${sm.cls}">${sm.label}</span>
+
+            <div class="flex items-center gap-2 shrink-0">
+              ${state.streak >= 3 ? `<span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-bold flex items-center gap-1 ${isFreshCard ? 'fc-pop' : ''}">🔥 ${state.streak}</span>` : ''}
+              ${settingsHtml}
+            </div>
           </div>
 
-          <div class="flashcard-perspective">
-            <div id="fc-inner" onclick="flipFlashcard()" class="flashcard-inner cursor-pointer relative w-full min-h-[380px] sm:min-h-[400px] ${trainerSession.flipped ? 'flipped' : ''}">
-              <!-- Front -->
-              <div class="flashcard-face absolute inset-0 bg-white rounded-3xl border border-stone-200 shadow-sm p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-4">
-                ${frontContentHtml}
-              </div>
+          <!-- Card Deck Stage -->
+          <div class="relative pb-2">
+            ${showStackGhost ? `<div aria-hidden="true" class="absolute inset-x-4 bottom-0 h-8 bg-white/75 rounded-3xl border border-stone-200/70 shadow-2xs pointer-events-none"></div>` : ''}
 
-              <!-- Back -->
-              <div class="flashcard-face flashcard-back absolute inset-0 bg-white rounded-3xl border-2 border-[#C83E37]/25 shadow-sm p-5 sm:p-6 flex flex-col items-center justify-center text-center gap-2.5 overflow-y-auto">
-                <div class="flex items-center gap-2.5">
-                  <div class="text-3xl sm:text-4xl font-bold hanzi text-stone-900">${escapeHtml(w.hanzi)}</div>
-                  <button onclick="event.stopPropagation(); speakChinese('${escapeHtml(w.hanzi)}')" title="Озвучить слово" class="p-2 rounded-full bg-stone-100 hover:bg-red-50 text-stone-700 hover:text-[#C83E37] transition">
-                    <i data-lucide="volume-2" class="w-4 h-4"></i>
-                  </button>
-                </div>
-                <div class="text-base font-semibold">${renderTonePinyin(w.pinyin, false)}</div>
-                <div class="w-16 h-px bg-stone-200 my-0.5"></div>
-                <div class="text-lg sm:text-xl font-bold text-stone-900">${escapeHtml(w.ru)}</div>
-                ${w.en ? `<div class="text-xs sm:text-sm text-stone-500">${escapeHtml(w.en)}</div>` : ''}
-                ${w.measure ? `<div class="text-xs px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 hanzi">Счётное слово: 一${escapeHtml(w.measure)}${escapeHtml(w.hanzi)}</div>` : ''}
-
-                <!-- Live Context Example Sentence -->
-                <div onclick="event.stopPropagation()" class="w-full max-w-md mt-1 p-3 rounded-2xl bg-stone-50 border border-stone-200/80 text-left space-y-1">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wide text-[#1F7A5C]">Пример в контексте</span>
-                    <button onclick="speakChinese('${escapeHtml(exampleHanzi)}')" title="Озвучить пример" class="px-2 py-0.5 rounded-lg bg-white border border-stone-200 hover:border-[#C83E37] text-stone-600 hover:text-[#C83E37] text-[11px] flex items-center gap-1 transition">
-                      <i data-lucide="volume-2" class="w-3 h-3"></i>
-                      <span>Слушать</span>
-                    </button>
+            <div id="fc-card-stage" class="fc-card-stage ${isFreshCard ? 'fc-enter' : ''}">
+              <!-- Red Chinese Seal Stamp Overlay 「会」 -->
+              <div id="fc-seal-stamp" class="fc-seal-stamp" aria-hidden="true">
+                <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl border-[4px] border-[#C83E37] bg-[#FDF2F2]/95 shadow-xl shadow-[#C83E37]/20 p-1.5 flex items-center justify-center">
+                  <div class="w-full h-full rounded-xl border-[1.5px] border-[#C83E37]/80 flex flex-col items-center justify-center leading-none">
+                    <span class="fc-seal-char text-5xl sm:text-6xl font-bold text-[#C83E37] select-none">会</span>
+                    <span class="text-[9px] font-bold tracking-[0.22em] text-[#C83E37]/90 uppercase mt-1">знаю</span>
                   </div>
-                  <div class="text-base font-bold hanzi text-stone-900">${escapeHtml(exampleHanzi)}</div>
-                  <div class="text-[11px] leading-snug">${examplePinyinHtml}</div>
-                  <div class="text-xs text-stone-700">${escapeHtml(example.ru)}</div>
                 </div>
+              </div>
 
-                ${w.note ? `<div class="text-[11px] text-stone-500 bg-amber-50/70 border border-amber-100 rounded-xl px-3 py-1.5 max-w-md">${escapeHtml(w.note)}</div>` : ''}
+              <div class="flashcard-perspective">
+                <div id="fc-inner" onclick="flipFlashcard()" class="flashcard-inner cursor-pointer relative w-full min-h-[340px] sm:min-h-[370px] ${trainerSession.flipped ? 'flipped' : ''}">
+                  <!-- Front -->
+                  <div class="flashcard-face absolute inset-0 bg-white rounded-3xl border border-stone-200/90 shadow-md shadow-stone-900/[0.04] p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-4">
+                    ${isRelearn ? `<span class="absolute top-4 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/70 text-amber-700 text-[11px] font-medium">↻ Ещё раз</span>` : ''}
+                    ${frontContentHtml}
+                    ${state.reviewsToday === 0 ? `<div class="absolute bottom-4 text-[11px] text-stone-300 select-none">нажми на карточку</div>` : ''}
+                  </div>
+
+                  <!-- Back -->
+                  <div class="flashcard-face flashcard-back absolute inset-0 bg-white rounded-3xl border-2 border-[#C83E37]/20 shadow-md shadow-stone-900/[0.04] p-5 sm:p-6 flex flex-col overflow-y-auto text-center">
+                    <div class="my-auto w-full flex flex-col items-center gap-2">
+                      <div class="flex items-center gap-2">
+                        <div class="text-3xl sm:text-4xl font-bold hanzi text-stone-900">${escapeHtml(w.hanzi)}</div>
+                        <button type="button" onclick="event.stopPropagation(); speakChinese('${escapeHtml(w.hanzi)}')" title="Озвучить слово" class="p-2 rounded-full bg-stone-100 hover:bg-red-50 text-stone-700 hover:text-[#C83E37] transition">
+                          <i data-lucide="volume-2" class="w-4 h-4"></i>
+                        </button>
+                      </div>
+                      <div class="text-base sm:text-lg font-semibold">${renderTonePinyin(w.pinyin, false)}</div>
+                      <div class="w-12 h-px bg-stone-200/90 my-0.5"></div>
+                      <div class="text-lg sm:text-xl font-bold text-stone-900">${escapeHtml(w.ru)}</div>
+                      ${w.en ? `<div class="text-xs sm:text-sm text-stone-400">${escapeHtml(w.en)}</div>` : ''}
+                      ${w.measure ? `<div class="text-[11px] px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 hanzi">一${escapeHtml(w.measure)}${escapeHtml(w.hanzi)}</div>` : ''}
+
+                      <!-- Live Context Example Sentence -->
+                      <div onclick="event.stopPropagation()" class="w-full max-w-md mt-1.5 p-3 rounded-2xl bg-stone-50/90 border border-stone-200/80 text-left space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-[10px] font-bold uppercase tracking-wide text-[#1F7A5C]">В контексте</span>
+                          <button type="button" onclick="speakChinese('${escapeHtml(exampleHanzi)}')" title="Озвучить пример" class="px-2 py-0.5 rounded-lg bg-white border border-stone-200 hover:border-[#C83E37] text-stone-600 hover:text-[#C83E37] text-[11px] flex items-center gap-1 transition">
+                            <i data-lucide="volume-2" class="w-3 h-3"></i>
+                            <span>Слушать</span>
+                          </button>
+                        </div>
+                        <div class="text-base font-bold hanzi text-stone-900">${escapeHtml(exampleHanzi)}</div>
+                        <div class="text-[11px] leading-snug">${examplePinyinHtml}</div>
+                        <div class="text-xs text-stone-600">${escapeHtml(example.ru)}</div>
+                      </div>
+
+                      ${w.note ? `<div class="text-[11px] text-stone-500 bg-amber-50/70 border border-amber-100 rounded-xl px-3 py-1.5 max-w-md">${escapeHtml(w.note)}</div>` : ''}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button onclick="rateFlashcard('again')" class="py-2.5 px-2 rounded-2xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 transition flex flex-col items-center">
-              <span class="text-xs sm:text-sm font-semibold">Снова</span>
-              <span class="text-[10px] text-red-500/90 mt-0.5">${prevAgain} · в сессии</span>
+          <!-- Two Clean Action Buttons -->
+          <div class="grid grid-cols-2 gap-3 pt-0.5">
+            <button type="button" onclick="answerFlashcard('again')" class="py-3.5 px-4 rounded-2xl bg-white hover:bg-amber-50/80 border border-stone-200 hover:border-amber-300 text-stone-600 hover:text-amber-800 font-semibold text-sm sm:text-base shadow-2xs transition active:scale-[0.98] flex items-center justify-center gap-2">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>Ещё раз</span>
             </button>
-            <button onclick="rateFlashcard('hard')" class="py-2.5 px-2 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 transition flex flex-col items-center">
-              <span class="text-xs sm:text-sm font-semibold">Трудно</span>
-              <span class="text-[10px] text-amber-700/80 mt-0.5">${prevHard}</span>
+            <button type="button" onclick="answerFlashcard('know')" class="py-3.5 px-4 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white font-semibold text-sm sm:text-base shadow-sm shadow-[#C83E37]/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
+              <span class="fc-seal-char w-6 h-6 rounded-md border border-white/60 bg-white/10 text-sm font-bold flex items-center justify-center leading-none">会</span>
+              <span>Знаю</span>
             </button>
-            <button onclick="rateFlashcard('good')" class="py-2.5 px-2 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 transition flex flex-col items-center">
-              <span class="text-xs sm:text-sm font-semibold">Хорошо</span>
-              <span class="text-[10px] text-sky-700/80 mt-0.5">${prevGood}</span>
-            </button>
-            <button onclick="rateFlashcard('easy')" class="py-2.5 px-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 transition flex flex-col items-center">
-              <span class="text-xs sm:text-sm font-semibold">Легко</span>
-              <span class="text-[10px] text-emerald-700/80 mt-0.5">${prevEasy}</span>
-            </button>
-          </div>
-          <div class="hidden sm:block text-center text-[11px] text-stone-400">
-            Горячие клавиши: <kbd class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 text-stone-600">Пробел</kbd> перевернуть · <kbd class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 text-stone-600">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 text-stone-600">4</kbd> оценить
           </div>
         </div>`;
 
@@ -3063,25 +3517,70 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       }
     }
 
+    function revealFlashcardHint(event) {
+      if (event) event.stopPropagation();
+      if (trainerSession.isAnimating) return;
+      const roundQueue = ensureFlashcardRound();
+      if (roundQueue.length === 0) return;
+      const w = state.words.find(x => x.id === roundQueue[0]);
+      if (!w) return;
+      trainerSession.hintUsed = true;
+      const slot = document.getElementById('fc-hint-slot');
+      if (slot) {
+        slot.innerHTML = `<span class="px-3.5 py-1.5 rounded-full bg-amber-50/90 border border-amber-200/80 text-sm sm:text-base font-semibold fc-hint-fade inline-block">${renderTonePinyin(w.pinyin, false)}</span>`;
+      }
+    }
+
     function flipFlashcard() {
+      if (trainerSession.isAnimating) return;
+      closeFlashcardSettings();
       trainerSession.flipped = !trainerSession.flipped;
+      if (trainerSession.flipped && !trainerSession.flippedAt) {
+        trainerSession.flippedAt = Date.now();
+      }
       const el = document.getElementById('fc-inner');
       if (el) el.classList.toggle('flipped', trainerSession.flipped);
     }
 
-    function rateFlashcard(rating) {
-      const queue = ensureSrsQueue();
-      if (queue.length === 0) return;
-      const wordId = queue.shift();
+    function answerFlashcard(choice) {
+      if (trainerSession.isAnimating) return;
+      closeFlashcardSettings();
+
+      const roundQueue = ensureFlashcardRound();
+      const queue = trainerSession.srsQueue || [];
+      if (roundQueue.length === 0) return;
+
+      const wordId = roundQueue[0];
       const w = state.words.find(x => x.id === wordId);
       if (!w) {
+        roundQueue.shift();
         renderTrainer();
         return;
       }
 
+      trainerSession.isAnimating = true;
+      const animToken = ++trainerSession.animToken;
+
+      // Determine smart adaptive SRS rating behind the 2 simple buttons
+      const isRelearn = trainerSession.relearnIds.has(w.id);
+      const recallMs = Math.max(0, (trainerSession.flippedAt || Date.now()) - (trainerSession.cardShownAt || Date.now()));
+      let srsRating = 'good';
+      if (choice === 'again') {
+        srsRating = 'again';
+      } else {
+        if (isRelearn || trainerSession.hintUsed || recallMs > 6500) {
+          srsRating = 'hard';
+        } else if (recallMs <= 2800) {
+          srsRating = 'easy';
+        } else {
+          srsRating = 'good';
+        }
+      }
+
+      // Apply SRS math & persist immediately so closing tab/switching never loses progress
       ensureDailyCounters();
       const wasBrandNew = isWordBrandNew(w);
-      const next = computeSrsNext(w, rating);
+      const next = computeSrsNext(w, srsRating);
 
       w.srsInterval = next.interval;
       w.srsEase = next.ease;
@@ -3096,25 +3595,89 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         state.newTodayCount += 1;
       }
 
-      if (rating === 'again') {
+      let roundJustFinished = false;
+      roundQueue.shift();
+
+      if (choice === 'again') {
         w.mistakes = (w.mistakes || 0) + 1;
         state.streak = 0;
-        // Re-queue forgotten card 2-3 cards ahead in the SAME session!
         trainerSession.relearnIds.add(w.id);
-        const insertAt = Math.min(queue.length, queue.length >= 2 ? 2 : queue.length);
-        queue.splice(insertAt, 0, w.id);
-        showToast(`«${w.hanzi}» вернётся через пару карточек для закрепления`);
+        trainerSession.roundMissedIds.add(w.id);
+        trainerSession.roundStatus[w.id] = 'relearn';
+        const insertAt = Math.min(roundQueue.length, roundQueue.length >= 2 ? 2 : roundQueue.length);
+        roundQueue.splice(insertAt, 0, w.id);
       } else {
         state.streak += 1;
         trainerSession.relearnIds.delete(w.id);
-        // In non-SRS free practice, don't loop infinitely unless desired: once queue empties, user sees completion
+        trainerSession.roundStatus[w.id] = 'done';
+        const qIdx = queue.indexOf(w.id);
+        if (qIdx !== -1) queue.splice(qIdx, 1);
+        if (roundQueue.length === 0) {
+          trainerSession.roundCompleted = true;
+          roundJustFinished = true;
+        }
       }
 
       state.reviewsToday += 1;
+      const streakEl = document.getElementById('trainer-streak');
+      if (streakEl) streakEl.textContent = state.streak;
       saveState();
+
+      // Prepare next card state for after animation
       trainerSession.flipped = false;
+      trainerSession.hintUsed = false;
       trainerSession.lastSpokenCardId = null;
-      renderTrainer();
+      trainerSession.cardNonce += 1;
+
+      // Immediate visual & audio feedback
+      const stage = document.getElementById('fc-card-stage');
+      const seal = document.getElementById('fc-seal-stamp');
+      const dot = document.querySelector(`[data-round-dot="${CSS.escape(w.id)}"]`);
+
+      if (choice === 'know') {
+        playStampSound();
+        if (dot) {
+          dot.className = 'flex-1 rounded-full transition-all duration-300 bg-[#1F7A5C] h-2 fc-pop';
+        }
+        if (seal) seal.classList.add('stamped');
+        if (stage) {
+          stage.classList.remove('fc-enter');
+          stage.classList.add('fc-stamp-impact');
+          setTimeout(() => {
+            if (trainerSession.animToken !== animToken) return;
+            stage.classList.remove('fc-stamp-impact');
+            stage.classList.add('fc-exit-know');
+          }, 250);
+        }
+        setTimeout(() => {
+          if (trainerSession.animToken !== animToken) return;
+          trainerSession.isAnimating = false;
+          if (roundJustFinished) playRoundCompleteSound();
+          if (state.activeTab === 'trainers' && state.trainerMode === 'flashcards') {
+            renderTrainer();
+          }
+        }, 470);
+      } else {
+        playAgainSound();
+        if (dot) {
+          dot.className = 'flex-1 rounded-full transition-all duration-300 bg-amber-400 h-2';
+        }
+        if (stage) {
+          stage.classList.remove('fc-enter');
+          stage.classList.add('fc-exit-again');
+        }
+        setTimeout(() => {
+          if (trainerSession.animToken !== animToken) return;
+          trainerSession.isAnimating = false;
+          if (state.activeTab === 'trainers' && state.trainerMode === 'flashcards') {
+            renderTrainer();
+          }
+        }, 235);
+      }
+    }
+
+    function rateFlashcard(rating) {
+      answerFlashcard(rating === 'again' ? 'again' : 'know');
     }
 
     // --- 6B. TONE TRAINER ---
@@ -4965,6 +5528,9 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         btn.addEventListener('click', () => {
           state.trainerMode = btn.dataset.mode;
           trainerSession.flipped = false;
+          trainerSession.isAnimating = false;
+          trainerSession.animToken += 1;
+          trainerSession.settingsOpen = false;
           trainerSession.toneChoices = [];
           trainerSession.toneChecked = false;
           trainerSession.quizOptions = [];
@@ -4977,13 +5543,23 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         state.trainerScope = e.target.value;
         trainerSession.index = 0;
         trainerSession.flipped = false;
+        trainerSession.settingsOpen = false;
         trainerSession.quizOptions = [];
         trainerSession.matchPairs = [];
         resetSrsQueue();
         renderTrainer();
       });
 
-      // Desktop keyboard shortcuts for SRS Flashcards (Space = flip, 1-4 = rate)
+      // Close flashcard settings popover on outside click
+      document.addEventListener('click', (e) => {
+        if (!trainerSession.settingsOpen) return;
+        const wrap = document.getElementById('fc-settings-wrap');
+        if (wrap && !wrap.contains(e.target)) {
+          closeFlashcardSettings();
+        }
+      });
+
+      // Desktop keyboard shortcuts for SRS Flashcards (Space = flip, ArrowLeft/1 = again, ArrowRight/2 = know, Esc = close settings)
       document.addEventListener('keydown', (e) => {
         if (state.activeTab !== 'trainers' || state.trainerMode !== 'flashcards') return;
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
@@ -4992,17 +5568,28 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           .some(id => !document.getElementById(id).classList.contains('hidden'));
         if (anyModalOpen) return;
 
+        if (e.key === 'Escape' && trainerSession.settingsOpen) {
+          closeFlashcardSettings();
+          return;
+        }
+
+        if (trainerSession.roundCompleted) {
+          if ((e.code === 'Space' || e.key === 'Enter') && ensureSrsQueue().length > 0) {
+            e.preventDefault();
+            startNextFlashcardRound();
+          }
+          return;
+        }
+
         if (e.code === 'Space') {
           e.preventDefault();
           flipFlashcard();
-        } else if (e.key === '1') {
-          rateFlashcard('again');
-        } else if (e.key === '2') {
-          rateFlashcard('hard');
-        } else if (e.key === '3') {
-          rateFlashcard('good');
-        } else if (e.key === '4') {
-          rateFlashcard('easy');
+        } else if (e.key === 'ArrowLeft' || e.key === '1') {
+          e.preventDefault();
+          answerFlashcard('again');
+        } else if (e.key === 'ArrowRight' || e.key === '2') {
+          e.preventDefault();
+          answerFlashcard('know');
         }
       });
 
