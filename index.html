@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HanziLab — Словарь, тренажёры и конструктор фраз для китайского</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23C83E37'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='38' font-weight='700' font-family='sans-serif'%3E%E6%B1%89%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js"></script>
   <script>
     window.HANZILAB_CONFIG = {
@@ -20,8 +21,6 @@
     };
   </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap');
-
     :root {
       --bg: #FAF9F6;
       --surface: #FFFFFF;
@@ -38,14 +37,14 @@
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       background-color: var(--bg);
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
     }
 
     .hanzi {
-      font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif;
     }
 
     .tone-1 { color: var(--tone1); }
@@ -208,7 +207,7 @@
           <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
           <span>Прогресс</span>
         </button>
-        <button data-tab="admin" id="nav-admin-desktop" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+        <button data-tab="admin" id="nav-admin-desktop" style="display:none" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
           <span>Админ</span>
         </button>
@@ -255,7 +254,7 @@
       <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
       <span>Прогресс</span>
     </button>
-    <button data-tab="admin" id="nav-admin-mobile" class="nav-tab-mobile flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium">
+    <button data-tab="admin" id="nav-admin-mobile" style="display:none" class="nav-tab-mobile flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium">
       <i data-lucide="shield-check" class="w-5 h-5"></i>
       <span>Админ</span>
     </button>
@@ -980,8 +979,11 @@
             <input id="auth-email" required type="text" placeholder="name@example.com или логин" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:border-[#C83E37]" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-stone-700 mb-1">Пароль *</label>
-            <input id="auth-password" required type="password" minlength="4" placeholder="Минимум 4 символа" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:border-[#C83E37]" />
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-medium text-stone-700">Пароль *</label>
+              <button type="button" id="auth-forgot-btn" class="text-[11px] font-medium text-[#C83E37] hover:underline">Забыли пароль?</button>
+            </div>
+            <input id="auth-password" required type="password" minlength="6" placeholder="Минимум 6 символов" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:border-[#C83E37]" />
           </div>
           <div id="auth-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></div>
           <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] text-white text-sm font-semibold shadow-sm transition">
@@ -998,6 +1000,50 @@
         <p class="text-[11px] text-stone-400 leading-relaxed">
           У каждого аккаунта свой отдельный словарь и прогресс. Для переноса на телефон используй QR-код или ссылку синхронизации.
         </p>
+      </div>
+
+      <!-- Forgot Password View -->
+      <div id="auth-forgot-view" class="hidden p-5 space-y-4">
+        <div class="space-y-1">
+          <h4 class="font-bold text-stone-900 text-sm">Восстановление пароля</h4>
+          <p class="text-xs text-stone-500 leading-relaxed">Укажи email, на который зарегистрирован аккаунт — мы отправим письмо со ссылкой для создания нового пароля.</p>
+        </div>
+        <form id="auth-forgot-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">Email *</label>
+            <input id="forgot-email" required type="email" placeholder="name@example.com" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:border-[#C83E37]" />
+          </div>
+          <div id="forgot-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></div>
+          <div id="forgot-success" class="hidden text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2"></div>
+          <button type="submit" id="forgot-submit-btn" class="w-full py-2.5 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] text-white text-sm font-semibold shadow-sm transition">
+            Отправить ссылку на почту
+          </button>
+        </form>
+        <button type="button" id="forgot-back-btn" class="w-full py-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-medium text-stone-600 transition">
+          ← Вернуться ко входу
+        </button>
+      </div>
+
+      <!-- Set New Password View (after clicking recovery link in email) -->
+      <div id="auth-recovery-view" class="hidden p-5 space-y-4">
+        <div class="space-y-1">
+          <h4 class="font-bold text-stone-900 text-sm">Придумай новый пароль</h4>
+          <p class="text-xs text-stone-500 leading-relaxed">Введи новый пароль для твоего аккаунта (минимум 6 символов).</p>
+        </div>
+        <form id="auth-recovery-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">Новый пароль *</label>
+            <input id="recovery-password" required type="password" minlength="6" placeholder="Минимум 6 символов" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:border-[#C83E37]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-700 mb-1">Повтори пароль *</label>
+            <input id="recovery-password-confirm" required type="password" minlength="6" placeholder="Повтори новый пароль" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:border-[#C83E37]" />
+          </div>
+          <div id="recovery-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></div>
+          <button type="submit" id="recovery-submit-btn" class="w-full py-2.5 rounded-xl bg-[#1F7A5C] hover:bg-[#176148] text-white text-sm font-semibold shadow-sm transition">
+            Сохранить новый пароль
+          </button>
+        </form>
       </div>
     </div>
   </div>
@@ -1481,6 +1527,14 @@
       return userId ? `hanzilab_data_${userId}` : STORAGE_KEY;
     }
 
+    let hasPendingCloudSync = false;
+    let cloudSyncInFlight = false;
+    let hydratedUserId = null;
+    let pendingUpsertIds = new Set();
+    let pendingDeleteIds = new Set();
+    let pendingClearAll = false;
+    let pendingProfileTouch = false;
+
     function loadState() {
       try {
         const savedUserId = localStorage.getItem(SESSION_KEY);
@@ -1506,6 +1560,9 @@
             state.fcSoundEnabled = parsed.fcSoundEnabled !== undefined ? !!parsed.fcSoundEnabled : true;
             state.streak = parsed.streak || 0;
             state.hidePinyin = !!parsed.hidePinyin;
+            pendingUpsertIds = new Set(Array.isArray(parsed.pendingUpsertIds) ? parsed.pendingUpsertIds : []);
+            pendingDeleteIds = new Set(Array.isArray(parsed.pendingDeleteIds) ? parsed.pendingDeleteIds : []);
+            pendingClearAll = !!parsed.pendingClearAll;
             ensureDailyCounters();
             return;
           }
@@ -1516,18 +1573,73 @@
       state.reviewsToday = 0;
       state.newTodayCount = 0;
       state.streak = 0;
+      pendingUpsertIds = new Set();
+      pendingDeleteIds = new Set();
+      pendingClearAll = false;
     }
 
-    let hasPendingCloudSync = false;
-    let cloudSyncInFlight = false;
-    let hydratedUserId = null;
+    function toLocalDateKey(d = new Date()) {
+      if (!(d instanceof Date) || Number.isNaN(d.getTime())) return '';
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function generateWordId(prefix = 'w') {
+      const base = `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      if (isCloudConnected && state.currentUser && state.currentUser.id) {
+        const uidPrefix = `${state.currentUser.id.slice(0, 8)}_`;
+        return base.startsWith(uidPrefix) ? base : `${uidPrefix}${base}`;
+      }
+      return base;
+    }
+
+    function markWordsDirty(input) {
+      const list = Array.isArray(input) ? input : [input];
+      list.forEach(item => {
+        const id = typeof item === 'string' ? item : (item && item.id);
+        if (!id) return;
+        pendingUpsertIds.add(id);
+        pendingDeleteIds.delete(id);
+        if (isCloudConnected && state.currentUser && state.currentUser.id) {
+          const uidPrefix = `${state.currentUser.id.slice(0, 8)}_`;
+          const prefixed = id.startsWith(uidPrefix) ? id : `${uidPrefix}${id}`;
+          pendingDeleteIds.delete(prefixed);
+        }
+      });
+    }
+
+    function markWordsDeleted(wordIdsOrAll) {
+      if (wordIdsOrAll === 'ALL') {
+        pendingClearAll = true;
+        pendingUpsertIds.clear();
+        pendingDeleteIds.clear();
+        return;
+      }
+      const list = Array.isArray(wordIdsOrAll) ? wordIdsOrAll : [wordIdsOrAll];
+      list.forEach(id => {
+        if (!id) return;
+        pendingUpsertIds.delete(id);
+        pendingDeleteIds.add(id);
+        if (isCloudConnected && state.currentUser && state.currentUser.id) {
+          const uidPrefix = `${state.currentUser.id.slice(0, 8)}_`;
+          const prefixed = id.startsWith(uidPrefix) ? id : `${uidPrefix}${id}`;
+          pendingUpsertIds.delete(prefixed);
+          pendingDeleteIds.add(prefixed);
+        }
+      });
+    }
+
+    function hasPendingSyncWork() {
+      return pendingClearAll || pendingDeleteIds.size > 0 || pendingUpsertIds.size > 0 || pendingProfileTouch || hasPendingCloudSync;
+    }
 
     function saveState(opts = {}) {
       ensureDailyCounters();
       const key = getUserStorageKey(state.currentUser ? state.currentUser.id : null);
-      const pending = opts.synced ? false : (opts.pending !== undefined ? !!opts.pending : (isCloudConnected && !!state.currentUser));
-      if (isCloudConnected && state.currentUser) {
-        hasPendingCloudSync = pending;
+      if (opts.synced) {
+        hasPendingCloudSync = false;
+      } else if (isCloudConnected && state.currentUser) {
+        if (opts.profileOnly) pendingProfileTouch = true;
+        hasPendingCloudSync = opts.pending !== undefined ? !!opts.pending : (pendingClearAll || pendingDeleteIds.size > 0 || pendingUpsertIds.size > 0 || pendingProfileTouch);
       }
       try {
         localStorage.setItem(key, JSON.stringify({
@@ -1541,7 +1653,10 @@
           fcSoundEnabled: state.fcSoundEnabled,
           streak: state.streak,
           hidePinyin: state.hidePinyin,
-          pendingCloudSync: pending,
+          pendingCloudSync: hasPendingCloudSync,
+          pendingUpsertIds: Array.from(pendingUpsertIds),
+          pendingDeleteIds: Array.from(pendingDeleteIds),
+          pendingClearAll,
           clearedByUser: state.words.length === 0
         }));
         if (state.currentUser) localStorage.setItem(SESSION_KEY, state.currentUser.id);
@@ -1568,28 +1683,75 @@
     // --- Account Modal & Auth Logic ---
     let activeAuthTab = 'login';
 
+    function translateAuthErrorRu(msg) {
+      const m = String(msg || '').toLowerCase();
+      if (m.includes('invalid login credentials')) return 'Неверный email или пароль. Проверь данные и попробуй ещё раз.';
+      if (m.includes('email not confirmed')) return 'Почта ещё не подтверждена. Открой письмо от HanziLab / Supabase и перейди по ссылке.';
+      if (m.includes('user already registered') || m.includes('already been registered')) return 'Этот email уже зарегистрирован. Переключись на вкладку «Вход».';
+      if (m.includes('password should be at least') || m.includes('weak password')) return 'Пароль должен содержать минимум 6 символов.';
+      if (m.includes('invalid email') || m.includes('unable to validate email')) return 'Проверь правильность написания email.';
+      if (m.includes('rate limit') || m.includes('too many requests') || m.includes('for security purposes')) return 'Слишком много попыток подряд — подожди минуту и попробуй снова.';
+      if (m.includes('same password')) return 'Новый пароль должен отличаться от старого.';
+      return msg || 'Не удалось выполнить запрос. Проверь интернет и попробуй ещё раз.';
+    }
+
+    function hideAllAuthViews() {
+      ['auth-profile-view', 'auth-form-view', 'auth-forgot-view', 'auth-recovery-view'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
     function openAuthModal(forceForm = false) {
       const modal = document.getElementById('auth-modal');
       const profView = document.getElementById('auth-profile-view');
       const formView = document.getElementById('auth-form-view');
+      hideAllAuthViews();
       document.getElementById('auth-error').classList.add('hidden');
 
       if (state.currentUser && !forceForm) {
         profView.classList.remove('hidden');
-        formView.classList.add('hidden');
         document.getElementById('prof-avatar').textContent = (state.currentUser.name || state.currentUser.email).charAt(0).toUpperCase();
         document.getElementById('prof-name').textContent = state.currentUser.name || 'Пользователь';
         document.getElementById('prof-email').textContent = state.currentUser.email;
         document.getElementById('prof-words-count').textContent = state.words.length;
         document.getElementById('prof-mastered-count').textContent = state.words.filter(w => w.status === 'mastered').length;
       } else {
-        profView.classList.add('hidden');
         formView.classList.remove('hidden');
         renderSavedAccountsList();
         switchAuthTab(activeAuthTab);
       }
       modal.classList.remove('hidden');
-      lucide.createIcons();
+      safeCreateIcons();
+    }
+
+    function openForgotPasswordView() {
+      hideAllAuthViews();
+      const view = document.getElementById('auth-forgot-view');
+      const errBox = document.getElementById('forgot-error');
+      const okBox = document.getElementById('forgot-success');
+      if (errBox) errBox.classList.add('hidden');
+      if (okBox) okBox.classList.add('hidden');
+      const typedEmail = (document.getElementById('auth-email').value || '').trim();
+      const forgotEmail = document.getElementById('forgot-email');
+      if (forgotEmail && typedEmail.includes('@')) forgotEmail.value = typedEmail;
+      if (view) view.classList.remove('hidden');
+      document.getElementById('auth-modal').classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function openRecoveryPasswordView() {
+      hideAllAuthViews();
+      const errBox = document.getElementById('recovery-error');
+      if (errBox) errBox.classList.add('hidden');
+      const p1 = document.getElementById('recovery-password');
+      const p2 = document.getElementById('recovery-password-confirm');
+      if (p1) p1.value = '';
+      if (p2) p2.value = '';
+      const view = document.getElementById('auth-recovery-view');
+      if (view) view.classList.remove('hidden');
+      document.getElementById('auth-modal').classList.remove('hidden');
+      safeCreateIcons();
     }
 
     function closeAuthModal() {
@@ -1601,6 +1763,8 @@
       document.getElementById('auth-name-wrap').classList.toggle('hidden', tab !== 'register');
       document.getElementById('auth-submit-btn').textContent = tab === 'register' ? 'Создать аккаунт и сохранить данные' : 'Войти в аккаунт';
       document.getElementById('auth-error').classList.add('hidden');
+      const forgotBtn = document.getElementById('auth-forgot-btn');
+      if (forgotBtn) forgotBtn.classList.toggle('hidden', tab !== 'login' || !isCloudConnected);
       document.querySelectorAll('.auth-tab-btn').forEach(btn => {
         const active = btn.dataset.authTab === tab;
         btn.className = active
@@ -1613,13 +1777,13 @@
       const users = getUsers();
       const wrap = document.getElementById('saved-accounts-wrap');
       const list = document.getElementById('saved-accounts-list');
-      if (users.length === 0) {
+      if (isCloudConnected || users.length === 0) {
         wrap.classList.add('hidden');
         return;
       }
       wrap.classList.remove('hidden');
       list.innerHTML = users.map(u => `
-        <button type="button" onclick="quickSwitchAccount('${u.id}')" class="w-full p-2.5 rounded-xl border border-stone-200 hover:border-[#C83E37] hover:bg-red-50/30 flex items-center justify-between text-left transition">
+        <button type="button" onclick="quickSwitchAccount('${escapeJsAttr(u.id)}')" class="w-full p-2.5 rounded-xl border border-stone-200 hover:border-[#C83E37] hover:bg-red-50/30 flex items-center justify-between text-left transition">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-7 h-7 rounded-full bg-stone-800 text-white text-xs font-bold flex items-center justify-center shrink-0">${escapeHtml((u.name || u.email).charAt(0).toUpperCase())}</span>
             <div class="min-w-0">
@@ -1713,8 +1877,8 @@
         state.currentUser = { id: user.id, name: user.name, email: user.email };
       }
 
-      state.words = data.w.map((arr, idx) => ({
-        id: 'sync_' + Date.now() + '_' + idx,
+      state.words = data.w.map((arr, idx) => normalizeWordSrs({
+        id: generateWordId('sync') + '_' + idx,
         hanzi: arr[0] || '',
         pinyin: arr[1] || '',
         ru: arr[2] || '',
@@ -1730,6 +1894,8 @@
 
       state.reviewsToday = data.r || 0;
       state.streak = data.s || 0;
+      markWordsDirty(state.words);
+      resetSrsQueue();
       saveState();
       updateHeaderUserUI();
       switchTab('dictionary');
@@ -1766,7 +1932,7 @@
 
       document.getElementById('restore-sync-input').value = '';
       document.getElementById('mobile-modal').classList.remove('hidden');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeMobileModal() {
@@ -1858,7 +2024,7 @@
         return `<span class="tone-${tone}">${escapeHtml(syl)}</span>`;
       }).join(' ');
       if (allowBlur && state.hidePinyin) {
-        return `<span class="pinyin-hidden" onclick="this.classList.toggle('revealed')" title="Нажми, чтобы показать пиньинь">${html}</span>`;
+        return `<span class="pinyin-hidden" onclick="event.stopPropagation(); this.classList.toggle('revealed')" title="Нажми, чтобы показать пиньинь">${html}</span>`;
       }
       return html;
     }
@@ -1888,7 +2054,27 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsAttr(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/\r/g, '\\r')
+        .replace(/\n/g, '\\n')
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e');
+    }
+
+    function safeCreateIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {}
     }
 
     function showToast(msg) {
@@ -1955,7 +2141,7 @@
       }
       if (tab === 'progress') renderProgress();
       if (tab === 'admin') renderAdminDashboard();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function updateHidePinyinBtn() {
@@ -1969,7 +2155,7 @@
         btn.classList.add('text-stone-700', 'border-stone-200');
         btn.innerHTML = `<i data-lucide="eye" class="w-3.5 h-3.5 shrink-0"></i><span class="hidden 2xl:inline">Скрыть пиньинь</span>`;
       }
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     // =========================================================================
@@ -2061,7 +2247,7 @@
             <div>
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-start gap-2.5">
-                  <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleDictWordSelection('${w.id}')" aria-label="Выбрать слово ${escapeHtml(w.hanzi)}" class="mt-2 w-4 h-4 accent-[#C83E37] rounded cursor-pointer shrink-0" />
+                  <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleDictWordSelection('${escapeJsAttr(w.id)}')" aria-label="Выбрать слово ${escapeHtml(w.hanzi)}" class="mt-2 w-4 h-4 accent-[#C83E37] rounded cursor-pointer shrink-0" />
                   <div>
                     <div class="flex items-baseline gap-2.5 flex-wrap">
                       <span class="text-3xl font-bold hanzi text-stone-900">${escapeHtml(w.hanzi)}</span>
@@ -2075,7 +2261,7 @@
                     </div>
                   </div>
                 </div>
-                <button onclick="speakChinese('${escapeHtml(w.hanzi)}')" title="Озвучить" class="p-2 rounded-xl bg-stone-50 hover:bg-red-50 text-stone-600 hover:text-[#C83E37] transition shrink-0">
+                <button onclick="speakChinese('${escapeJsAttr(w.hanzi)}')" title="Озвучить" class="p-2 rounded-xl bg-stone-50 hover:bg-red-50 text-stone-600 hover:text-[#C83E37] transition shrink-0">
                   <i data-lucide="volume-2" class="w-4 h-4"></i>
                 </button>
               </div>
@@ -2086,15 +2272,15 @@
             </div>
 
             <div class="flex items-center justify-between pt-2 border-t border-stone-100 text-xs">
-              <button onclick="useWordInSentences('${w.id}')" class="text-[#C83E37] hover:underline font-medium flex items-center gap-1">
+              <button onclick="useWordInSentences('${escapeJsAttr(w.id)}')" class="text-[#C83E37] hover:underline font-medium flex items-center gap-1">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                 <span>В фразы</span>
               </button>
               <div class="flex items-center gap-1">
-                <button onclick="openWordModal('${w.id}')" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100" title="Редактировать">
+                <button onclick="openWordModal('${escapeJsAttr(w.id)}')" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100" title="Редактировать">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
-                <button onclick="confirmDeleteWord('${w.id}')" class="p-1.5 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50" title="Удалить">
+                <button onclick="confirmDeleteWord('${escapeJsAttr(w.id)}')" class="p-1.5 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50" title="Удалить">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -2102,7 +2288,7 @@
           </article>`;
       }).join('');
 
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
 
@@ -2175,21 +2361,52 @@
     }
 
     async function deleteWordsFromCloud(wordIds) {
-      if (!isCloudConnected || !supabaseClient || !state.currentUser) return;
+      if (!isCloudConnected || !supabaseClient || !state.currentUser) {
+        return { ok: true, localOnly: true };
+      }
       try {
         const uid = state.currentUser.id;
+        const prefix = `${uid.slice(0, 8)}_`;
         if (wordIds === 'ALL') {
-          await supabaseClient.from('words').delete().eq('user_id', uid);
-        } else if (Array.isArray(wordIds) && wordIds.length > 0) {
-          const prefixed = wordIds.map(id => id.startsWith(uid.slice(0, 8) + '_') ? id : `${uid.slice(0, 8)}_${id}`);
-          await supabaseClient.from('words').delete().in('id', [...wordIds, ...prefixed]);
+          const { error } = await supabaseClient.from('words').delete().eq('user_id', uid);
+          if (error) {
+            console.error('Supabase clear-all delete error:', error);
+            return { ok: false, error: error.message };
+          }
+          return { ok: true };
         }
-      } catch (e) {}
+        if (Array.isArray(wordIds) && wordIds.length > 0) {
+          const candidateSet = new Set();
+          wordIds.forEach(raw => {
+            if (!raw) return;
+            const id = String(raw);
+            candidateSet.add(id);
+            candidateSet.add(id.startsWith(prefix) ? id.slice(prefix.length) : `${prefix}${id}`);
+          });
+          const allCandidates = Array.from(candidateSet);
+          const CHUNK = 80;
+          for (let i = 0; i < allCandidates.length; i += CHUNK) {
+            const chunk = allCandidates.slice(i, i + CHUNK);
+            const { error } = await supabaseClient.from('words').delete().eq('user_id', uid).in('id', chunk);
+            if (error) {
+              console.error('Supabase batch delete error:', error);
+              return { ok: false, error: error.message };
+            }
+          }
+        }
+        return { ok: true };
+      } catch (e) {
+        console.error('deleteWordsFromCloud exception:', e);
+        return { ok: false, error: e && e.message ? e.message : 'network error' };
+      }
     }
 
     function buildSupabaseSchemaSql(adminEmail) {
-      const safeEmail = (adminEmail || 'admin@hanzilab.app').replace(/'/g, '');
-      return `-- HanziLab Cloud (Supabase PostgreSQL + RLS)
+      const cfg = getCloudConfig();
+      const primaryEmail = (adminEmail || cfg.adminEmail || 'mashrafov15@gmail.com').replace(/'/g, '').trim().toLowerCase();
+      const adminList = Array.from(new Set([primaryEmail, ...(cfg.adminEmails || [])].map(e => String(e || '').replace(/'/g, '').trim().toLowerCase()).filter(Boolean)));
+      const adminSqlArray = adminList.map(e => `'${e}'`).join(', ');
+      return `-- HanziLab Cloud (Supabase PostgreSQL + RLS + SRS)
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text not null,
@@ -2216,11 +2433,18 @@ create table if not exists public.words (
   status text not null default 'new' check (status in ('new', 'learning', 'mastered', 'hard')),
   mistakes integer not null default 0,
   reviews integer not null default 0,
+  srs_interval double precision not null default 0,
+  srs_ease double precision not null default 2.5,
+  srs_reps integer not null default 0,
+  srs_lapses integer not null default 0,
+  srs_next_review timestamptz,
+  srs_last_review timestamptz,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
 
 create index if not exists words_user_id_idx on public.words(user_id);
+create index if not exists words_user_next_review_idx on public.words(user_id, srs_next_review);
 
 create or replace function public.is_admin()
 returns boolean language sql security definer stable as $$
@@ -2230,10 +2454,9 @@ $$;
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare
-  admin_email text := '${safeEmail}';
   user_role text;
 begin
-  if lower(coalesce(new.email, '')) = lower(admin_email) then user_role := 'admin'; else user_role := 'user'; end if;
+  if lower(coalesce(new.email, '')) in (${adminSqlArray}) then user_role := 'admin'; else user_role := 'user'; end if;
   insert into public.profiles (id, email, full_name, role)
   values (new.id, coalesce(new.email, ''), coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', split_part(coalesce(new.email, ''), '@', 1)), user_role)
   on conflict (id) do update set email = excluded.email;
@@ -2293,7 +2516,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         document.getElementById('wf-id').value = '';
       }
       modal.classList.remove('hidden');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeWordModal() {
@@ -2377,7 +2600,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       document.getElementById('confirm-import-btn').textContent = 'Импортировать слова';
       switchImportTab('paste');
       document.getElementById('import-modal').classList.remove('hidden');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeImportModal() {
@@ -2649,14 +2872,20 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     function confirmDeleteWord(id) {
       const w = state.words.find(x => x.id === id);
       if (!w) return;
-      showConfirm(`Удалить «${w.hanzi}»?`, `Слово «${w.hanzi}» (${w.ru}) будет удалено из твоего словаря.`, () => {
+      showConfirm(`Удалить «${w.hanzi}»?`, `Слово «${w.hanzi}» (${w.ru}) будет удалено из твоего словаря.`, async () => {
         state.words = state.words.filter(x => x.id !== id);
         state.selectedDictWordIds = state.selectedDictWordIds.filter(x => x !== id);
         state.selectedSentenceWordIds = state.selectedSentenceWordIds.filter(x => x !== id);
-        deleteWordsFromCloud([id]);
-        saveState();
+        markWordsDeleted([id]);
+        resetSrsQueue();
+        saveState({ skipCloud: true, pending: true });
         renderDictionary();
-        showToast('Слово удалено');
+        if (isCloudConnected && supabaseClient && state.currentUser) {
+          const res = await syncDirtyChangesToCloud();
+          showToast(res.ok ? 'Слово удалено' : 'Удалено локально (синхронизируется при появлении сети)');
+        } else {
+          showToast('Слово удалено');
+        }
       });
     }
 
@@ -2938,8 +3167,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         });
         return [...sortedDue, ...stats.allowedNewToday].map(w => w.id);
       }
-      // Non-SRS scopes still support in-session relearn queue
-      const pool = getTrainerPool();
+      // Non-SRS scopes still support in-session relearn queue (strict: no silent fallback!)
+      const pool = getTrainerPool(false);
       return pool.map(w => w.id);
     }
 
@@ -3057,7 +3286,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       trainerSession.lastSpokenCardId = null;
       trainerSession.isAnimating = false;
       trainerSession.animToken += 1;
-      saveState();
+      saveState({ skipCloud: true });
       renderTrainer();
     }
 
@@ -3065,21 +3294,21 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       const n = Number(size);
       if (![5, 7, 10].includes(n)) return;
       state.fcRoundSize = n;
-      saveState();
+      saveState({ skipCloud: true });
       resetSrsQueue();
       renderTrainer();
     }
 
     function toggleFlashcardSound() {
       state.fcSoundEnabled = !state.fcSoundEnabled;
-      saveState();
+      saveState({ skipCloud: true });
       if (state.fcSoundEnabled) playStampSound();
       renderTrainer();
     }
 
     function setDailyNewLimit(val) {
       state.dailyNewLimit = Number(val);
-      saveState();
+      saveState({ skipCloud: true });
       resetSrsQueue();
       renderTrainer();
     }
@@ -3087,22 +3316,40 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     function addExtraNewCardsToday(count = 5) {
       if (state.dailyNewLimit > 0) {
         state.dailyNewLimit += count;
-        saveState();
+        saveState({ skipCloud: true });
       }
       resetSrsQueue();
       renderTrainer();
       showToast(`Дневной лимит новых слов увеличен на +${count}`);
     }
 
-    function switchToFreePracticeAll() {
-      state.trainerScope = 'all';
+    function switchToSrsScope() {
+      state.trainerScope = 'srs';
       const sel = document.getElementById('trainer-scope');
-      if (sel) sel.value = 'all';
+      if (sel) sel.value = 'srs';
+      trainerSession.index = 0;
+      trainerSession.toneChoices = [];
+      trainerSession.toneChecked = false;
+      trainerSession.quizOptions = [];
+      trainerSession.matchPairs = [];
       resetSrsQueue();
       renderTrainer();
     }
 
-    function getTrainerPool() {
+    function switchToFreePracticeAll() {
+      state.trainerScope = 'all';
+      const sel = document.getElementById('trainer-scope');
+      if (sel) sel.value = 'all';
+      trainerSession.index = 0;
+      trainerSession.toneChoices = [];
+      trainerSession.toneChecked = false;
+      trainerSession.quizOptions = [];
+      trainerSession.matchPairs = [];
+      resetSrsQueue();
+      renderTrainer();
+    }
+
+    function getTrainerPool(allowFallback = true) {
       const scope = state.trainerScope;
       let pool = state.words;
       if (scope === 'srs') {
@@ -3110,10 +3357,49 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         pool = [...stats.dueReviews, ...stats.allowedNewToday];
       }
       if (scope === 'due') pool = state.words.filter(w => w.status === 'new' || w.status === 'learning' || w.status === 'hard');
-      if (scope === 'hard') pool = state.words.filter(w => w.status === 'hard' || w.mistakes > 0);
+      if (scope === 'hard') pool = state.words.filter(w => w.status === 'hard' || (w.mistakes || 0) > 0);
       if (scope === 'selected') pool = state.words.filter(w => state.selectedDictWordIds.includes(w.id));
-      if (pool.length === 0 && scope !== 'srs') pool = state.words;
+      if (allowFallback && pool.length === 0 && scope !== 'srs') pool = state.words;
       return pool;
+    }
+
+    function renderTrainerEmptyScope(arena, scope, topRowHtml = '') {
+      let title = 'Нет слов для этого фильтра';
+      let desc = 'Выбери другой набор слов, чтобы продолжить тренировку.';
+      let primaryBtn = `<button type="button" onclick="switchToSrsScope()" class="px-5 py-3 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white text-sm font-semibold shadow-sm transition">Очередь на сегодня (SRS)</button>`;
+      if (scope === 'selected') {
+        title = 'В словаре ничего не выбрано';
+        desc = 'Отметь галочками нужные слова во вкладке «Словарь», чтобы тренировать только их.';
+        primaryBtn = `<button type="button" onclick="switchTab('dictionary')" class="px-5 py-3 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white text-sm font-semibold shadow-sm transition">Перейти в словарь</button>`;
+      } else if (scope === 'hard') {
+        title = 'Сложных слов сейчас нет 🎉';
+        desc = 'Отличный результат! У тебя пока нет слов со статусом «Сложное» или ошибками.';
+      } else if (scope === 'due') {
+        title = 'Все слова уже выучены!';
+        desc = 'Новых и невыученных слов не осталось — можешь свободно повторить весь словарь.';
+      } else if (scope === 'srs') {
+        title = 'План на сегодня выполнен! 🍵';
+        desc = 'Все запланированные слова на сегодня пройдены.';
+      }
+      arena.innerHTML = `
+        <div class="max-w-lg mx-auto space-y-4">
+          ${topRowHtml}
+          <div class="bg-white rounded-3xl border border-stone-200/90 shadow-md shadow-stone-900/[0.04] p-7 sm:p-9 text-center space-y-4 fc-enter">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-stone-100 text-stone-600 flex items-center justify-center text-2xl select-none">
+              ${scope === 'hard' ? '✨' : scope === 'selected' ? '☑️' : '🍵'}
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="text-xl font-bold text-stone-900">${title}</h3>
+              <p class="text-sm text-stone-500">${desc}</p>
+            </div>
+            <div class="flex flex-col sm:flex-row justify-center gap-2.5 pt-1">
+              ${primaryBtn}
+              <button type="button" onclick="switchToFreePracticeAll()" class="px-5 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-sm font-semibold transition">
+                Повторить все слова
+              </button>
+            </div>
+          </div>
+        </div>`;
     }
 
     function renderTrainer() {
@@ -3132,25 +3418,29 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
       const arena = document.getElementById('trainer-arena');
       if (state.words.length === 0) {
-        arena.innerHTML = `<div class="bg-white rounded-2xl border border-stone-200 p-10 text-center text-sm text-stone-500">Добавь хотя бы 4 слова в словарь, чтобы запустить тренажёры.</div>`;
+        arena.innerHTML = `<div class="bg-white rounded-2xl border border-stone-200 p-10 text-center text-sm text-stone-500">Добавь слова в словарь, чтобы запустить тренажёры.</div>`;
         return;
       }
 
       if (state.trainerMode === 'flashcards') {
         renderFlashcardTrainer(arena);
-        lucide.createIcons();
+        safeCreateIcons();
         return;
       }
 
-      let pool = getTrainerPool();
-      if (pool.length === 0) pool = state.words;
+      const pool = getTrainerPool(false);
+      if (pool.length === 0) {
+        renderTrainerEmptyScope(arena, state.trainerScope);
+        safeCreateIcons();
+        return;
+      }
       trainerSession.pool = pool;
       if (trainerSession.index >= pool.length) trainerSession.index = 0;
 
       if (state.trainerMode === 'tones') renderToneTrainer(arena);
       else if (state.trainerMode === 'quiz') renderQuizTrainer(arena);
       else if (state.trainerMode === 'match') renderMatchTrainer(arena);
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     // --- 6A. SRS FLASHCARDS (Clean Quizlet-light UI + Red Seal 「会」 + Mini-Rounds) ---
@@ -3296,8 +3586,16 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         return;
       }
 
-      // 2. Daily SRS Queue Complete celebration!
+      // 2. Empty non-SRS filter OR Daily SRS Queue Complete celebration!
       if (queue.length === 0 || roundQueue.length === 0) {
+        if (state.trainerScope !== 'srs' && !trainerSession.roundCompleted) {
+          const topRow = `
+            <div class="flex items-center justify-end gap-2 px-1">
+              ${settingsHtml}
+            </div>`;
+          renderTrainerEmptyScope(arena, state.trainerScope, topRow);
+          return;
+        }
         const nextScheduled = state.words
           .filter(w => w.srsNextReview && Date.parse(w.srsNextReview) > Date.now())
           .sort((a, b) => Date.parse(a.srsNextReview) - Date.parse(b.srsNextReview))[0];
@@ -3397,7 +3695,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         frontContentHtml = `
           <div class="text-6xl sm:text-7xl font-bold hanzi text-stone-900 tracking-tight leading-none">${escapeHtml(w.hanzi)}</div>
           <div class="flex items-center justify-center gap-2.5 flex-wrap pt-2">
-            <button type="button" onclick="event.stopPropagation(); speakChinese('${escapeHtml(w.hanzi)}')" class="px-4 py-2 rounded-full bg-stone-100 hover:bg-red-50 text-stone-700 hover:text-[#C83E37] text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+            <button type="button" onclick="event.stopPropagation(); speakChinese('${escapeJsAttr(w.hanzi)}')" class="px-4 py-2 rounded-full bg-stone-100 hover:bg-red-50 text-stone-700 hover:text-[#C83E37] text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
               <i data-lucide="volume-2" class="w-4 h-4"></i>
               <span>Озвучить</span>
             </button>
@@ -3405,7 +3703,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           </div>`;
       } else if (frontMode === 'audio') {
         frontContentHtml = `
-          <button type="button" onclick="event.stopPropagation(); speakChinese('${escapeHtml(w.hanzi)}')" title="Прослушать слово" class="w-24 h-24 rounded-full bg-red-50 hover:bg-red-100 border-2 border-[#C83E37]/25 text-[#C83E37] flex items-center justify-center shadow-xs transition active:scale-95">
+          <button type="button" onclick="event.stopPropagation(); speakChinese('${escapeJsAttr(w.hanzi)}')" title="Прослушать слово" aria-label="Прослушать слово" class="w-24 h-24 rounded-full bg-red-50 hover:bg-red-100 border-2 border-[#C83E37]/25 text-[#C83E37] flex items-center justify-center shadow-xs transition active:scale-95">
             <i data-lucide="volume-2" class="w-10 h-10"></i>
           </button>
           <div id="fc-hint-slot" onclick="event.stopPropagation()" class="pt-1">${hintSlotHtml}</div>`;
@@ -3465,7 +3763,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                     <div class="my-auto w-full flex flex-col items-center gap-2">
                       <div class="flex items-center gap-2">
                         <div class="text-3xl sm:text-4xl font-bold hanzi text-stone-900">${escapeHtml(w.hanzi)}</div>
-                        <button type="button" onclick="event.stopPropagation(); speakChinese('${escapeHtml(w.hanzi)}')" title="Озвучить слово" class="p-2 rounded-full bg-stone-100 hover:bg-red-50 text-stone-700 hover:text-[#C83E37] transition">
+                        <button type="button" onclick="event.stopPropagation(); speakChinese('${escapeJsAttr(w.hanzi)}')" title="Озвучить слово" aria-label="Озвучить слово" class="p-2 rounded-full bg-stone-100 hover:bg-red-50 text-stone-700 hover:text-[#C83E37] transition">
                           <i data-lucide="volume-2" class="w-4 h-4"></i>
                         </button>
                       </div>
@@ -3479,7 +3777,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                       <div onclick="event.stopPropagation()" class="w-full max-w-md mt-1.5 p-3 rounded-2xl bg-stone-50/90 border border-stone-200/80 text-left space-y-1">
                         <div class="flex items-center justify-between gap-2">
                           <span class="text-[10px] font-bold uppercase tracking-wide text-[#1F7A5C]">В контексте</span>
-                          <button type="button" onclick="speakChinese('${escapeHtml(exampleHanzi)}')" title="Озвучить пример" class="px-2 py-0.5 rounded-lg bg-white border border-stone-200 hover:border-[#C83E37] text-stone-600 hover:text-[#C83E37] text-[11px] flex items-center gap-1 transition">
+                          <button type="button" onclick="speakChinese('${escapeJsAttr(exampleHanzi)}')" title="Озвучить пример" class="px-2 py-0.5 rounded-lg bg-white border border-stone-200 hover:border-[#C83E37] text-stone-600 hover:text-[#C83E37] text-[11px] flex items-center gap-1 transition">
                             <i data-lucide="volume-2" class="w-3 h-3"></i>
                             <span>Слушать</span>
                           </button>
@@ -3619,9 +3917,10 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       }
 
       state.reviewsToday += 1;
+      markWordsDirty(w);
       const streakEl = document.getElementById('trainer-streak');
       if (streakEl) streakEl.textContent = state.streak;
-      saveState();
+      saveState({ profileOnly: true });
 
       // Prepare next card state for after animation
       trainerSession.flipped = false;
@@ -3683,7 +3982,16 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     // --- 6B. TONE TRAINER ---
     function renderToneTrainer(arena) {
       const w = trainerSession.pool[trainerSession.index];
-      const syllables = w.pinyin.trim().split(/\s+/);
+      const syllables = String(w.pinyin || '').trim().split(/\s+/).filter(Boolean);
+      if (syllables.length === 0) {
+        arena.innerHTML = `
+          <div class="max-w-xl mx-auto bg-white rounded-3xl border border-stone-200 shadow-sm p-8 text-center space-y-4">
+            <div class="text-5xl font-bold hanzi text-stone-900">${escapeHtml(w.hanzi)}</div>
+            <p class="text-sm text-stone-500">У этого слова не указан пиньинь — добавь его в словаре, чтобы тренировать тоны.</p>
+            <button type="button" onclick="nextToneWord()" class="px-5 py-2.5 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] text-white text-sm font-semibold shadow-sm">Следующее слово →</button>
+          </div>`;
+        return;
+      }
       const expectedTones = syllables.map(s => detectSyllableTone(s));
       if (trainerSession.toneChoices.length !== syllables.length) {
         trainerSession.toneChoices = syllables.map(() => null);
@@ -3704,7 +4012,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
             <div class="text-xs font-medium text-stone-500">Выбери правильный тон для каждого слога</div>
             <div class="text-5xl font-bold hanzi text-stone-900">${escapeHtml(w.hanzi)}</div>
             <div class="text-sm text-stone-600">${escapeHtml(w.ru)} <span class="text-stone-400">·</span> ${escapeHtml(w.en)}</div>
-            <button onclick="speakChinese('${escapeHtml(w.hanzi)}')" class="mt-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-red-50 text-stone-700 hover:text-[#C83E37] text-xs font-medium transition">
+            <button onclick="speakChinese('${escapeJsAttr(w.hanzi)}')" class="mt-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-red-50 text-stone-700 hover:text-[#C83E37] text-xs font-medium transition">
               <i data-lucide="volume-2" class="w-4 h-4"></i>
               <span>Послушать слово</span>
             </button>
@@ -3751,11 +4059,13 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
     function checkToneChoices() {
       const w = trainerSession.pool[trainerSession.index];
-      const syllables = w.pinyin.trim().split(/\s+/);
+      const syllables = String(w.pinyin || '').trim().split(/\s+/).filter(Boolean);
+      if (syllables.length === 0) return;
       if (trainerSession.toneChoices.some(c => c === null)) {
         showToast('Выбери тон для каждого слога');
         return;
       }
+      ensureDailyCounters();
       const expected = syllables.map(s => detectSyllableTone(s));
       const allRight = expected.every((t, i) => trainerSession.toneChoices[i] === t);
       trainerSession.toneChecked = true;
@@ -3770,7 +4080,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         w.mistakes = (w.mistakes || 0) + 1;
         w.status = 'hard';
       }
-      saveState();
+      markWordsDirty(w);
+      saveState({ profileOnly: true });
       renderTrainer();
     }
 
@@ -3811,7 +4122,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       } else {
         promptHtml = `
           <div class="text-xs uppercase tracking-wider text-stone-400 font-semibold">Аудирование вслепую</div>
-          <button onclick="speakChinese('${escapeHtml(target.hanzi)}')" class="mx-auto w-20 h-20 rounded-full bg-[#C83E37] hover:bg-[#A62F29] text-white flex items-center justify-center shadow-md transition">
+          <button type="button" onclick="speakChinese('${escapeJsAttr(target.hanzi)}')" title="Прослушать слово" aria-label="Прослушать слово" class="mx-auto w-20 h-20 rounded-full bg-[#C83E37] hover:bg-[#A62F29] text-white flex items-center justify-center shadow-md transition">
             <i data-lucide="volume-2" class="w-9 h-9"></i>
           </button>
           <div class="text-xs text-stone-500">Нажми, чтобы услышать слово, и выбери перевод</div>`;
@@ -3836,7 +4147,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                 else cls = 'border-stone-200 bg-stone-50 opacity-60';
               }
               return `
-                <button onclick="answerQuiz('${opt.id}')" ${trainerSession.quizAnswered ? 'disabled' : ''} class="p-4 rounded-2xl border text-left transition ${cls}">
+                <button onclick="answerQuiz('${escapeJsAttr(opt.id)}')" ${trainerSession.quizAnswered ? 'disabled' : ''} class="p-4 rounded-2xl border text-left transition ${cls}">
                   ${sub === 'listen'
                     ? `<div class="font-bold text-stone-900 text-base">${escapeHtml(opt.ru)}</div>
                        <div class="text-xs text-stone-500 mt-0.5">${escapeHtml(opt.en)}</div>
@@ -3869,6 +4180,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     }
 
     function answerQuiz(optId) {
+      ensureDailyCounters();
       const target = trainerSession.pool[trainerSession.index];
       trainerSession.quizAnswered = true;
       trainerSession.quizSelectedId = optId;
@@ -3883,7 +4195,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         target.mistakes = (target.mistakes || 0) + 1;
         target.status = 'hard';
       }
-      saveState();
+      markWordsDirty(target);
+      saveState({ profileOnly: true });
       renderTrainer();
     }
 
@@ -3936,7 +4249,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                   const matched = trainerSession.matchMatchedIds.includes(w.id);
                   const selected = trainerSession.matchSelectedLeft === w.id;
                   return `
-                    <button onclick="selectMatchLeft('${w.id}')" ${matched ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border text-center transition ${matched ? 'bg-emerald-50 border-emerald-200 opacity-40' : selected ? 'bg-red-50 border-[#C83E37] ring-2 ring-[#C83E37]/20' : 'bg-white border-stone-200 hover:border-stone-400'}">
+                    <button onclick="selectMatchLeft('${escapeJsAttr(w.id)}')" ${matched ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border text-center transition ${matched ? 'bg-emerald-50 border-emerald-200 opacity-40' : selected ? 'bg-red-50 border-[#C83E37] ring-2 ring-[#C83E37]/20' : 'bg-white border-stone-200 hover:border-stone-400'}">
                       <div class="text-2xl font-bold hanzi text-stone-900">${escapeHtml(w.hanzi)}</div>
                       <div class="text-xs mt-0.5">${renderTonePinyin(w.pinyin, true)}</div>
                     </button>`;
@@ -3946,7 +4259,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                 ${right.map(w => {
                   const matched = trainerSession.matchMatchedIds.includes(w.id);
                   return `
-                    <button onclick="selectMatchRight('${w.id}')" ${matched ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border text-left transition ${matched ? 'bg-emerald-50 border-emerald-200 opacity-40' : 'bg-white border-stone-200 hover:border-stone-400'}">
+                    <button onclick="selectMatchRight('${escapeJsAttr(w.id)}')" ${matched ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border text-left transition ${matched ? 'bg-emerald-50 border-emerald-200 opacity-40' : 'bg-white border-stone-200 hover:border-stone-400'}">
                       <div class="text-sm font-semibold text-stone-900">${escapeHtml(w.ru)}</div>
                       <div class="text-xs text-stone-500 mt-0.5">${escapeHtml(w.en)}</div>
                     </button>`;
@@ -3968,18 +4281,27 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         showToast('Сначала выбери слово слева');
         return;
       }
+      ensureDailyCounters();
       if (trainerSession.matchSelectedLeft === id) {
         trainerSession.matchMatchedIds.push(id);
         trainerSession.matchSelectedLeft = null;
         state.streak += 1;
         state.reviewsToday += 1;
-        saveState();
+        const w = state.words.find(x => x.id === id);
+        if (w) {
+          w.reviews = (w.reviews || 0) + 1;
+          markWordsDirty(w);
+        }
+        saveState({ profileOnly: true });
       } else {
         state.streak = 0;
         const w = state.words.find(x => x.id === trainerSession.matchSelectedLeft);
-        if (w) w.mistakes = (w.mistakes || 0) + 1;
+        if (w) {
+          w.mistakes = (w.mistakes || 0) + 1;
+          markWordsDirty(w);
+        }
         trainerSession.matchSelectedLeft = null;
-        saveState();
+        saveState({ profileOnly: true });
         showToast('Не совпало — попробуй ещё раз');
       }
       renderTrainer();
@@ -3997,7 +4319,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       container.innerHTML = state.words.map(w => {
         const selected = state.selectedSentenceWordIds.includes(w.id);
         return `
-          <button onclick="toggleSentenceWord('${w.id}')" class="px-2.5 py-1.5 rounded-xl border text-xs transition flex items-center gap-1.5 ${selected ? 'bg-[#C83E37] text-white border-[#C83E37] shadow-xs' : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'}">
+          <button onclick="toggleSentenceWord('${escapeJsAttr(w.id)}')" class="px-2.5 py-1.5 rounded-xl border text-xs transition flex items-center gap-1.5 ${selected ? 'bg-[#C83E37] text-white border-[#C83E37] shadow-xs' : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'}">
             <span class="hanzi font-bold text-sm">${escapeHtml(w.hanzi)}</span>
             <span class="${selected ? 'text-red-100' : 'text-stone-400'}">${escapeHtml(w.ru.split(',')[0])}</span>
           </button>`;
@@ -4326,6 +4648,14 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
     function generateSentencesFromSelected() {
       sentenceGenRound += 1;
+      if (state.words.length === 0) {
+        state.generatedSentences = [];
+        state.generatedStory = null;
+        scrambleState = null;
+        clozeState = null;
+        renderSentencesArea();
+        return;
+      }
       let chosen = state.selectedSentenceWordIds
         .map(id => state.words.find(w => w.id === id))
         .filter(Boolean);
@@ -4334,6 +4664,12 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         chosen = state.words.slice(0, Math.min(4, state.words.length));
         state.selectedSentenceWordIds = chosen.map(w => w.id);
         renderSentenceChips();
+      }
+      if (chosen.length === 0) {
+        state.generatedSentences = [];
+        state.generatedStory = null;
+        renderSentencesArea();
+        return;
       }
 
       const built = [];
@@ -4394,8 +4730,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       if (!alreadyInDict && tok.pinyin) {
         addBtn.classList.remove('hidden');
         addBtn.onclick = () => {
-          state.words.unshift({
-            id: 'w_' + Date.now(),
+          const newWord = normalizeWordSrs({
+            id: generateWordId('w'),
             hanzi: tok.hanzi,
             pinyin: tok.pinyin,
             ru: tok.ru,
@@ -4408,6 +4744,9 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
             mistakes: 0,
             reviews: 0
           });
+          state.words.unshift(newWord);
+          markWordsDirty(newWord);
+          resetSrsQueue();
           saveState();
           document.getElementById('nav-word-count').textContent = state.words.length;
           addBtn.classList.add('hidden');
@@ -4420,7 +4759,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
       box.classList.remove('hidden');
       speakChinese(tok.hanzi);
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     // --- Render Sentences / Story / Scramble / Cloze ---
@@ -4453,7 +4792,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                 <h3 class="font-bold text-stone-900 text-base hanzi">${escapeHtml(st.title)}</h3>
                 <p class="text-xs text-stone-500 mt-0.5">${escapeHtml(st.subtitle)}</p>
               </div>
-              <button onclick="speakChinese('${escapeHtml(fullText)}')" class="px-4 py-2 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] text-white text-xs font-semibold flex items-center gap-1.5 w-fit">
+              <button onclick="speakChinese('${escapeJsAttr(fullText)}')" class="px-4 py-2 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] text-white text-xs font-semibold flex items-center gap-1.5 w-fit">
                 <i data-lucide="volume-2" class="w-4 h-4"></i>
                 <span>Озвучить историю</span>
               </button>
@@ -4474,7 +4813,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       } else if (state.sentView === 'cloze') {
         renderClozeExercise(out);
       }
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function renderInteractiveTokenHtml(t) {
@@ -4483,7 +4822,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       }
       const highlight = t.fromDict ? 'border-red-200 bg-red-50/50' : 'border-stone-200 bg-white';
       return `
-        <button onclick="inspectToken('${escapeHtml(t.hanzi)}')" class="token-chip px-2 py-1 rounded-xl border ${highlight} flex flex-col items-center cursor-pointer">
+        <button onclick="inspectToken('${escapeJsAttr(t.hanzi)}')" class="token-chip px-2 py-1 rounded-xl border ${highlight} flex flex-col items-center cursor-pointer">
           ${state.showPinyin ? `<span class="text-[11px] font-medium leading-tight">${renderTonePinyin(t.pinyin, true)}</span>` : ''}
           <span class="text-xl sm:text-2xl font-bold hanzi text-stone-900 leading-snug">${escapeHtml(t.hanzi)}</span>
         </button>`;
@@ -4497,7 +4836,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
             <div class="flex flex-wrap items-end gap-1.5">
               ${s.tokens.map(t => renderInteractiveTokenHtml(t)).join('')}
             </div>
-            <button onclick="speakChinese('${escapeHtml(fullHanzi)}')" title="Озвучить предложение" class="p-2.5 rounded-xl bg-stone-50 hover:bg-red-50 text-stone-600 hover:text-[#C83E37] transition shrink-0">
+            <button onclick="speakChinese('${escapeJsAttr(fullHanzi)}')" title="Озвучить предложение" class="p-2.5 rounded-xl bg-stone-50 hover:bg-red-50 text-stone-600 hover:text-[#C83E37] transition shrink-0">
               <i data-lucide="volume-2" class="w-4 h-4"></i>
             </button>
           </div>
@@ -4594,6 +4933,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         showToast('Используй все слова из набора');
         return;
       }
+      ensureDailyCounters();
       const userStr = scrambleState.picked.map(x => x.hanzi).join('');
       const ansStr = scrambleState.answer.map(x => x.hanzi).join('');
       scrambleState.checked = true;
@@ -4605,15 +4945,29 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       } else {
         state.streak = 0;
       }
-      saveState();
+      saveState({ profileOnly: true });
       renderSentencesArea();
     }
 
     // --- Exercise 2: Cloze (Fill-in-the-blank) ---
     function initCloze(sentIdx = 0) {
+      if (!state.generatedSentences.length || state.words.length === 0) {
+        clozeState = null;
+        return;
+      }
       const s = state.generatedSentences[sentIdx % state.generatedSentences.length];
-      const targetWord = state.words.find(w => w.id === s.targetId) || state.words[0];
-      const distractors = state.words.filter(w => w.id !== targetWord.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      let targetWord = state.words.find(w => w.id === s.targetId && s.tokens.some(t => t.hanzi === w.hanzi));
+      if (!targetWord) {
+        const dictToken = s.tokens.find(t => t.pos !== 'punct' && state.words.some(w => w.hanzi === t.hanzi));
+        if (dictToken) targetWord = state.words.find(w => w.hanzi === dictToken.hanzi);
+      }
+      if (!targetWord) {
+        const firstTok = s.tokens.find(t => t.pos !== 'punct');
+        targetWord = firstTok
+          ? { id: 'tok_' + firstTok.hanzi, hanzi: firstTok.hanzi, pinyin: firstTok.pinyin || '', ru: firstTok.ru || '', en: firstTok.en || '' }
+          : state.words[0];
+      }
+      const distractors = state.words.filter(w => w.id !== targetWord.id && w.hanzi !== targetWord.hanzi).sort(() => Math.random() - 0.5).slice(0, 3);
       clozeState = {
         sentIdx: sentIdx % state.generatedSentences.length,
         sentence: s,
@@ -4626,6 +4980,10 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
     function renderClozeExercise(out) {
       if (!clozeState) initCloze(0);
+      if (!clozeState) {
+        out.innerHTML = `<div class="bg-white rounded-2xl border border-stone-200 p-8 text-center text-sm text-stone-500">Добавь слова и нажми «Создать фразы», чтобы открыть упражнение.</div>`;
+        return;
+      }
       const st = clozeState;
       out.innerHTML = `
         <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm space-y-5 max-w-2xl mx-auto">
@@ -4657,7 +5015,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                 else cls = 'border-stone-200 bg-stone-50 opacity-50';
               }
               return `
-                <button onclick="answerCloze('${opt.id}')" ${st.answered ? 'disabled' : ''} class="p-3.5 rounded-2xl border text-left transition ${cls}">
+                <button onclick="answerCloze('${escapeJsAttr(opt.id)}')" ${st.answered ? 'disabled' : ''} class="p-3.5 rounded-2xl border text-left transition ${cls}">
                   <div class="text-2xl font-bold hanzi text-stone-900">${escapeHtml(opt.hanzi)}</div>
                   <div class="text-xs mt-0.5">${renderTonePinyin(opt.pinyin, true)}</div>
                 </button>`;
@@ -4672,6 +5030,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     }
 
     function answerCloze(optId) {
+      ensureDailyCounters();
       clozeState.answered = true;
       clozeState.selectedId = optId;
       state.reviewsToday += 1;
@@ -4680,9 +5039,13 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         speakChinese(clozeState.sentence.tokens.map(t => t.hanzi).join(''));
       } else {
         state.streak = 0;
-        clozeState.target.mistakes = (clozeState.target.mistakes || 0) + 1;
+        const dictWord = state.words.find(w => w.id === clozeState.target.id);
+        if (dictWord) {
+          dictWord.mistakes = (dictWord.mistakes || 0) + 1;
+          markWordsDirty(dictWord);
+        }
       }
-      saveState();
+      saveState({ profileOnly: true });
       renderSentencesArea();
     }
 
@@ -4692,6 +5055,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     let progressChartInstance = null;
 
     function renderProgress() {
+      ensureDailyCounters();
       const total = state.words.length;
       const mastered = state.words.filter(w => w.status === 'mastered').length;
       const learning = state.words.filter(w => w.status === 'learning').length;
@@ -4699,40 +5063,65 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       const fresh = state.words.filter(w => w.status === 'new').length;
       const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
 
-      document.getElementById('kpi-total').textContent = total;
-      document.getElementById('kpi-mastered').textContent = mastered;
-      document.getElementById('kpi-coverage').textContent = `${pct}% словаря`;
-      document.getElementById('kpi-hard').textContent = hard;
-      document.getElementById('kpi-reviews').textContent = state.reviewsToday;
-
-      // Chart.js doughnut
-      const ctx = document.getElementById('progress-chart').getContext('2d');
-      if (progressChartInstance) progressChartInstance.destroy();
-      progressChartInstance = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-          labels: ['Знаю', 'Учу', 'Новые', 'Сложные'],
-          datasets: [{
-            data: [mastered, learning, fresh, hard],
-            backgroundColor: ['#1F7A5C', '#D97706', '#0284C7', '#C83E37'],
-            borderWidth: 2,
-            borderColor: '#FFFFFF'
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '64%',
-          plugins: {
-            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 16, font: { family: 'Inter', size: 12 } } }
-          }
-        }
-      });
-
-      // Ghost words list
+      // Unified ghost words list so KPI card and list below always match 1-to-1
       const ghosts = state.words
         .filter(w => w.status === 'hard' || (w.mistakes || 0) > 0)
         .sort((a, b) => (b.mistakes || 0) - (a.mistakes || 0));
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-mastered').textContent = mastered;
+      document.getElementById('kpi-coverage').textContent = `${pct}% словаря`;
+      document.getElementById('kpi-hard').textContent = ghosts.length;
+      document.getElementById('kpi-reviews').textContent = state.reviewsToday;
+
+      // Chart.js doughnut (with graceful fallback if CDN is blocked in China/offline)
+      const canvasEl = document.getElementById('progress-chart');
+      if (canvasEl && typeof Chart !== 'undefined') {
+        const ctx = canvasEl.getContext('2d');
+        if (progressChartInstance) progressChartInstance.destroy();
+        progressChartInstance = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Знаю', 'Учу', 'Новые', 'Сложные'],
+            datasets: [{
+              data: [mastered, learning, fresh, hard],
+              backgroundColor: ['#1F7A5C', '#D97706', '#0284C7', '#C83E37'],
+              borderWidth: 2,
+              borderColor: '#FFFFFF'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, padding: 16, font: { family: '-apple-system, sans-serif', size: 12 } } }
+            }
+          }
+        });
+      } else if (canvasEl && canvasEl.parentElement) {
+        const safeTotal = Math.max(1, total);
+        canvasEl.style.display = 'none';
+        let fb = canvasEl.parentElement.querySelector('.chart-fallback-bars');
+        if (!fb) {
+          fb = document.createElement('div');
+          fb.className = 'chart-fallback-bars space-y-3 w-full pt-4';
+          canvasEl.parentElement.appendChild(fb);
+        }
+        const rows = [
+          { label: 'Знаю', val: mastered, color: 'bg-[#1F7A5C]' },
+          { label: 'Учу', val: learning, color: 'bg-amber-500' },
+          { label: 'Новые', val: fresh, color: 'bg-sky-600' },
+          { label: 'Сложные', val: hard, color: 'bg-[#C83E37]' }
+        ];
+        fb.innerHTML = rows.map(r => `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs text-stone-600"><span>${r.label}</span><b>${r.val}</b></div>
+            <div class="h-2.5 rounded-full bg-stone-100 overflow-hidden"><div class="h-full rounded-full ${r.color}" style="width:${Math.round((r.val / safeTotal) * 100)}%"></div></div>
+          </div>`).join('');
+      }
+
+      // Ghost words list
       const ghostEl = document.getElementById('ghost-words-list');
       if (ghosts.length === 0) {
         ghostEl.innerHTML = `<div class="p-6 text-center text-xs text-stone-400">Пока нет проблемных слов — отличная работа!</div>`;
@@ -4748,13 +5137,13 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
             </div>
             <div class="flex items-center gap-2">
               <span class="text-[11px] px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-semibold">Ошибок: ${w.mistakes || 0}</span>
-              <button onclick="speakChinese('${escapeHtml(w.hanzi)}')" class="p-1.5 rounded-lg hover:bg-stone-200 text-stone-600">
+              <button onclick="speakChinese('${escapeJsAttr(w.hanzi)}')" class="p-1.5 rounded-lg hover:bg-stone-200 text-stone-600">
                 <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
           </div>`).join('');
       }
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     // =========================================================================
@@ -4789,8 +5178,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     }
 
     function canAccessAdmin() {
-      if (!isCloudConnected) return true;
-      if (!state.currentUser) return false;
+      if (!isCloudConnected || !state.currentUser) return false;
       if (state.currentUser.role === 'admin') return true;
       const cfg = getCloudConfig();
       const userEmail = (state.currentUser.email || '').trim().toLowerCase();
@@ -4820,15 +5208,22 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       }
     }
 
+    let pendingPasswordRecovery = false;
+
     async function initSupabaseCloud() {
       const cfg = getCloudConfig();
       if (!cfg.url || !cfg.key || typeof window.supabase === 'undefined') {
         isCloudConnected = false;
         supabaseClient = null;
         updateCloudStatusPill();
+        updateAdminNavVisibility();
         return;
       }
       try {
+        const hashStr = window.location.hash || '';
+        if (hashStr.includes('type=recovery')) {
+          pendingPasswordRecovery = true;
+        }
         supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
         isCloudConnected = true;
         updateCloudStatusPill();
@@ -4837,12 +5232,28 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         const { data } = await supabaseClient.auth.getSession();
         if (data && data.session && data.session.user) {
           await hydrateCloudUser(data.session.user);
+          if (pendingPasswordRecovery) {
+            pendingPasswordRecovery = false;
+            openRecoveryPasswordView();
+          }
         }
 
         supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+          if (_event === 'PASSWORD_RECOVERY') {
+            pendingPasswordRecovery = false;
+            if (session && session.user) {
+              await hydrateCloudUser(session.user);
+            }
+            openRecoveryPasswordView();
+            return;
+          }
           if (_event === 'SIGNED_OUT') {
             hydratedUserId = null;
             hasPendingCloudSync = false;
+            pendingUpsertIds.clear();
+            pendingDeleteIds.clear();
+            pendingClearAll = false;
+            pendingProfileTouch = false;
             updateAdminNavVisibility();
             return;
           }
@@ -4874,21 +5285,35 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       };
       updateHeaderUserUI();
 
-      // Read local cache for this cloud user to rescue any words that didn't finish syncing before reload
+      // Read local cache for this cloud user to rescue any unsynced edits/deletes before reload
       let localCache = null;
       try {
         const rawLocal = localStorage.getItem(getUserStorageKey(sbUser.id));
         if (rawLocal) localCache = JSON.parse(rawLocal);
       } catch (e) {}
 
+      pendingUpsertIds = new Set(localCache && Array.isArray(localCache.pendingUpsertIds) ? localCache.pendingUpsertIds : []);
+      pendingDeleteIds = new Set(localCache && Array.isArray(localCache.pendingDeleteIds) ? localCache.pendingDeleteIds : []);
+      pendingClearAll = !!(localCache && localCache.pendingClearAll);
+
       try {
         const { data: prof } = await supabaseClient.from('profiles').select('*').eq('id', sbUser.id).maybeSingle();
         if (prof) {
-          state.reviewsToday = prof.reviews_today || 0;
+          const lastActiveKey = prof.last_active_at ? toLocalDateKey(new Date(prof.last_active_at)) : '';
+          state.reviewsToday = (lastActiveKey === todayDateKey()) ? (prof.reviews_today || 0) : 0;
           state.streak = prof.streak || 0;
           state.currentUser.role = prof.role || 'user';
         }
         updateAdminNavVisibility();
+
+        // Push any pending offline clear/delete operations before fetching cloud rows
+        if (pendingClearAll) {
+          const clearRes = await deleteWordsFromCloud('ALL');
+          if (clearRes.ok) pendingClearAll = false;
+        } else if (pendingDeleteIds.size > 0) {
+          const delRes = await deleteWordsFromCloud(Array.from(pendingDeleteIds));
+          if (delRes.ok) pendingDeleteIds.clear();
+        }
 
         const { data: cloudWords, error: fetchErr } = await supabaseClient
           .from('words')
@@ -4902,19 +5327,41 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           return;
         }
 
-        const safeCloud = Array.isArray(cloudWords) ? cloudWords.map(w => normalizeWordSrs(w)) : [];
+        const uidPrefix = `${sbUser.id.slice(0, 8)}_`;
+        let safeCloud = Array.isArray(cloudWords) ? cloudWords.map(w => normalizeWordSrs(w)) : [];
 
-        if (localCache && localCache.pendingCloudSync && Array.isArray(localCache.words) && localCache.words.length > 0) {
-          // Merge unsynced local words with cloud words so nothing imported is ever lost on refresh
-          const cloudIds = new Set(safeCloud.map(w => w.id));
-          const cloudHanzi = new Set(safeCloud.map(w => w.hanzi));
-          const unsyncedLocal = localCache.words
-            .map(w => normalizeWordSrs(w))
-            .filter(w => w.hanzi && !cloudIds.has(w.id) && !cloudHanzi.has(w.hanzi));
-          state.words = [...unsyncedLocal, ...safeCloud];
+        // If a pending clear/delete still failed (offline), reflect local deletions in memory
+        if (pendingClearAll) {
+          safeCloud = [];
+        } else if (pendingDeleteIds.size > 0) {
+          safeCloud = safeCloud.filter(w => !pendingDeleteIds.has(w.id) && !pendingDeleteIds.has(w.id.replace(uidPrefix, '')));
+        }
+
+        const hasLocalDirtyWords = localCache && Array.isArray(localCache.words) && (pendingUpsertIds.size > 0 || localCache.pendingCloudSync);
+        if (hasLocalDirtyWords) {
+          // Preserve BOTH newly added words AND offline edits/SRS progress to existing words
+          const localWords = localCache.words.map(w => normalizeWordSrs(w));
+          const mergedMap = new Map();
+          safeCloud.forEach(w => mergedMap.set(w.id, w));
+
+          const dirtyToPush = [];
+          localWords.forEach(lw => {
+            if (!lw || !lw.hanzi) return;
+            const normId = lw.id && lw.id.startsWith(uidPrefix) ? lw.id : `${uidPrefix}${lw.id}`;
+            const isExplicitDirty = pendingUpsertIds.has(lw.id) || pendingUpsertIds.has(normId);
+            const isBrandNewUnsynced = !mergedMap.has(lw.id) && !mergedMap.has(normId) && !safeCloud.some(cw => cw.hanzi === lw.hanzi);
+            if (isExplicitDirty || isBrandNewUnsynced) {
+              lw.id = normId;
+              mergedMap.set(normId, lw);
+              dirtyToPush.push(lw);
+              pendingUpsertIds.add(normId);
+            }
+          });
+
+          state.words = Array.from(mergedMap.values());
           resetSrsQueue();
-          if (unsyncedLocal.length > 0) {
-            await syncAllWordsToCloud();
+          if (dirtyToPush.length > 0) {
+            await syncDirtyChangesToCloud(dirtyToPush);
           } else {
             _origSaveState({ synced: true });
           }
@@ -4922,17 +5369,21 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           state.words = safeCloud;
           resetSrsQueue();
           _origSaveState({ synced: true });
-        } else if (localCache && localCache.clearedByUser) {
-          // User explicitly cleared their dictionary; do not resurrect starter words
-          state.words = [];
-          resetSrsQueue();
-          _origSaveState({ synced: true });
         } else {
-          // Seed starter words for brand-new cloud user
-          if (state.words.length === 0) {
-            state.words = STARTER_WORDS.map(w => normalizeWordSrs({ ...w }));
+          // Determine whether user intentionally cleared their dictionary vs brand-new account
+          const alreadyActiveAccount = !!(prof && prof.created_at && prof.last_active_at && Math.abs(Date.parse(prof.last_active_at) - Date.parse(prof.created_at)) > 5000);
+          if ((localCache && localCache.clearedByUser) || alreadyActiveAccount) {
+            state.words = [];
+            resetSrsQueue();
+            _origSaveState({ synced: true });
+          } else {
+            // Seed starter words once for a brand-new cloud user
+            if (state.words.length === 0) {
+              state.words = STARTER_WORDS.map(w => normalizeWordSrs({ ...w, id: `${uidPrefix}${w.id}` }));
+            }
+            markWordsDirty(state.words);
+            await syncDirtyChangesToCloud();
           }
-          await syncAllWordsToCloud();
         }
 
         document.getElementById('nav-word-count').textContent = state.words.length;
@@ -4947,24 +5398,96 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       }
     }
 
-    async function syncAllWordsToCloud(wordsSubset = null) {
+    function remapWordIdReferences(idMap) {
+      if (!idMap || idMap.size === 0) return;
+      const mapId = (id) => idMap.get(id) || id;
+      state.selectedDictWordIds = state.selectedDictWordIds.map(mapId);
+      state.selectedSentenceWordIds = state.selectedSentenceWordIds.map(mapId);
+      if (Array.isArray(trainerSession.srsQueue)) trainerSession.srsQueue = trainerSession.srsQueue.map(mapId);
+      if (Array.isArray(trainerSession.roundIds)) trainerSession.roundIds = trainerSession.roundIds.map(mapId);
+      if (Array.isArray(trainerSession.roundQueue)) trainerSession.roundQueue = trainerSession.roundQueue.map(mapId);
+      if (trainerSession.relearnIds && trainerSession.relearnIds.size > 0) {
+        trainerSession.relearnIds = new Set(Array.from(trainerSession.relearnIds).map(mapId));
+      }
+      if (trainerSession.roundMissedIds && trainerSession.roundMissedIds.size > 0) {
+        trainerSession.roundMissedIds = new Set(Array.from(trainerSession.roundMissedIds).map(mapId));
+      }
+      if (trainerSession.roundStatus && typeof trainerSession.roundStatus === 'object') {
+        const nextStatus = {};
+        Object.keys(trainerSession.roundStatus).forEach(k => { nextStatus[mapId(k)] = trainerSession.roundStatus[k]; });
+        trainerSession.roundStatus = nextStatus;
+      }
+    }
+
+    async function syncDirtyChangesToCloud(explicitWords = null) {
       if (!isCloudConnected || !supabaseClient || !state.currentUser) {
         return { ok: true, localOnly: true };
+      }
+      if (Array.isArray(explicitWords)) {
+        markWordsDirty(explicitWords);
+      }
+      if (!pendingClearAll && pendingDeleteIds.size === 0 && pendingUpsertIds.size === 0 && !pendingProfileTouch && !Array.isArray(explicitWords)) {
+        _origSaveState({ synced: true });
+        return { ok: true, count: 0 };
       }
       cloudSyncInFlight = true;
       try {
         const uid = state.currentUser.id;
         const prefix = `${uid.slice(0, 8)}_`;
-        const sourceList = Array.isArray(wordsSubset) ? wordsSubset : state.words;
+
+        // 1. Handle clear-all first
+        if (pendingClearAll) {
+          const clearRes = await deleteWordsFromCloud('ALL');
+          if (!clearRes.ok) {
+            showToast('Не удалось очистить облако (проверь интернет)');
+            return clearRes;
+          }
+          pendingClearAll = false;
+          pendingProfileTouch = true;
+        }
+
+        // 2. Handle pending targeted deletions
+        if (pendingDeleteIds.size > 0) {
+          const delList = Array.from(pendingDeleteIds);
+          const delRes = await deleteWordsFromCloud(delList);
+          if (!delRes.ok) {
+            showToast('Ошибка удаления в облаке (проверь интернет)');
+            return delRes;
+          }
+          delList.forEach(id => pendingDeleteIds.delete(id));
+          pendingProfileTouch = true;
+        }
+
+        // 3. Upsert ONLY dirty / explicitly passed words (never overwrites untouched words from other devices!)
+        const sourceMap = new Map();
+        if (Array.isArray(explicitWords)) {
+          explicitWords.forEach(w => { if (w && w.id) sourceMap.set(w.id, w); });
+        }
+        if (pendingUpsertIds.size > 0) {
+          state.words.forEach(w => {
+            if (!w || !w.id) return;
+            const prefixed = w.id.startsWith(prefix) ? w.id : `${prefix}${w.id}`;
+            if (pendingUpsertIds.has(w.id) || pendingUpsertIds.has(prefixed)) {
+              sourceMap.set(w.id, w);
+            }
+          });
+        }
+
         const validStatuses = new Set(['new', 'learning', 'mastered', 'hard']);
         const byId = new Map();
+        const idRemap = new Map();
+        let idx = 0;
 
-        sourceList.forEach((w, idx) => {
+        sourceMap.forEach((w) => {
+          idx += 1;
           if (!w || !String(w.hanzi || '').trim()) return;
           normalizeWordSrs(w);
           const rawId = w.id ? String(w.id) : `w_${Date.now()}_${idx}`;
           const rowId = rawId.startsWith(prefix) ? rawId : `${prefix}${rawId}`;
-          w.id = rowId;
+          if (rawId !== rowId) {
+            idRemap.set(rawId, rowId);
+            w.id = rowId;
+          }
           byId.set(rowId, {
             id: rowId,
             user_id: uid,
@@ -4990,6 +5513,10 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           });
         });
 
+        if (idRemap.size > 0) {
+          remapWordIdReferences(idRemap);
+        }
+
         const rows = Array.from(byId.values());
         const CHUNK_SIZE = 150;
         for (let i = 0; i < rows.length; i += CHUNK_SIZE) {
@@ -5000,8 +5527,19 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
             showToast('Ошибка сохранения слов в облако: ' + upErr.message);
             return { ok: false, error: upErr.message };
           }
+          chunk.forEach(r => {
+            pendingUpsertIds.delete(r.id);
+            if (r.id.startsWith(prefix)) pendingUpsertIds.delete(r.id.slice(prefix.length));
+          });
         }
 
+        // Clear any stale dirty IDs that no longer exist in state.words
+        const existingIds = new Set(state.words.map(w => w.id));
+        Array.from(pendingUpsertIds).forEach(id => {
+          if (!existingIds.has(id) && !existingIds.has(`${prefix}${id}`)) pendingUpsertIds.delete(id);
+        });
+
+        // 4. Lightweight profile sync (reviews_today, streak, last_active_at)
         const { error: profErr } = await supabaseClient.from('profiles').update({
           reviews_today: state.reviewsToday,
           streak: state.streak,
@@ -5009,31 +5547,53 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         }).eq('id', uid);
         if (profErr) {
           console.error('Supabase profile update error:', profErr);
+        } else {
+          pendingProfileTouch = false;
         }
 
-        _origSaveState({ synced: true });
+        const allDone = !pendingClearAll && pendingDeleteIds.size === 0 && pendingUpsertIds.size === 0 && !pendingProfileTouch;
+        _origSaveState({ synced: allDone });
+
+        if (idRemap.size > 0) {
+          if (state.activeTab === 'dictionary') renderDictionary();
+          if (state.activeTab === 'sentences') renderSentenceChips();
+        }
         return { ok: true, count: rows.length };
       } catch (e) {
-        console.error('syncAllWordsToCloud exception:', e);
-        showToast('Не удалось сохранить слова в облако (проверь интернет)');
+        console.error('syncDirtyChangesToCloud exception:', e);
+        showToast('Не удалось сохранить изменения в облако (проверь интернет)');
         return { ok: false, error: e && e.message ? e.message : 'network error' };
       } finally {
         cloudSyncInFlight = false;
       }
     }
 
-    // Wrap saveState so every local mutation also pushes to Supabase when connected
+    async function syncAllWordsToCloud(wordsSubset = null) {
+      if (Array.isArray(wordsSubset)) {
+        return syncDirtyChangesToCloud(wordsSubset);
+      }
+      markWordsDirty(state.words);
+      return syncDirtyChangesToCloud();
+    }
+
+    // Wrap saveState so only real dirty changes push to Supabase (debounced)
     const _origSaveState = saveState;
     saveState = function(opts = {}) {
       _origSaveState(opts);
-      if (isCloudConnected && supabaseClient && state.currentUser && !opts.skipCloud) {
+      if (isCloudConnected && supabaseClient && state.currentUser && !opts.skipCloud && hasPendingSyncWork()) {
         clearTimeout(window._cloudSyncTimer);
-        window._cloudSyncTimer = setTimeout(() => { syncAllWordsToCloud(); }, 250);
+        window._cloudSyncTimer = setTimeout(() => { syncDirtyChangesToCloud(); }, 250);
       }
     };
 
+    window.addEventListener('online', () => {
+      if (isCloudConnected && supabaseClient && state.currentUser && hasPendingSyncWork()) {
+        syncDirtyChangesToCloud();
+      }
+    });
+
     window.addEventListener('beforeunload', (e) => {
-      if (cloudSyncInFlight || hasPendingCloudSync) {
+      if (cloudSyncInFlight || hasPendingSyncWork()) {
         e.preventDefault();
         e.returnValue = '';
       }
@@ -5123,7 +5683,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         adminSelectedUserId = users[0] ? users[0].id : null;
       }
       renderAdminSelectedUserWords();
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function renderAdminUsersList() {
@@ -5150,7 +5710,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           : (u.last_active_at || '—');
 
         return `
-          <button type="button" onclick="selectAdminUser('${u.id}')" class="w-full p-3 rounded-xl border text-left transition ${selected ? 'border-[#C83E37] bg-red-50/40 ring-2 ring-[#C83E37]/15' : 'border-stone-200 bg-white hover:border-stone-300'}">
+          <button type="button" onclick="selectAdminUser('${escapeJsAttr(u.id)}')" class="w-full p-3 rounded-xl border text-left transition ${selected ? 'border-[#C83E37] bg-red-50/40 ring-2 ring-[#C83E37]/15' : 'border-stone-200 bg-white hover:border-stone-300'}">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-8 h-8 rounded-full ${isAdmin ? 'bg-[#C83E37]' : 'bg-stone-800'} text-white text-xs font-bold flex items-center justify-center shrink-0">${escapeHtml((u.full_name || u.email || 'U').charAt(0).toUpperCase())}</span>
@@ -5228,7 +5788,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           <p class="text-xs text-stone-500">Email: <strong class="text-stone-700">${escapeHtml(u.email)}</strong> · Тренировок сегодня: ${u.reviews_today || 0} · Серия: ${u.streak || 0}</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="adminResetUserPassword('${escapeHtml(u.email)}')" class="px-2.5 py-1.5 rounded-lg border border-stone-200 hover:bg-stone-50 text-[11px] font-medium text-stone-700 transition">Сбросить пароль</button>
+          <button type="button" onclick="adminResetUserPassword('${escapeJsAttr(u.email)}')" class="px-2.5 py-1.5 rounded-lg border border-stone-200 hover:bg-stone-50 text-[11px] font-medium text-stone-700 transition">Сбросить пароль</button>
           <span class="text-xs font-medium text-stone-500">Слов: ${filtered.length}</span>
         </div>`;
 
@@ -5256,13 +5816,13 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
             </div>
             <div class="flex items-center gap-2 shrink-0">
               ${(w.mistakes || 0) > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Ошибок: ${w.mistakes}</span>` : ''}
-              <button type="button" onclick="speakChinese('${escapeHtml(w.hanzi)}')" class="p-1.5 rounded-lg hover:bg-stone-200 text-stone-600">
+              <button type="button" onclick="speakChinese('${escapeJsAttr(w.hanzi)}')" class="p-1.5 rounded-lg hover:bg-stone-200 text-stone-600">
                 <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
           </div>`;
       }).join('');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function openCloudModal() {
@@ -5271,7 +5831,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       document.getElementById('cfg-key').value = cfg.key;
       document.getElementById('cfg-admin').value = cfg.adminEmail;
       document.getElementById('cloud-modal').classList.remove('hidden');
-      lucide.createIcons();
+      safeCreateIcons();
     }
 
     function closeCloudModal() {
@@ -5287,7 +5847,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       // Global hide pinyin toggle
       document.getElementById('toggle-hide-pinyin').addEventListener('click', () => {
         state.hidePinyin = !state.hidePinyin;
-        saveState();
+        saveState({ skipCloud: true });
         updateHidePinyinBtn();
         if (state.activeTab === 'dictionary') renderDictionary();
         if (state.activeTab === 'trainers') renderTrainer();
@@ -5300,24 +5860,32 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       document.getElementById('dict-filter-pos').addEventListener('change', renderDictionary);
 
       // Quick HSK pack add
-      document.getElementById('add-hsk-pack-btn').addEventListener('click', () => {
-        let added = 0;
-        HSK_PACK_EXTRA.forEach((item, idx) => {
+      document.getElementById('add-hsk-pack-btn').addEventListener('click', async () => {
+        const addedWords = [];
+        HSK_PACK_EXTRA.forEach((item) => {
           if (!state.words.some(w => w.hanzi === item.hanzi)) {
-            state.words.unshift({
-              id: 'hsk_' + Date.now() + '_' + idx,
+            const w = normalizeWordSrs({
+              id: generateWordId('hsk'),
               ...item,
               status: 'new',
               mistakes: 0,
               reviews: 0
             });
-            added++;
+            state.words.unshift(w);
+            addedWords.push(w);
           }
         });
-        if (added > 0) {
-          saveState();
+        if (addedWords.length > 0) {
+          markWordsDirty(addedWords);
+          resetSrsQueue();
+          saveState({ skipCloud: true, pending: true });
           renderDictionary();
-          showToast(`Добавлено новых слов из HSK: ${added}`);
+          if (isCloudConnected && supabaseClient && state.currentUser) {
+            const res = await syncDirtyChangesToCloud(addedWords);
+            showToast(res.ok ? `Добавлено и сохранено в облако: ${addedWords.length}` : `Добавлено локально: ${addedWords.length}`);
+          } else {
+            showToast(`Добавлено новых слов из HSK: ${addedWords.length}`);
+          }
         } else {
           showToast('Все слова из набора HSK уже в словаре');
         }
@@ -5433,10 +6001,9 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         if (fresh.length === 0) return;
 
         const addedWords = [];
-        const baseTs = Date.now();
-        fresh.forEach((r, i) => {
+        fresh.forEach((r) => {
           const w = normalizeWordSrs({
-            id: `imp_${baseTs}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+            id: generateWordId('imp'),
             hanzi: r.hanzi,
             pinyin: r.pinyin,
             ru: r.ru,
@@ -5453,6 +6020,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           addedWords.push(w);
         });
 
+        markWordsDirty(addedWords);
         resetSrsQueue();
         saveState({ skipCloud: true, pending: true });
 
@@ -5460,7 +6028,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           btn.disabled = true;
           const prevLabel = btn.textContent;
           btn.textContent = `Сохраняем в облако (${addedWords.length})...`;
-          const res = await syncAllWordsToCloud(addedWords);
+          const res = await syncDirtyChangesToCloud(addedWords);
           btn.disabled = false;
           btn.textContent = prevLabel;
           if (!res.ok) {
@@ -5505,18 +6073,19 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           if (targetWord) Object.assign(targetWord, { hanzi, pinyin, ru, en, pos, measure, tag, note, meanings });
         } else {
           targetWord = normalizeWordSrs({
-            id: `w_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            id: generateWordId('w'),
             hanzi, pinyin, ru, en, pos, measure, tag, note, meanings,
             status: 'new', mistakes: 0, reviews: 0
           });
           state.words.unshift(targetWord);
         }
+        if (targetWord) markWordsDirty(targetWord);
         resetSrsQueue();
         saveState({ skipCloud: true, pending: true });
         closeWordModal();
         renderDictionary();
         if (isCloudConnected && supabaseClient && state.currentUser && targetWord) {
-          const res = await syncAllWordsToCloud([targetWord]);
+          const res = await syncDirtyChangesToCloud([targetWord]);
           if (res.ok) showToast(id ? `Обновлено и сохранено: ${hanzi}` : `Добавлено в облако: ${hanzi}`);
         } else {
           showToast(id ? `Обновлено: ${hanzi}` : `Добавлено в словарь: ${hanzi}`);
@@ -5544,6 +6113,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         trainerSession.index = 0;
         trainerSession.flipped = false;
         trainerSession.settingsOpen = false;
+        trainerSession.toneChoices = [];
+        trainerSession.toneChecked = false;
         trainerSession.quizOptions = [];
         trainerSession.matchPairs = [];
         resetSrsQueue();
@@ -5649,6 +6220,12 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         state.trainerScope = 'hard';
         document.getElementById('trainer-scope').value = 'hard';
         state.trainerMode = 'flashcards';
+        trainerSession.index = 0;
+        trainerSession.toneChoices = [];
+        trainerSession.toneChecked = false;
+        trainerSession.quizOptions = [];
+        trainerSession.matchPairs = [];
+        resetSrsQueue();
         switchTab('trainers');
       });
 
@@ -5676,11 +6253,10 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
             const arr = JSON.parse(reader.result);
             if (!Array.isArray(arr)) throw new Error();
             const addedWords = [];
-            const baseTs = Date.now();
-            arr.forEach((item, i) => {
-              if (item.hanzi && !state.words.some(w => w.hanzi === item.hanzi)) {
+            arr.forEach((item) => {
+              if (item && item.hanzi && !state.words.some(w => w.hanzi === item.hanzi)) {
                 const w = normalizeWordSrs({
-                  id: `imp_${baseTs}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+                  id: generateWordId('imp'),
                   hanzi: item.hanzi,
                   pinyin: item.pinyin || '',
                   ru: item.ru || '',
@@ -5689,14 +6265,22 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                   measure: item.measure || '',
                   tag: item.tag || 'Импорт',
                   note: item.note || '',
+                  meanings: Array.isArray(item.meanings) ? item.meanings : [],
                   status: item.status || 'new',
                   mistakes: item.mistakes || 0,
-                  reviews: item.reviews || 0
+                  reviews: item.reviews || 0,
+                  srsInterval: item.srsInterval,
+                  srsEase: item.srsEase,
+                  srsReps: item.srsReps,
+                  srsLapses: item.srsLapses,
+                  srsNextReview: item.srsNextReview,
+                  srsLastReview: item.srsLastReview
                 });
                 state.words.unshift(w);
                 addedWords.push(w);
               }
             });
+            markWordsDirty(addedWords);
             resetSrsQueue();
             saveState({ skipCloud: true, pending: true });
             renderProgress();
@@ -5704,7 +6288,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
             document.getElementById('nav-word-count').textContent = state.words.length;
             if (isCloudConnected && supabaseClient && state.currentUser && addedWords.length > 0) {
               showToast(`Сохраняем в облако (${addedWords.length})...`);
-              const res = await syncAllWordsToCloud(addedWords);
+              const res = await syncDirtyChangesToCloud(addedWords);
               if (res.ok) showToast(`Импортировано и сохранено в облако: ${addedWords.length}`);
             } else {
               showToast(`Импортировано новых слов: ${addedWords.length}`);
@@ -5718,14 +6302,27 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       });
 
       document.getElementById('reset-demo-btn').addEventListener('click', () => {
-        showConfirm('Сбросить словарь?', 'Вернуть стартовый набор из 21 слова и обнулить статистику?', () => {
-          state.words = STARTER_WORDS.map(w => ({ ...w }));
+        showConfirm('Сбросить словарь?', `Вернуть стартовый набор из ${STARTER_WORDS.length} слов и обнулить статистику?`, async () => {
+          const uidPrefix = (isCloudConnected && state.currentUser && state.currentUser.id) ? `${state.currentUser.id.slice(0, 8)}_` : '';
+          state.words = STARTER_WORDS.map(w => normalizeWordSrs({ ...w, id: uidPrefix ? `${uidPrefix}${w.id}` : w.id }));
+          state.selectedDictWordIds = [];
+          state.selectedSentenceWordIds = state.words.slice(0, 4).map(w => w.id);
           state.reviewsToday = 0;
+          state.newTodayCount = 0;
           state.streak = 0;
-          saveState();
+          markWordsDeleted('ALL');
+          markWordsDirty(state.words);
+          resetSrsQueue();
+          saveState({ skipCloud: true, pending: true });
           renderProgress();
           document.getElementById('nav-word-count').textContent = state.words.length;
-          showToast('База сброшена к стартовой');
+          if (isCloudConnected && supabaseClient && state.currentUser) {
+            showToast('Сбрасываем базу в облаке...');
+            const res = await syncDirtyChangesToCloud();
+            showToast(res.ok ? 'База сброшена к стартовой и сохранена в облако' : 'Сброшено локально (проверь интернет)');
+          } else {
+            showToast('База сброшена к стартовой');
+          }
         });
       });
 
@@ -5734,6 +6331,88 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       document.getElementById('close-auth-modal').addEventListener('click', closeAuthModal);
       document.querySelectorAll('.auth-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchAuthTab(btn.dataset.authTab));
+      });
+      document.getElementById('auth-forgot-btn').addEventListener('click', openForgotPasswordView);
+      document.getElementById('forgot-back-btn').addEventListener('click', () => openAuthModal(true));
+
+      document.getElementById('auth-forgot-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById('forgot-error');
+        const okBox = document.getElementById('forgot-success');
+        const submitBtn = document.getElementById('forgot-submit-btn');
+        errBox.classList.add('hidden');
+        okBox.classList.add('hidden');
+        const email = document.getElementById('forgot-email').value.trim();
+        if (!isCloudConnected || !supabaseClient) {
+          errBox.textContent = 'Сброс пароля по почте доступен только в облачном режиме.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        submitBtn.disabled = true;
+        const prevText = submitBtn.textContent;
+        submitBtn.textContent = 'Отправляем письмо...';
+        try {
+          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin + window.location.pathname
+          });
+          if (error) {
+            errBox.textContent = translateAuthErrorRu(error.message);
+            errBox.classList.remove('hidden');
+          } else {
+            okBox.textContent = 'Письмо отправлено! Открой его (проверь также папку «Спам») и перейди по ссылке — сайт сразу откроет форму для нового пароля.';
+            okBox.classList.remove('hidden');
+          }
+        } catch (err) {
+          errBox.textContent = 'Ошибка соединения. Проверь интернет и попробуй снова.';
+          errBox.classList.remove('hidden');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = prevText;
+        }
+      });
+
+      document.getElementById('auth-recovery-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById('recovery-error');
+        const submitBtn = document.getElementById('recovery-submit-btn');
+        errBox.classList.add('hidden');
+        const p1 = document.getElementById('recovery-password').value;
+        const p2 = document.getElementById('recovery-password-confirm').value;
+        if (p1.length < 6) {
+          errBox.textContent = 'Пароль должен содержать минимум 6 символов.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (p1 !== p2) {
+          errBox.textContent = 'Пароли не совпадают — проверь ввод.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (!isCloudConnected || !supabaseClient) {
+          errBox.textContent = 'Нет подключения к облаку.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        submitBtn.disabled = true;
+        const prevText = submitBtn.textContent;
+        submitBtn.textContent = 'Сохраняем...';
+        try {
+          const { error } = await supabaseClient.auth.updateUser({ password: p1 });
+          if (error) {
+            errBox.textContent = translateAuthErrorRu(error.message);
+            errBox.classList.remove('hidden');
+          } else {
+            try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (he) {}
+            closeAuthModal();
+            showToast('Пароль успешно обновлён!');
+          }
+        } catch (err) {
+          errBox.textContent = 'Не удалось сохранить пароль. Попробуй снова.';
+          errBox.classList.remove('hidden');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = prevText;
+        }
       });
 
       // Google Sign-In (Supabase OAuth when connected, or instant Demo Google Admin login in preview)
@@ -5790,6 +6469,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       document.getElementById('auth-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const errBox = document.getElementById('auth-error');
+        const submitBtn = document.getElementById('auth-submit-btn');
         errBox.classList.add('hidden');
         const email = document.getElementById('auth-email').value.trim();
         const pass = document.getElementById('auth-password').value;
@@ -5797,6 +6477,10 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         const users = getUsers();
 
         if (isCloudConnected && supabaseClient) {
+          if (submitBtn.disabled) return;
+          submitBtn.disabled = true;
+          const prevLabel = submitBtn.textContent;
+          submitBtn.textContent = activeAuthTab === 'register' ? 'Создаём аккаунт...' : 'Входим...';
           try {
             if (activeAuthTab === 'register') {
               const { data, error } = await supabaseClient.auth.signUp({
@@ -5804,28 +6488,31 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                 password: pass,
                 options: { data: { full_name: name || email.split('@')[0] } }
               });
-              if (error) { errBox.textContent = error.message; errBox.classList.remove('hidden'); return; }
+              if (error) { errBox.textContent = translateAuthErrorRu(error.message); errBox.classList.remove('hidden'); return; }
               if (data.session && data.user) {
                 await hydrateCloudUser(data.user);
                 closeAuthModal();
                 showToast('Аккаунт создан и подключён к облаку!');
               } else {
                 closeAuthModal();
-                showToast('Аккаунт создан! Подтверди почту по письму от Supabase и войди.');
+                showToast('Аккаунт создан! Подтверди почту по письму и войди.');
               }
               return;
             } else {
               const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
-              if (error) { errBox.textContent = error.message; errBox.classList.remove('hidden'); return; }
+              if (error) { errBox.textContent = translateAuthErrorRu(error.message); errBox.classList.remove('hidden'); return; }
               if (data.user) await hydrateCloudUser(data.user);
               closeAuthModal();
               showToast('Вы вошли в облачный аккаунт!');
               return;
             }
           } catch (err) {
-            errBox.textContent = 'Ошибка соединения с Supabase';
+            errBox.textContent = 'Ошибка соединения с облаком. Проверь интернет.';
             errBox.classList.remove('hidden');
             return;
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = prevLabel;
           }
         }
 
@@ -5881,9 +6568,19 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       });
 
       document.getElementById('prof-logout-btn').addEventListener('click', async () => {
-        if (isCloudConnected && supabaseClient) { try { await supabaseClient.auth.signOut(); } catch (e) {} }
+        if (isCloudConnected && supabaseClient) {
+          clearTimeout(window._cloudSyncTimer);
+          if (hasPendingSyncWork()) {
+            try { await syncDirtyChangesToCloud(); } catch (e) {}
+          }
+          try { await supabaseClient.auth.signOut(); } catch (e) {}
+        }
         hydratedUserId = null;
         hasPendingCloudSync = false;
+        pendingUpsertIds.clear();
+        pendingDeleteIds.clear();
+        pendingClearAll = false;
+        pendingProfileTouch = false;
         state.currentUser = null;
         try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
         loadState();
@@ -5955,15 +6652,21 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
       document.getElementById('dict-clear-all-btn').addEventListener('click', () => {
         if (state.words.length === 0) { showToast('Словарь уже пуст'); return; }
-        showConfirm('Очистить весь словарь?', `Будут удалены все слова (${state.words.length} шт.) из текущего аккаунта. Это действие нельзя отменить.`, () => {
+        showConfirm('Очистить весь словарь?', `Будут удалены все слова (${state.words.length} шт.) из текущего аккаунта. Это действие нельзя отменить.`, async () => {
           state.words = [];
           state.selectedDictWordIds = [];
           state.selectedSentenceWordIds = [];
           state.generatedSentences = [];
-          deleteWordsFromCloud('ALL');
-          saveState();
+          markWordsDeleted('ALL');
+          resetSrsQueue();
+          saveState({ skipCloud: true, pending: true });
           renderDictionary();
-          showToast('Весь словарь очищен');
+          if (isCloudConnected && supabaseClient && state.currentUser) {
+            const res = await syncDirtyChangesToCloud();
+            showToast(res.ok ? 'Весь словарь очищен' : 'Очищено локально (синхронизируется при появлении сети)');
+          } else {
+            showToast('Весь словарь очищен');
+          }
         });
       });
 
@@ -5985,8 +6688,11 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         state.trainerScope = 'selected';
         document.getElementById('trainer-scope').value = 'selected';
         trainerSession.index = 0;
+        trainerSession.toneChoices = [];
+        trainerSession.toneChecked = false;
         trainerSession.quizOptions = [];
         trainerSession.matchPairs = [];
+        resetSrsQueue();
         switchTab('trainers');
         showToast(`Тренировка по выбранным словам (${state.selectedDictWordIds.length})`);
       });
@@ -5994,29 +6700,42 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       document.getElementById('bulk-status-select').addEventListener('change', (e) => {
         const val = e.target.value;
         if (!val || state.selectedDictWordIds.length === 0) return;
-        let changed = 0;
+        const changedWords = [];
         state.words.forEach(w => {
-          if (state.selectedDictWordIds.includes(w.id)) { w.status = val; changed++; }
+          if (state.selectedDictWordIds.includes(w.id)) {
+            w.status = val;
+            changedWords.push(w);
+          }
         });
-        saveState();
+        if (changedWords.length > 0) {
+          markWordsDirty(changedWords);
+          resetSrsQueue();
+          saveState();
+        }
         e.target.value = '';
         renderDictionary();
-        showToast(`Обновлён статус у слов: ${changed}`);
+        showToast(`Обновлён статус у слов: ${changedWords.length}`);
       });
 
       document.getElementById('bulk-delete-btn').addEventListener('click', () => {
         const count = state.selectedDictWordIds.length;
         if (count === 0) return;
-        showConfirm(`Удалить выбранные слова (${count})?`, 'Выбранные слова будут удалены из словаря.', () => {
+        showConfirm(`Удалить выбранные слова (${count})?`, 'Выбранные слова будут удалены из словаря.', async () => {
           const toDelete = [...state.selectedDictWordIds];
           const delSet = new Set(toDelete);
           state.words = state.words.filter(w => !delSet.has(w.id));
           state.selectedDictWordIds = [];
           state.selectedSentenceWordIds = state.selectedSentenceWordIds.filter(id => !delSet.has(id));
-          deleteWordsFromCloud(toDelete);
-          saveState();
+          markWordsDeleted(toDelete);
+          resetSrsQueue();
+          saveState({ skipCloud: true, pending: true });
           renderDictionary();
-          showToast(`Удалено слов: ${count}`);
+          if (isCloudConnected && supabaseClient && state.currentUser) {
+            const res = await syncDirtyChangesToCloud();
+            showToast(res.ok ? `Удалено слов: ${count}` : `Удалено локально: ${count} (синхронизируется при сети)`);
+          } else {
+            showToast(`Удалено слов: ${count}`);
+          }
         });
       });
 
@@ -6069,6 +6788,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     bindEvents();
     updateHidePinyinBtn();
     updateHeaderUserUI();
+    updateAdminNavVisibility();
     switchTab('dictionary');
     checkUrlSyncHash();
     initSupabaseCloud();
