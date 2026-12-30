@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>HanziLab — Словарь, тренажёры и конструктор фраз для китайского</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23C83E37'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='38' font-weight='700' font-family='sans-serif'%3E%E6%B1%89%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -177,13 +177,13 @@
 
   <!-- Top Navigation -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-[#C83E37] text-white flex items-center justify-center font-bold text-lg hanzi shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#C83E37] text-white flex items-center justify-center font-bold text-base sm:text-lg hanzi shadow-sm">
           汉
         </div>
         <div>
-          <div class="font-bold text-base tracking-tight leading-none text-stone-900">HanziLab</div>
+          <div class="font-bold text-sm sm:text-base tracking-tight leading-none text-stone-900">HanziLab</div>
           <div class="text-[11px] text-stone-500 mt-0.5 hidden sm:block">中文 · Pinyin · RU · EN</div>
         </div>
       </div>
@@ -215,19 +215,19 @@
 
       <!-- Global Quick Controls -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="toggle-hide-pinyin" title="Скрывать пиньинь (анти-костыль)" class="px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50 flex items-center gap-1.5 whitespace-nowrap transition">
+        <button id="toggle-hide-pinyin" title="Скрывать пиньинь (анти-костыль)" aria-label="Скрывать пиньинь" class="px-2 sm:px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50 flex items-center gap-1.5 whitespace-nowrap transition">
           <i data-lucide="eye-off" class="w-3.5 h-3.5 shrink-0"></i>
           <span class="hidden 2xl:inline">Скрыть пиньинь</span>
         </button>
-        <button id="open-mobile-modal-btn" title="Открыть на телефоне (QR и ссылка)" class="px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50 flex items-center gap-1.5 whitespace-nowrap transition">
+        <button id="open-mobile-modal-btn" title="Открыть на телефоне (QR и ссылка)" aria-label="Открыть на телефоне" class="hidden sm:flex px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50 items-center gap-1.5 whitespace-nowrap transition">
           <i data-lucide="smartphone" class="w-3.5 h-3.5 text-[#1F7A5C] shrink-0"></i>
           <span class="hidden 2xl:inline">На телефон</span>
         </button>
-        <button id="open-auth-modal-btn" title="Личный аккаунт" class="px-2.5 py-1.5 rounded-lg border border-stone-200 hover:border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-medium text-stone-800 flex items-center gap-1.5 whitespace-nowrap transition">
+        <button id="open-auth-modal-btn" title="Личный аккаунт" class="px-2 sm:px-2.5 py-1.5 rounded-lg border border-stone-200 hover:border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-medium text-stone-800 flex items-center gap-1.5 whitespace-nowrap transition">
           <span id="header-user-avatar" class="w-5 h-5 rounded-full bg-[#C83E37] text-white text-[10px] font-bold flex items-center justify-center shrink-0">Г</span>
-          <span id="header-user-name" class="max-w-[78px] truncate hidden sm:inline">Войти</span>
+          <span id="header-user-name" class="max-w-[68px] sm:max-w-[78px] truncate inline">Войти</span>
         </button>
-        <button id="open-add-modal-btn" class="px-3 py-1.5 rounded-lg bg-[#C83E37] hover:bg-[#A62F29] text-white text-xs sm:text-sm font-medium flex items-center gap-1 whitespace-nowrap shadow-sm transition">
+        <button id="open-add-modal-btn" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#C83E37] hover:bg-[#A62F29] text-white text-xs sm:text-sm font-medium flex items-center gap-1 whitespace-nowrap shadow-sm transition">
           <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
           <span>Слово</span>
         </button>
@@ -237,7 +237,7 @@
   </header>
 
   <!-- Mobile Fixed Bottom App Navigation -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 px-2 py-1.5 flex items-center justify-around shadow-lg" aria-label="Мобильное меню">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center justify-around shadow-lg" aria-label="Мобильное меню">
     <button data-tab="dictionary" class="nav-tab-mobile flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium">
       <i data-lucide="book-open" class="w-5 h-5"></i>
       <span>Словарь</span>
@@ -261,26 +261,27 @@
   </nav>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 pb-24 md:pb-8">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 pb-28 md:pb-10">
 
     <!-- ==================== TAB 1: DICTIONARY ==================== -->
-    <section id="tab-dictionary" class="tab-panel space-y-5">
+    <section id="tab-dictionary" class="tab-panel space-y-4 sm:space-y-5">
       <!-- Top Filter & Action Bar -->
-      <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-3">
-        <div class="flex flex-col sm:flex-row gap-3">
+      <div class="bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-4 shadow-sm space-y-2.5 sm:space-y-3">
+        <div class="flex flex-col lg:flex-row gap-2.5 sm:gap-3">
           <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="dict-search" type="text" placeholder="Поиск: иероглиф, пиньинь (без тонов), русский или English..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-[#C83E37]/20 focus:border-[#C83E37]" />
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="dict-search" type="text" placeholder="Поиск: иероглиф, пиньинь, перевод..." class="w-full pl-9 pr-8 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-[#C83E37]/20 focus:border-[#C83E37]" />
+            <button type="button" id="dict-search-clear" title="Очистить поиск" aria-label="Очистить поиск" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 flex items-center justify-center text-xs transition">✕</button>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="dict-filter-status" class="px-3 py-2 text-sm rounded-xl border border-stone-200 bg-white focus:outline-none focus:border-[#C83E37]">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            <select id="dict-filter-status" class="w-full sm:w-auto px-2.5 sm:px-3 py-2 text-xs sm:text-sm rounded-xl border border-stone-200 bg-white focus:outline-none focus:border-[#C83E37]">
               <option value="all">Все статусы</option>
               <option value="new">Новые</option>
               <option value="learning">Учу</option>
               <option value="mastered">Знаю</option>
               <option value="hard">Сложные</option>
             </select>
-            <select id="dict-filter-pos" class="px-3 py-2 text-sm rounded-xl border border-stone-200 bg-white focus:outline-none focus:border-[#C83E37]">
+            <select id="dict-filter-pos" class="w-full sm:w-auto px-2.5 sm:px-3 py-2 text-xs sm:text-sm rounded-xl border border-stone-200 bg-white focus:outline-none focus:border-[#C83E37]">
               <option value="all">Все части речи</option>
               <option value="verb">Глаголы</option>
               <option value="noun">Существительные</option>
@@ -288,11 +289,11 @@
               <option value="time">Время</option>
               <option value="other">Прочее</option>
             </select>
-            <button id="open-import-modal-btn" class="px-3 py-2 text-xs font-medium rounded-xl border border-stone-200 hover:bg-red-50 hover:border-[#C83E37]/40 text-stone-700 flex items-center gap-1.5 transition">
+            <button id="open-import-modal-btn" class="w-full sm:w-auto justify-center px-3 py-2 text-xs font-medium rounded-xl border border-stone-200 hover:bg-red-50 hover:border-[#C83E37]/40 text-stone-700 flex items-center gap-1.5 transition">
               <i data-lucide="file-up" class="w-4 h-4 text-[#C83E37]"></i>
               <span>Импорт</span>
             </button>
-            <button id="add-hsk-pack-btn" class="px-3 py-2 text-xs font-medium rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 flex items-center gap-1.5 transition">
+            <button id="add-hsk-pack-btn" class="w-full sm:w-auto justify-center px-3 py-2 text-xs font-medium rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 flex items-center gap-1.5 transition">
               <i data-lucide="package-plus" class="w-4 h-4 text-[#1F7A5C]"></i>
               <span>+ Набор HSK</span>
             </button>
@@ -300,22 +301,24 @@
         </div>
 
         <!-- Tone Color Legend & Selection Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100 text-xs">
-          <div class="flex flex-wrap items-center gap-3 text-stone-500">
-            <span class="font-medium text-stone-700">Тоны:</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#DC2626]"></span>1-й (ā)</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#059669]"></span>2-й (á)</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#2563EB]"></span>3-й (ǎ)</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#7C3AED]"></span>4-й (à)</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#64748B]"></span>нейтр.</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100 text-[11px] sm:text-xs">
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-stone-500">
+            <span class="font-medium text-stone-700 hidden sm:inline">Тоны:</span>
+            <span class="flex items-center gap-1 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-[#DC2626]"></span>1 ā</span>
+            <span class="flex items-center gap-1 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-[#059669]"></span>2 á</span>
+            <span class="flex items-center gap-1 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-[#2563EB]"></span>3 ǎ</span>
+            <span class="flex items-center gap-1 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-[#7C3AED]"></span>4 à</span>
+            <span class="flex items-center gap-1 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-[#64748B]"></span>нейтр.</span>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="dict-select-all-btn" class="px-2.5 py-1 rounded-lg border border-stone-200 hover:bg-stone-50 text-stone-700 font-medium transition">Выбрать все</button>
-            <button type="button" id="dict-clear-all-btn" class="px-2.5 py-1 rounded-lg border border-red-200 hover:bg-red-50 text-red-700 font-medium flex items-center gap-1 transition">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              <span>Очистить словарь</span>
-            </button>
-            <span id="dict-summary-count" class="text-stone-500 font-medium ml-1">Показано: 0</span>
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-between sm:justify-end">
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="dict-select-all-btn" class="px-2.5 py-1 rounded-lg border border-stone-200 hover:bg-stone-50 text-stone-700 font-medium transition">Выбрать все</button>
+              <button type="button" id="dict-clear-all-btn" class="px-2.5 py-1 rounded-lg border border-red-200 hover:bg-red-50 text-red-700 font-medium flex items-center gap-1 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Очистить</span>
+              </button>
+            </div>
+            <span id="dict-summary-count" class="text-stone-500 font-medium">Показано: 0</span>
           </div>
         </div>
       </div>
@@ -323,9 +326,9 @@
       <!-- Bulk Action Bar (appears when 1+ words are selected) -->
       <div id="dict-bulk-bar" class="hidden bg-stone-900 text-white rounded-2xl px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold">
-          <span class="px-2 py-0.5 rounded-lg bg-[#C83E37] text-white" id="bulk-selected-count">0</span>
-          <span>слов выбрано</span>
-          <button type="button" id="bulk-clear-selection" class="text-xs text-stone-300 hover:text-white underline ml-1 font-normal">Снять выбор</button>
+          <span class="px-2 py-0.5 rounded-lg bg-[#C83E37] text-white tabular-nums" id="bulk-selected-count">0</span>
+          <span id="bulk-selected-label">слов выбрано</span>
+          <button type="button" id="bulk-clear-selection" class="text-xs text-stone-300 hover:text-white underline ml-1 font-normal">Снять</button>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" id="bulk-to-sentences" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold flex items-center gap-1.5 transition">
@@ -336,7 +339,7 @@
             <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i>
             <span>Тренировать</span>
           </button>
-          <select id="bulk-status-select" class="px-2.5 py-1.5 rounded-xl bg-stone-800 border border-stone-700 text-xs text-white focus:outline-none">
+          <select id="bulk-status-select" class="min-w-[148px] px-2.5 py-1.5 rounded-xl bg-stone-800 border border-stone-700 text-xs text-white focus:outline-none">
             <option value="">Сменить статус...</option>
             <option value="new">→ Новое</option>
             <option value="learning">→ Учу</option>
@@ -670,16 +673,17 @@
   </main>
 
   <!-- ==================== ADD / EDIT WORD MODAL ==================== -->
-  <div id="word-modal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+  <div id="word-modal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-stone-100 flex items-center justify-between shrink-0">
         <h3 id="modal-title" class="font-bold text-stone-900">Добавить китайское слово</h3>
-        <button id="close-word-modal" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100">
+        <button type="button" id="close-word-modal" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <form id="word-form" class="p-5 space-y-4">
+      <form id="word-form" class="flex flex-col flex-1 min-h-0">
+        <div id="word-modal-body" class="p-5 space-y-4 overflow-y-auto flex-1">
         <input type="hidden" id="wf-id" />
 
         <!-- Smart Autocomplete Helper -->
@@ -741,8 +745,8 @@
             <input id="wf-ru" required type="text" placeholder="нравиться, любить" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:border-[#C83E37]" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-stone-700 mb-1">Translation (English) *</label>
-            <input id="wf-en" required type="text" placeholder="to like, to be fond of" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:border-[#C83E37]" />
+            <label class="block text-xs font-medium text-stone-700 mb-1">Translation (English) <span class="text-stone-400 font-normal">— необязательно</span></label>
+            <input id="wf-en" type="text" placeholder="to like, to be fond of" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:border-[#C83E37]" />
           </div>
         </div>
 
@@ -798,9 +802,10 @@
           </div>
           <input id="wf-note" type="text" placeholder="喜 (радость) + 欢 (весёлый)" class="w-full px-3 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:border-[#C83E37]" />
         </div>
+        </div>
 
-        <div class="pt-2 flex items-center justify-end gap-2">
-          <button type="button" id="cancel-word-modal" class="px-4 py-2 rounded-xl border border-stone-200 text-sm font-medium text-stone-600 hover:bg-stone-50">Отмена</button>
+        <div class="px-5 py-3.5 border-t border-stone-100 bg-stone-50/70 flex items-center justify-end gap-2 shrink-0">
+          <button type="button" id="cancel-word-modal" class="px-4 py-2 rounded-xl border border-stone-200 bg-white text-sm font-medium text-stone-600 hover:bg-stone-50">Отмена</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] text-white text-sm font-medium shadow-sm">Сохранить слово</button>
         </div>
       </form>
@@ -861,6 +866,9 @@
             </button>
           </div>
         </div>
+
+        <!-- Skipped Lines Warning -->
+        <div id="imp-skipped-banner" class="hidden text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5"></div>
 
         <!-- Live Preview Table -->
         <div id="imp-preview-wrap" class="hidden space-y-2">
@@ -1166,7 +1174,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-stone-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2"></div>
+  <div id="toast" class="fixed bottom-20 md:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-stone-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg flex items-center justify-center sm:justify-start gap-2 max-w-md mx-auto sm:mx-0"></div>
 
   <script>
     // =========================================================================
@@ -1177,28 +1185,28 @@
     const SESSION_KEY = 'hanzilab_current_user_v1';
 
     const STARTER_WORDS = [
-      { id: 'w1', hanzi: '喜欢', pinyin: 'xǐ huan', ru: 'нравиться, любить', en: 'to like', pos: 'verb', measure: '', tag: 'HSK 1', note: '喜 (радость) + 欢 (весёлый)', status: 'learning', mistakes: 0, reviews: 2 },
-      { id: 'w2', hanzi: '学习', pinyin: 'xué xí', ru: 'учить, изучать', en: 'to study, to learn', pos: 'verb', measure: '', tag: 'Учёба', note: '学 (учиться) + 习 (практика)', status: 'mastered', mistakes: 0, reviews: 4 },
-      { id: 'w3', hanzi: '喝', pinyin: 'hē', ru: 'пить', en: 'to drink', pos: 'verb', measure: '', tag: 'Еда', note: 'Ключ 口 (рот) слева', status: 'mastered', mistakes: 0, reviews: 3 },
-      { id: 'w4', hanzi: '吃', pinyin: 'chī', ru: 'есть, кушать', en: 'to eat', pos: 'verb', measure: '', tag: 'Еда', note: 'Ключ 口 (рот) + 乞', status: 'mastered', mistakes: 0, reviews: 3 },
-      { id: 'w5', hanzi: '看', pinyin: 'kàn', ru: 'смотреть', en: 'to watch, to look', pos: 'verb', measure: '', tag: 'HSK 1', note: '手 (рука) над 目 (глаз) — вглядываться вдаль', meanings: [{ pos: 'verb', ru: 'читать (книги, газеты)', en: 'to read', context: '看书 — читать книгу' }, { pos: 'verb', ru: 'навещать (друга, врача)', en: 'to visit', context: '看朋友 — навестить друга' }], status: 'learning', mistakes: 1, reviews: 2 },
-      { id: 'w22', hanzi: '花', pinyin: 'huā', ru: 'цветок', en: 'flower', pos: 'noun', measure: '朵', tag: 'Многозначные', note: 'Омоним! Зависит от контекста: 一朵花 (цветок) vs 花钱 / 花时间 (тратить)', meanings: [{ pos: 'verb', ru: 'тратить, оплачивать (деньги, время)', en: 'to spend (money/time), to pay', context: '花钱 — тратить деньги · 花时间 — тратить время' }], status: 'learning', mistakes: 0, reviews: 1 },
-      { id: 'w6', hanzi: '买', pinyin: 'mǎi', ru: 'покупать', en: 'to buy', pos: 'verb', measure: '', tag: 'Покупки', note: 'Не путать с 卖 (mài — продавать, сверху 十)', status: 'hard', mistakes: 3, reviews: 4 },
-      { id: 'w7', hanzi: '说', pinyin: 'shuō', ru: 'говорить, сказать', en: 'to speak, to say', pos: 'verb', measure: '', tag: 'HSK 1', note: '讠 (речь) + 兑', status: 'learning', mistakes: 0, reviews: 1 },
-      { id: 'w8', hanzi: '咖啡', pinyin: 'kā fēi', ru: 'кофе', en: 'coffee', pos: 'noun', measure: '杯', tag: 'Еда', note: 'Фонетическое заимствование (оба иероглифа с ключом 口)', status: 'learning', mistakes: 0, reviews: 2 },
-      { id: 'w9', hanzi: '茶', pinyin: 'chá', ru: 'чай', en: 'tea', pos: 'noun', measure: '杯', tag: 'Еда', note: '艹 (трава) + 人 (человек) + 木 (дерево)', status: 'mastered', mistakes: 0, reviews: 3 },
-      { id: 'w10', hanzi: '书', pinyin: 'shū', ru: 'книга', en: 'book', pos: 'noun', measure: '本', tag: 'Учёба', note: 'Счётное слово для книг — 本 (běn)', status: 'learning', mistakes: 0, reviews: 2 },
-      { id: 'w11', hanzi: '中文', pinyin: 'Zhōng wén', ru: 'китайский язык', en: 'Chinese language', pos: 'noun', measure: '', tag: 'Учёба', note: '中 (середина) + 文 (письменность)', status: 'mastered', mistakes: 0, reviews: 5 },
-      { id: 'w12', hanzi: '朋友', pinyin: 'péng you', ru: 'друг', en: 'friend', pos: 'noun', measure: '个', tag: 'Люди', note: '朋 (две луны рядом) + 友 (рука помощи)', status: 'learning', mistakes: 1, reviews: 2 },
+      { id: 'w1', hanzi: '喜欢', pinyin: 'xǐ huan', ru: 'нравиться, любить', en: 'to like', pos: 'verb', measure: '', tag: 'HSK 1', note: '喜 (радость) + 欢 (весёлый)', status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w2', hanzi: '学习', pinyin: 'xué xí', ru: 'учить, изучать', en: 'to study, to learn', pos: 'verb', measure: '', tag: 'Учёба', note: '学 (учиться) + 习 (практика)', status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w3', hanzi: '喝', pinyin: 'hē', ru: 'пить', en: 'to drink', pos: 'verb', measure: '', tag: 'Еда', note: 'Ключ 口 (рот) слева', status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w4', hanzi: '吃', pinyin: 'chī', ru: 'есть, кушать', en: 'to eat', pos: 'verb', measure: '', tag: 'Еда', note: 'Ключ 口 (рот) + 乞', status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w5', hanzi: '看', pinyin: 'kàn', ru: 'смотреть', en: 'to watch, to look', pos: 'verb', measure: '', tag: 'HSK 1', note: '手 (рука) над 目 (глаз) — вглядываться вдаль', meanings: [{ pos: 'verb', ru: 'читать (книги, газеты)', en: 'to read', context: '看书 — читать книгу' }, { pos: 'verb', ru: 'навещать (друга, врача)', en: 'to visit', context: '看朋友 — навестить друга' }], status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w22', hanzi: '花', pinyin: 'huā', ru: 'цветок', en: 'flower', pos: 'noun', measure: '朵', tag: 'Многозначные', note: 'Омоним! Зависит от контекста: 一朵花 (цветок) vs 花钱 / 花时间 (тратить)', meanings: [{ pos: 'verb', ru: 'тратить, оплачивать (деньги, время)', en: 'to spend (money/time), to pay', context: '花钱 — тратить деньги · 花时间 — тратить время' }], status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w6', hanzi: '买', pinyin: 'mǎi', ru: 'покупать', en: 'to buy', pos: 'verb', measure: '', tag: 'Покупки', note: 'Не путать с 卖 (mài — продавать, сверху 十)', status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w7', hanzi: '说', pinyin: 'shuō', ru: 'говорить, сказать', en: 'to speak, to say', pos: 'verb', measure: '', tag: 'HSK 1', note: '讠 (речь) + 兑', status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w8', hanzi: '咖啡', pinyin: 'kā fēi', ru: 'кофе', en: 'coffee', pos: 'noun', measure: '杯', tag: 'Еда', note: 'Фонетическое заимствование (оба иероглифа с ключом 口)', status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w9', hanzi: '茶', pinyin: 'chá', ru: 'чай', en: 'tea', pos: 'noun', measure: '杯', tag: 'Еда', note: '艹 (трава) + 人 (человек) + 木 (дерево)', status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w10', hanzi: '书', pinyin: 'shū', ru: 'книга', en: 'book', pos: 'noun', measure: '本', tag: 'Учёба', note: 'Счётное слово для книг — 本 (běn)', status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w11', hanzi: '中文', pinyin: 'Zhōng wén', ru: 'китайский язык', en: 'Chinese language', pos: 'noun', measure: '', tag: 'Учёба', note: '中 (середина) + 文 (письменность)', status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w12', hanzi: '朋友', pinyin: 'péng you', ru: 'друг', en: 'friend', pos: 'noun', measure: '个', tag: 'Люди', note: '朋 (две луны рядом) + 友 (рука помощи)', status: 'new', mistakes: 0, reviews: 0 },
       { id: 'w13', hanzi: '电影', pinyin: 'diàn yǐng', ru: 'фильм, кино', en: 'movie, film', pos: 'noun', measure: '部', tag: 'Досуг', note: '电 (электричество) + 影 (тень)', status: 'new', mistakes: 0, reviews: 0 },
-      { id: 'w14', hanzi: '音乐', pinyin: 'yīn yuè', ru: 'музыка', en: 'music', pos: 'noun', measure: '首', tag: 'Досуг', note: '音 (звук) + 乐 (радость/музыка)', status: 'hard', mistakes: 2, reviews: 3 },
+      { id: 'w14', hanzi: '音乐', pinyin: 'yīn yuè', ru: 'музыка', en: 'music', pos: 'noun', measure: '首', tag: 'Досуг', note: '音 (звук) + 乐 (радость/музыка)', status: 'new', mistakes: 0, reviews: 0 },
       { id: 'w15', hanzi: '苹果', pinyin: 'píng guǒ', ru: 'яблоко', en: 'apple', pos: 'noun', measure: '个', tag: 'Еда', note: '艹 (растение) + 果 (плод)', status: 'new', mistakes: 0, reviews: 0 },
-      { id: 'w16', hanzi: '时间', pinyin: 'shí jiān', ru: 'время', en: 'time', pos: 'noun', measure: '', tag: 'База', note: '时 (солнце + мера) + 间 (промежуток)', status: 'hard', mistakes: 2, reviews: 2 },
-      { id: 'w17', hanzi: '高兴', pinyin: 'gāo xìng', ru: 'радостный, счастливый', en: 'happy, glad', pos: 'adj', measure: '', tag: 'Эмоции', note: '高 (высокий) + 兴 (подъём духа)', status: 'learning', mistakes: 0, reviews: 1 },
+      { id: 'w16', hanzi: '时间', pinyin: 'shí jiān', ru: 'время', en: 'time', pos: 'noun', measure: '', tag: 'База', note: '时 (солнце + мера) + 间 (промежуток)', status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w17', hanzi: '高兴', pinyin: 'gāo xìng', ru: 'радостный, счастливый', en: 'happy, glad', pos: 'adj', measure: '', tag: 'Эмоции', note: '高 (высокий) + 兴 (подъём духа)', status: 'new', mistakes: 0, reviews: 0 },
       { id: 'w18', hanzi: '好吃', pinyin: 'hǎo chī', ru: 'вкусный', en: 'delicious, tasty', pos: 'adj', measure: '', tag: 'Еда', note: 'Буквально: «хорошо есть»', status: 'new', mistakes: 0, reviews: 0 },
       { id: 'w19', hanzi: '有趣', pinyin: 'yǒu qù', ru: 'интересный', en: 'interesting, fun', pos: 'adj', measure: '', tag: 'База', note: '有 (иметь) + 趣 (интерес)', status: 'new', mistakes: 0, reviews: 0 },
-      { id: 'w20', hanzi: '今天', pinyin: 'jīn tiān', ru: 'сегодня', en: 'today', pos: 'time', measure: '', tag: 'Время', note: '今 (нынешний) + 天 (день/небо)', status: 'mastered', mistakes: 0, reviews: 4 },
-      { id: 'w21', hanzi: '每天', pinyin: 'měi tiān', ru: 'каждый день', en: 'every day', pos: 'time', measure: '', tag: 'Время', note: '每 (каждый) + 天 (день)', status: 'learning', mistakes: 1, reviews: 2 }
+      { id: 'w20', hanzi: '今天', pinyin: 'jīn tiān', ru: 'сегодня', en: 'today', pos: 'time', measure: '', tag: 'Время', note: '今 (нынешний) + 天 (день/небо)', status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w21', hanzi: '每天', pinyin: 'měi tiān', ru: 'каждый день', en: 'every day', pos: 'time', measure: '', tag: 'Время', note: '每 (каждый) + 天 (день)', status: 'new', mistakes: 0, reviews: 0 }
     ];
 
     const HSK_PACK_EXTRA = [
@@ -1479,6 +1487,7 @@
       flashcardFrontMode: 'hanzi', // 'hanzi' | 'audio' | 'meaning'
       fcRoundSize: 7,
       fcSoundEnabled: true,
+      audioRate: 0.9,
       streak: 0,
       hidePinyin: false,
       activeTab: 'dictionary',
@@ -1558,6 +1567,7 @@
             state.flashcardFrontMode = parsed.flashcardFrontMode || 'hanzi';
             state.fcRoundSize = [5, 7, 10].includes(Number(parsed.fcRoundSize)) ? Number(parsed.fcRoundSize) : 7;
             state.fcSoundEnabled = parsed.fcSoundEnabled !== undefined ? !!parsed.fcSoundEnabled : true;
+            state.audioRate = [0.65, 0.9].includes(Number(parsed.audioRate)) ? Number(parsed.audioRate) : 0.9;
             state.streak = parsed.streak || 0;
             state.hidePinyin = !!parsed.hidePinyin;
             pendingUpsertIds = new Set(Array.isArray(parsed.pendingUpsertIds) ? parsed.pendingUpsertIds : []);
@@ -1651,6 +1661,7 @@
           flashcardFrontMode: state.flashcardFrontMode,
           fcRoundSize: state.fcRoundSize,
           fcSoundEnabled: state.fcSoundEnabled,
+          audioRate: state.audioRate,
           streak: state.streak,
           hidePinyin: state.hidePinyin,
           pendingCloudSync: hasPendingCloudSync,
@@ -1722,6 +1733,8 @@
         switchAuthTab(activeAuthTab);
       }
       modal.classList.remove('hidden');
+      const bodyScroll = document.getElementById('word-modal-body');
+      if (bodyScroll) bodyScroll.scrollTop = 0;
       safeCreateIcons();
     }
 
@@ -2029,21 +2042,106 @@
       return html;
     }
 
+    // --- Upgraded Mandarin TTS (zh-CN priority, voiceschanged cache, speed toggle, long-story chunking) ---
+    let _cachedTtsVoices = [];
+    let _ttsNoVoiceWarned = false;
+    let _speakSeqToken = 0;
+
+    function refreshTtsVoices() {
+      try {
+        if ('speechSynthesis' in window) {
+          const v = window.speechSynthesis.getVoices();
+          if (Array.isArray(v) && v.length > 0) _cachedTtsVoices = v;
+        }
+      } catch (e) {}
+      return _cachedTtsVoices;
+    }
+
+    if ('speechSynthesis' in window) {
+      refreshTtsVoices();
+      try { window.speechSynthesis.addEventListener('voiceschanged', refreshTtsVoices); } catch (e) {
+        window.speechSynthesis.onvoiceschanged = refreshTtsVoices;
+      }
+    }
+
+    function pickBestMandarinVoice() {
+      const voices = refreshTtsVoices();
+      if (!voices.length) return null;
+      const norm = (v) => String(v.lang || '').toLowerCase().replace('_', '-');
+      // 1. Strict Mandarin Mainland China (zh-CN)
+      const cnVoices = voices.filter(v => norm(v) === 'zh-cn' || norm(v).startsWith('zh-cn-'));
+      if (cnVoices.length > 0) {
+        return cnVoices.find(v => /tingting|xiaoxiao|google|microsoft|sinji|meijia/i.test(v.name || '')) || cnVoices[0];
+      }
+      // 2. Mandarin Singapore / Taiwan (avoid Cantonese zh-HK / yue first)
+      const sgTw = voices.find(v => norm(v) === 'zh-sg' || norm(v) === 'zh-tw' || norm(v).startsWith('zh-hans'));
+      if (sgTw) return sgTw;
+      // 3. Any non-Cantonese zh voice, then fallback to any zh voice
+      const nonCanto = voices.find(v => norm(v).startsWith('zh') && !norm(v).includes('hk') && !norm(v).includes('yue'));
+      if (nonCanto) return nonCanto;
+      return voices.find(v => norm(v).startsWith('zh')) || null;
+    }
+
+    function setAudioRate(rate) {
+      const r = Number(rate);
+      state.audioRate = r <= 0.75 ? 0.65 : 0.9;
+      saveState({ skipCloud: true });
+      if (state.activeTab === 'trainers') renderTrainer();
+      showToast(state.audioRate <= 0.75 ? 'Скорость речи: медленно (0.7×)' : 'Скорость речи: обычно (1×)');
+    }
+
     function speakChinese(text) {
-      if (!text) return;
+      const cleanText = String(text || '').trim();
+      if (!cleanText) return;
       if (!('speechSynthesis' in window)) {
         showToast('Озвучка не поддерживается в этом браузере');
         return;
       }
       try {
+        const myToken = ++_speakSeqToken;
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'zh-CN';
-        utter.rate = 0.88;
-        const voices = window.speechSynthesis.getVoices();
-        const zhVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
-        if (zhVoice) utter.voice = zhVoice;
-        window.speechSynthesis.speak(utter);
+
+        const voices = refreshTtsVoices();
+        const zhVoice = pickBestMandarinVoice();
+        if (voices.length > 0 && !zhVoice && !_ttsNoVoiceWarned) {
+          _ttsNoVoiceWarned = true;
+          showToast('На устройстве не найден китайский голос (zh-CN) — проверь настройки озвучки');
+        }
+
+        // Split long texts (e.g. mini-stories) into sentence chunks so Chrome never cuts off at ~15s
+        let chunks = [cleanText];
+        if (cleanText.length > 60) {
+          chunks = cleanText
+            .split(/(?<=[。！？!?\n])\s*/)
+            .map(s => s.trim())
+            .filter(Boolean);
+          if (chunks.length === 0) chunks = [cleanText];
+        }
+
+        const rate = Number(state.audioRate) || 0.9;
+        const speakChunk = (idx) => {
+          if (myToken !== _speakSeqToken || idx >= chunks.length) return;
+          const utter = new SpeechSynthesisUtterance(chunks[idx]);
+          utter.lang = (zhVoice && zhVoice.lang) ? zhVoice.lang : 'zh-CN';
+          utter.rate = rate;
+          if (zhVoice) utter.voice = zhVoice;
+          utter.onend = () => {
+            if (myToken === _speakSeqToken && idx + 1 < chunks.length) {
+              setTimeout(() => speakChunk(idx + 1), 90);
+            }
+          };
+          utter.onerror = (ev) => {
+            const errType = ev && ev.error ? String(ev.error) : '';
+            if (errType === 'canceled' || errType === 'interrupted') return;
+            if (myToken === _speakSeqToken) {
+              showToast('Не удалось воспроизвести китайскую озвучку на этом устройстве');
+            }
+          };
+          window.speechSynthesis.speak(utter);
+        };
+
+        // Tiny delay after cancel() avoids dropped speech in WebKit / Safari
+        setTimeout(() => speakChunk(0), 25);
       } catch (e) {
         showToast('Не удалось воспроизвести звук');
       }
@@ -2235,10 +2333,11 @@
                 <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 w-5">RU</span>
                 <span class="font-medium text-stone-900">${escapeHtml(w.ru)}</span>
               </div>
-              <div class="flex items-baseline gap-2 text-sm">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 w-5">EN</span>
-                <span class="text-stone-600">${escapeHtml(w.en)}</span>
-              </div>
+              ${w.en ? `
+                <div class="flex items-baseline gap-2 text-sm">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 w-5">EN</span>
+                  <span class="text-stone-600">${escapeHtml(w.en)}</span>
+                </div>` : ''}
             </div>`;
         }
 
@@ -2304,12 +2403,14 @@
     function updateDictBulkBar(visibleFiltered) {
       const bar = document.getElementById('dict-bulk-bar');
       const cnt = document.getElementById('bulk-selected-count');
+      const lbl = document.getElementById('bulk-selected-label');
       const selAllBtn = document.getElementById('dict-select-all-btn');
       if (!bar || !cnt) return;
       const n = state.selectedDictWordIds.length;
       if (n > 0) {
         bar.classList.remove('hidden');
         cnt.textContent = n;
+        if (lbl) lbl.textContent = `${pluralWordsRu(n)} выбрано`;
       } else {
         bar.classList.add('hidden');
       }
@@ -2516,6 +2617,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         document.getElementById('wf-id').value = '';
       }
       modal.classList.remove('hidden');
+      const bodyScroll = document.getElementById('word-modal-body');
+      if (bodyScroll) bodyScroll.scrollTop = 0;
       safeCreateIcons();
     }
 
@@ -2590,12 +2693,18 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     // UNIVERSAL IMPORTER (Excel .xlsx, CSV, TSV, Notes, Anki, Quizlet, JSON)
     // =========================================================================
     let importDraftRows = [];
+    let importSkippedLines = [];
+    let lastImportSource = null;
 
     function openImportModal() {
       importDraftRows = [];
+      importSkippedLines = [];
+      lastImportSource = null;
       document.getElementById('imp-paste-area').value = '';
       document.getElementById('imp-file-input').value = '';
       document.getElementById('imp-preview-wrap').classList.add('hidden');
+      const skipEl = document.getElementById('imp-skipped-banner');
+      if (skipEl) skipEl.classList.add('hidden');
       document.getElementById('confirm-import-btn').disabled = true;
       document.getElementById('confirm-import-btn').textContent = 'Импортировать слова';
       switchImportTab('paste');
@@ -2649,44 +2758,105 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       return null;
     }
 
-    function normalizeImportedFields(parts) {
-      const clean = parts.map(p => String(p || '').trim()).filter(Boolean);
-      if (clean.length === 0) return null;
+    function isLikelyPinyinText(cell) {
+      const s = String(cell || '').trim();
+      if (!s) return false;
+      // Explicit tone marks or numbered tones (ni3, hao3) -> definitely pinyin
+      if (/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]|[a-zA-ZüÜ]+[1-5](?:\b|$)/.test(s)) return true;
+      // Unaccented Latin: validate every token looks like a real Chinese pinyin syllable
+      if (!/^[a-zA-ZüÜ\s']+$/.test(s)) return false;
+      const tokens = s.toLowerCase().split(/[\s']+/).filter(Boolean);
+      if (tokens.length === 0 || tokens.length > 6) return false;
+      const pySyl = /^(?:zh|ch|sh|[bpmfdtnlgkhjqxzcsryw])?(?:iang|iong|uang|ueng|ang|eng|ing|ong|iao|ian|uai|uan|van|ia|ie|iu|io|ua|uo|ui|ue|ve|un|vn|ai|ei|ao|ou|an|en|in|er|a|o|e|i|u|v|ü)$/;
+      return tokens.every(t => pySyl.test(t));
+    }
 
-      // Skip obvious header rows
+    function isHeaderRow(cells) {
+      const clean = cells.map(p => String(p || '').trim()).filter(Boolean);
+      if (clean.length === 0) return true;
       const joinedLow = clean.join(' ').toLowerCase();
-      if (/^(hanzi|chinese|иероглиф|слово|word)\b/.test(clean[0].toLowerCase()) && joinedLow.includes('pinyin')) {
-        return null;
-      }
+      return /^(hanzi|chinese|иероглиф|слово|word)\b/.test(clean[0].toLowerCase()) && (joinedLow.includes('pinyin') || joinedLow.includes('russian') || joinedLow.includes('перевод'));
+    }
 
-      let hanzi = '', pinyin = '', ru = '', en = '', tag = 'Импорт', measure = '', note = '', pos = 'other';
-
-      // Smart column classification
-      for (const cell of clean) {
-        if (!hanzi && hasHanzi(cell)) {
-          hanzi = cell;
-        } else if (!ru && hasCyrillic(cell)) {
-          ru = cell;
-        } else if (!pinyin && /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]|[a-zA-Z]+[1-5]/.test(cell)) {
-          pinyin = numberedPinyinToMarks(cell);
-        } else if (!pinyin && /^[a-zA-ZüÜ\s']+$/.test(cell) && !en && clean.length >= 3) {
-          // Could be pinyin without tones if English is later, or English if only 2 cols
-          pinyin = cell;
-        } else if (!en && /^[a-zA-Z\s,;/()'-]+$/.test(cell)) {
-          en = cell;
-        } else if (!note && cell !== hanzi && cell !== pinyin && cell !== ru && cell !== en) {
-          if (['verb', 'noun', 'adj', 'time', 'other'].includes(cell.toLowerCase())) pos = cell.toLowerCase();
-          else if (cell.length <= 2 && hasHanzi(cell)) measure = cell;
-          else tag = cell;
+    function parseCsvRowQuoted(line) {
+      const res = [];
+      let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+          else { inQ = !inQ; }
+        } else if (ch === ',' && !inQ) {
+          res.push(cur);
+          cur = '';
+        } else {
+          cur += ch;
         }
       }
+      res.push(cur);
+      return res;
+    }
 
-      // If only 2 columns like "猫 - cat", treat the Latin column as English rather than Pinyin if it's a common word or no tones
-      if (clean.length === 2 && hanzi && !ru && !en && pinyin) {
-        const ref = findInLookupBank(hanzi, '', pinyin, '');
-        if (ref && ref.en.toLowerCase().includes(pinyin.toLowerCase())) {
-          en = pinyin;
-          pinyin = '';
+    function normalizeImportedFields(parts, isExportedCsv = false) {
+      if (isHeaderRow(parts)) return { _header: true };
+      const rawCells = parts.map(p => String(p || '').trim());
+      const clean = rawCells.filter(Boolean);
+      if (clean.length === 0) return { _header: true };
+
+      const validStatuses = new Set(['new', 'learning', 'mastered', 'hard']);
+      const validPos = new Set(['verb', 'noun', 'adj', 'time', 'other']);
+      let hanzi = '', pinyin = '', ru = '', en = '', tag = 'Импорт', measure = '', note = '', pos = 'other';
+      let status = 'new', mistakes = 0, reviews = 0;
+
+      // Exact positional mapping for HanziLab exported CSV (Hanzi,Pinyin,Russian,English,POS,Measure,Tag,Note,Status[,Mistakes,Reviews])
+      if (isExportedCsv && rawCells.length >= 9 && hasHanzi(rawCells[0]) && validPos.has(rawCells[4].toLowerCase())) {
+        hanzi = rawCells[0];
+        pinyin = rawCells[1] ? numberedPinyinToMarks(rawCells[1]) : '';
+        ru = rawCells[2] || '';
+        en = rawCells[3] || '';
+        pos = rawCells[4].toLowerCase();
+        measure = rawCells[5] || '';
+        tag = rawCells[6] || 'Импорт';
+        note = rawCells[7] || '';
+        status = validStatuses.has(rawCells[8].toLowerCase()) ? rawCells[8].toLowerCase() : 'new';
+        mistakes = Math.max(0, parseInt(rawCells[9], 10) || 0);
+        reviews = Math.max(0, parseInt(rawCells[10], 10) || 0);
+      } else {
+        // Smart column classification for pasted notes, Quizlet, Anki, Excel, custom CSV
+        let tagAssigned = false;
+        for (const cell of clean) {
+          const low = cell.toLowerCase();
+          if (!hanzi && hasHanzi(cell)) {
+            hanzi = cell;
+          } else if (validStatuses.has(low) && hanzi) {
+            status = low;
+          } else if (validPos.has(low) && hanzi) {
+            pos = low;
+          } else if (!pinyin && isLikelyPinyinText(cell) && !(clean.length === 2 && !/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ1-5]/.test(cell))) {
+            pinyin = numberedPinyinToMarks(cell);
+          } else if (!ru && hasCyrillic(cell)) {
+            ru = cell;
+          } else if (!en && /^[a-zA-Z\s,;/()'"-]+$/.test(cell)) {
+            en = cell;
+          } else if (cell !== hanzi && cell !== pinyin && cell !== ru && cell !== en) {
+            if (!measure && cell.length <= 2 && hasHanzi(cell)) {
+              measure = cell;
+            } else if (!tagAssigned && cell.length <= 24 && !hasHanzi(cell)) {
+              tag = cell;
+              tagAssigned = true;
+            } else if (!note) {
+              note = cell;
+            }
+          }
+        }
+
+        // If 2 columns like "猫 - cat", verify Latin cell against English in lookup bank
+        if (clean.length === 2 && hanzi && !ru && !en && pinyin) {
+          const ref = findInLookupBank(hanzi, '', pinyin, '');
+          if (ref && ref.en && ref.en.toLowerCase().includes(pinyin.toLowerCase())) {
+            en = pinyin;
+            pinyin = '';
+          }
         }
       }
 
@@ -2711,57 +2881,135 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
       if (!hanzi) return null;
       const isDuplicate = state.words.some(w => w.hanzi === hanzi);
-      return { hanzi, pinyin, ru, en, pos, measure, tag, note, enriched, isDuplicate };
+      return { hanzi, pinyin, ru, en, pos, measure, tag, note, status, mistakes, reviews, enriched, isDuplicate };
     }
 
     function splitSmartLine(line) {
-      if (line.includes('\t')) return line.split('\t');
-      if (line.includes(';')) return line.split(';');
-      if (line.includes('|')) return line.split('|');
-      if (/\s+[-—–:]\s+/.test(line)) return line.split(/\s+[-—–:]\s+/);
-      if (line.includes(',')) {
-        // Basic CSV split respecting quotes
-        const res = [];
-        let cur = '', inQ = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') { inQ = !inQ; }
-          else if (ch === ',' && !inQ) { res.push(cur); cur = ''; }
-          else { cur += ch; }
-        }
-        res.push(cur);
-        return res;
+      // Quoted CSV (e.g. HanziLab exported CSV) MUST be parsed before ';' or '—' so notes don't mangle rows
+      if (/^".*",/.test(line) || (line.includes('","') && line.includes(','))) {
+        return { cells: parseCsvRowQuoted(line), isCsv: true };
       }
-      return [line];
+      if (line.includes('\t')) return { cells: line.split('\t'), isCsv: false };
+      if (line.includes(';')) return { cells: line.split(';'), isCsv: false };
+      if (line.includes('|')) return { cells: line.split('|'), isCsv: false };
+      if (/\s+[-—–:]\s+/.test(line)) return { cells: line.split(/\s+[-—–:]\s+/), isCsv: false };
+      if (line.includes(',')) return { cells: parseCsvRowQuoted(line), isCsv: true };
+      return { cells: [line], isCsv: false };
     }
 
-    function parseImportedText(text) {
-      const lines = (text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    function parseImportedText(text, saveSource = true) {
+      if (saveSource) lastImportSource = { type: 'paste', data: text };
+      const lines = (text || '').replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const seen = new Set();
       const rows = [];
-      for (const line of lines) {
-        const item = normalizeImportedFields(splitSmartLine(line));
-        if (item && !seen.has(item.hanzi)) {
+      const skipped = [];
+      let detectedExportCsv = false;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const { cells, isCsv } = splitSmartLine(line);
+        if (i === 0 && isCsv && cells.length >= 9 && /^hanzi$/i.test(String(cells[0] || '').trim())) {
+          detectedExportCsv = true;
+          continue;
+        }
+        const item = normalizeImportedFields(cells, detectedExportCsv || (isCsv && cells.length >= 9));
+        if (item && item._header) continue;
+        if (!item) {
+          skipped.push(line);
+          continue;
+        }
+        if (!seen.has(item.hanzi)) {
           seen.add(item.hanzi);
           rows.push(item);
         }
       }
       importDraftRows = rows;
+      importSkippedLines = skipped;
       renderImportPreview();
     }
 
-    function parseImportedMatrix(matrix) {
+    function parseImportedMatrix(matrix, saveSource = true) {
+      if (saveSource) lastImportSource = { type: 'matrix', data: matrix };
       const seen = new Set();
       const rows = [];
-      for (const row of matrix) {
+      const skipped = [];
+      let detectedExportCsv = false;
+      for (let i = 0; i < matrix.length; i++) {
+        const row = matrix[i];
         if (!Array.isArray(row)) continue;
-        const item = normalizeImportedFields(row);
-        if (item && !seen.has(item.hanzi)) {
+        const nonEmpty = row.map(c => String(c || '').trim()).filter(Boolean);
+        if (nonEmpty.length === 0) continue;
+        if (i === 0 && row.length >= 9 && /^hanzi$/i.test(String(row[0] || '').trim())) {
+          detectedExportCsv = true;
+          continue;
+        }
+        const item = normalizeImportedFields(row, detectedExportCsv);
+        if (item && item._header) continue;
+        if (!item) {
+          skipped.push(nonEmpty.join(' · '));
+          continue;
+        }
+        if (!seen.has(item.hanzi)) {
           seen.add(item.hanzi);
           rows.push(item);
         }
       }
       importDraftRows = rows;
+      importSkippedLines = skipped;
+      renderImportPreview();
+    }
+
+    function parseImportedJsonObjects(arr, saveSource = true) {
+      if (saveSource) lastImportSource = { type: 'json', data: arr };
+      const autoEnrich = document.getElementById('imp-auto-enrich').checked;
+      const validStatuses = new Set(['new', 'learning', 'mastered', 'hard']);
+      const seen = new Set();
+      const rows = [];
+      const skipped = [];
+      arr.forEach((x, idx) => {
+        if (!x || typeof x !== 'object' || !String(x.hanzi || '').trim()) {
+          skipped.push(`Запись #${idx + 1}`);
+          return;
+        }
+        const hanzi = String(x.hanzi).trim();
+        if (seen.has(hanzi)) return;
+        seen.add(hanzi);
+        let pinyin = x.pinyin ? numberedPinyinToMarks(String(x.pinyin)) : '';
+        let ru = String(x.ru || '');
+        let en = String(x.en || '');
+        let pos = String(x.pos || 'other');
+        let measure = String(x.measure || '');
+        let tag = String(x.tag || 'Импорт');
+        let note = String(x.note || '');
+        let enriched = false;
+        if (autoEnrich) {
+          const ref = findInLookupBank(hanzi, ru, en, pinyin);
+          if (ref) {
+            if (!pinyin) { pinyin = ref.pinyin; enriched = true; }
+            if (!ru) { ru = ref.ru; enriched = true; }
+            if (!en) { en = ref.en; enriched = true; }
+            if (pos === 'other' && ref.pos) pos = ref.pos;
+            if (!measure && ref.measure) measure = ref.measure;
+            if (!note && ref.note) note = ref.note;
+          }
+        }
+        rows.push({
+          hanzi, pinyin, ru, en, pos, measure, tag, note,
+          meanings: Array.isArray(x.meanings) ? x.meanings : [],
+          status: validStatuses.has(x.status) ? x.status : 'new',
+          mistakes: Number(x.mistakes) || 0,
+          reviews: Number(x.reviews) || 0,
+          srsInterval: x.srsInterval ?? x.srs_interval,
+          srsEase: x.srsEase ?? x.srs_ease,
+          srsReps: x.srsReps ?? x.srs_reps,
+          srsLapses: x.srsLapses ?? x.srs_lapses,
+          srsNextReview: x.srsNextReview ?? x.srs_next_review,
+          srsLastReview: x.srsLastReview ?? x.srs_last_review,
+          enriched,
+          isDuplicate: state.words.some(w => w.hanzi === hanzi)
+        });
+      });
+      importDraftRows = rows;
+      importSkippedLines = skipped;
       renderImportPreview();
     }
 
@@ -2770,6 +3018,18 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       const body = document.getElementById('imp-preview-body');
       const stats = document.getElementById('imp-preview-stats');
       const btn = document.getElementById('confirm-import-btn');
+      const skipEl = document.getElementById('imp-skipped-banner');
+
+      if (skipEl) {
+        if (importSkippedLines.length > 0) {
+          const examples = importSkippedLines.slice(0, 2).map(s => `«${escapeHtml(s.slice(0, 36))}»`).join(', ');
+          const extra = importSkippedLines.length > 2 ? ` и ещё ${importSkippedLines.length - 2}` : '';
+          skipEl.innerHTML = `<b>Пропущено нераспознанных строк: ${importSkippedLines.length}</b> (${examples}${extra}) — добавь в строку иероглиф или известное русское слово для автоподсказки.`;
+          skipEl.classList.remove('hidden');
+        } else {
+          skipEl.classList.add('hidden');
+        }
+      }
 
       if (importDraftRows.length === 0) {
         wrap.classList.add('hidden');
@@ -2830,9 +3090,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           try {
             const arr = JSON.parse(reader.result);
             if (!Array.isArray(arr)) throw new Error();
-            const matrix = arr.map(x => [x.hanzi, x.pinyin, x.ru, x.en, x.tag || 'Импорт']);
-            parseImportedMatrix(matrix);
-            showToast(`Прочитан JSON: ${file.name}`);
+            parseImportedJsonObjects(arr);
+            showToast(`Прочитан JSON (с прогрессом SRS): ${file.name}`);
           } catch (err) {
             showToast('Не удалось прочитать JSON-файл');
           }
@@ -2930,6 +3189,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       activeCardKey: null,
       isAnimating: false,
       animToken: 0,
+      lastUndo: null,
       lastSpokenCardId: null,
       // Tone trainer state
       toneChoices: [],
@@ -3200,6 +3460,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       trainerSession.activeCardKey = null;
       trainerSession.isAnimating = false;
       trainerSession.animToken += 1;
+      trainerSession.lastUndo = null;
       trainerSession.lastSpokenCardId = null;
     }
 
@@ -3252,6 +3513,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       trainerSession.activeCardKey = null;
       trainerSession.isAnimating = false;
       trainerSession.animToken += 1;
+      trainerSession.lastUndo = null;
       trainerSession.lastSpokenCardId = null;
       renderTrainer();
     }
@@ -3509,6 +3771,15 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
               </select>
             </div>
 
+            <!-- Audio speed -->
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-stone-600">Скорость речи</span>
+              <div class="flex items-center gap-1 bg-stone-100 p-0.5 rounded-xl">
+                <button type="button" onclick="setAudioRate(0.65)" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${(Number(state.audioRate) || 0.9) <= 0.75 ? 'bg-white text-stone-900 shadow-2xs' : 'text-stone-500 hover:text-stone-800'}">0.7×</button>
+                <button type="button" onclick="setAudioRate(0.9)" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${(Number(state.audioRate) || 0.9) > 0.75 ? 'bg-white text-stone-900 shadow-2xs' : 'text-stone-500 hover:text-stone-800'}">1×</button>
+              </div>
+            </div>
+
             <!-- Stamp sound toggle -->
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-100">
               <span class="text-xs font-medium text-stone-600">Звук печати</span>
@@ -3526,6 +3797,11 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       const stats = getSrsDailyStats();
       const frontMode = state.flashcardFrontMode || 'hanzi';
       const settingsHtml = buildFlashcardSettingsPopoverHtml(queue.length, stats, frontMode);
+      const undoBtnHtml = trainerSession.lastUndo
+        ? `<button id="fc-undo-btn" type="button" onclick="undoLastFlashcard()" title="Отменить последний ответ (Ctrl+Z)" aria-label="Отменить последний ответ" class="w-9 h-9 rounded-full bg-white border border-stone-200 hover:border-stone-300 text-stone-500 hover:text-stone-800 flex items-center justify-center transition shadow-2xs">
+             <i data-lucide="undo-2" class="w-4 h-4"></i>
+           </button>`
+        : '';
 
       // 1. Mini-round completed celebration (when more words remain in today's queue)
       if (trainerSession.roundCompleted && queue.length > 0) {
@@ -3546,6 +3822,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 ${state.streak >= 3 ? `<span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-bold flex items-center gap-1 fc-pop">🔥 ${state.streak}</span>` : ''}
+                ${undoBtnHtml}
                 ${settingsHtml}
               </div>
             </div>
@@ -3612,6 +3889,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 ${state.streak >= 3 ? `<span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-bold flex items-center gap-1">🔥 ${state.streak}</span>` : ''}
+                ${undoBtnHtml}
                 ${settingsHtml}
               </div>
             </div>
@@ -3730,6 +4008,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
             <div class="flex items-center gap-2 shrink-0">
               ${state.streak >= 3 ? `<span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-bold flex items-center gap-1 ${isFreshCard ? 'fc-pop' : ''}">🔥 ${state.streak}</span>` : ''}
+              ${undoBtnHtml}
               ${settingsHtml}
             </div>
           </div>
@@ -3760,6 +4039,9 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
                   <!-- Back -->
                   <div class="flashcard-face flashcard-back absolute inset-0 bg-white rounded-3xl border-2 border-[#C83E37]/20 shadow-md shadow-stone-900/[0.04] p-5 sm:p-6 flex flex-col overflow-y-auto text-center">
+                    <button type="button" onclick="event.stopPropagation(); openWordModal('${escapeJsAttr(w.id)}')" title="Редактировать слово" aria-label="Редактировать слово" class="absolute top-3.5 right-3.5 p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition z-10">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
                     <div class="my-auto w-full flex flex-col items-center gap-2">
                       <div class="flex items-center gap-2">
                         <div class="text-3xl sm:text-4xl font-bold hanzi text-stone-900">${escapeHtml(w.hanzi)}</div>
@@ -3858,6 +4140,33 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
       trainerSession.isAnimating = true;
       const animToken = ++trainerSession.animToken;
+
+      // Capture compact snapshot so user can undo an accidental tap (↶ / Ctrl+Z)
+      trainerSession.lastUndo = {
+        wordId: w.id,
+        wordSnapshot: {
+          status: w.status,
+          mistakes: w.mistakes || 0,
+          reviews: w.reviews || 0,
+          srsInterval: w.srsInterval,
+          srsEase: w.srsEase,
+          srsReps: w.srsReps,
+          srsLapses: w.srsLapses,
+          srsNextReview: w.srsNextReview,
+          srsLastReview: w.srsLastReview
+        },
+        reviewsToday: state.reviewsToday,
+        newTodayCount: state.newTodayCount,
+        streak: state.streak,
+        srsQueue: [...queue],
+        roundIds: [...trainerSession.roundIds],
+        roundQueue: [...roundQueue],
+        roundStatus: { ...trainerSession.roundStatus },
+        relearnIds: Array.from(trainerSession.relearnIds),
+        roundMissedIds: Array.from(trainerSession.roundMissedIds),
+        roundCompleted: trainerSession.roundCompleted,
+        flipped: trainerSession.flipped
+      };
 
       // Determine smart adaptive SRS rating behind the 2 simple buttons
       const isRelearn = trainerSession.relearnIds.has(w.id);
@@ -3975,6 +4284,38 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       }
     }
 
+    function undoLastFlashcard() {
+      const snap = trainerSession.lastUndo;
+      if (!snap) return;
+      trainerSession.isAnimating = false;
+      trainerSession.animToken += 1;
+      const w = state.words.find(x => x.id === snap.wordId);
+      if (w) {
+        Object.assign(w, snap.wordSnapshot);
+        markWordsDirty(w);
+      }
+      state.reviewsToday = snap.reviewsToday;
+      state.newTodayCount = snap.newTodayCount;
+      state.streak = snap.streak;
+      trainerSession.srsQueue = [...snap.srsQueue];
+      trainerSession.roundIds = [...snap.roundIds];
+      trainerSession.roundQueue = [...snap.roundQueue];
+      trainerSession.roundStatus = { ...snap.roundStatus };
+      trainerSession.relearnIds = new Set(snap.relearnIds);
+      trainerSession.roundMissedIds = new Set(snap.roundMissedIds);
+      trainerSession.roundCompleted = snap.roundCompleted;
+      trainerSession.flipped = false;
+      trainerSession.hintUsed = false;
+      trainerSession.lastSpokenCardId = null;
+      trainerSession.cardNonce += 1;
+      trainerSession.lastUndo = null;
+      const streakEl = document.getElementById('trainer-streak');
+      if (streakEl) streakEl.textContent = state.streak;
+      saveState({ profileOnly: true });
+      renderTrainer();
+      showToast('Последний ответ отменён');
+    }
+
     function rateFlashcard(rating) {
       answerFlashcard(rating === 'again' ? 'again' : 'know');
     }
@@ -3999,19 +4340,22 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       }
 
       const toneButtonsMeta = [
-        { t: 1, label: '1 (ā)', cls: 'border-red-300 text-red-700 bg-red-50' },
-        { t: 2, label: '2 (á)', cls: 'border-emerald-300 text-emerald-700 bg-emerald-50' },
-        { t: 3, label: '3 (ǎ)', cls: 'border-blue-300 text-blue-700 bg-blue-50' },
-        { t: 4, label: '4 (à)', cls: 'border-purple-300 text-purple-700 bg-purple-50' },
-        { t: 5, label: 'нейтр.', cls: 'border-slate-300 text-slate-700 bg-slate-50' }
+        { t: 1, label: '1 (ā)', short: '1 ā', cls: 'border-red-300 text-red-700 bg-red-50' },
+        { t: 2, label: '2 (á)', short: '2 á', cls: 'border-emerald-300 text-emerald-700 bg-emerald-50' },
+        { t: 3, label: '3 (ǎ)', short: '3 ǎ', cls: 'border-blue-300 text-blue-700 bg-blue-50' },
+        { t: 4, label: '4 (à)', short: '4 à', cls: 'border-purple-300 text-purple-700 bg-purple-50' },
+        { t: 5, label: 'нейтр.', short: '5 ·', cls: 'border-slate-300 text-slate-700 bg-slate-50' }
       ];
 
       arena.innerHTML = `
-        <div class="max-w-xl mx-auto bg-white rounded-3xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-6">
+        <div class="max-w-xl mx-auto bg-white rounded-3xl border border-stone-200 shadow-sm p-5 sm:p-8 space-y-6 relative">
+          <button type="button" onclick="openWordModal('${escapeJsAttr(w.id)}')" title="Редактировать слово" aria-label="Редактировать слово" class="absolute top-4 right-4 p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+          </button>
           <div class="text-center space-y-2">
             <div class="text-xs font-medium text-stone-500">Выбери правильный тон для каждого слога</div>
             <div class="text-5xl font-bold hanzi text-stone-900">${escapeHtml(w.hanzi)}</div>
-            <div class="text-sm text-stone-600">${escapeHtml(w.ru)} <span class="text-stone-400">·</span> ${escapeHtml(w.en)}</div>
+            <div class="text-sm text-stone-600">${escapeHtml(w.ru)}${w.en ? ` <span class="text-stone-400">·</span> ${escapeHtml(w.en)}` : ''}</div>
             <button onclick="speakChinese('${escapeJsAttr(w.hanzi)}')" class="mt-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-red-50 text-stone-700 hover:text-[#C83E37] text-xs font-medium transition">
               <i data-lucide="volume-2" class="w-4 h-4"></i>
               <span>Послушать слово</span>
@@ -4025,17 +4369,17 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
               const isCorrect = trainerSession.toneChecked && chosen === expectedTones[sIdx];
               const isWrong = trainerSession.toneChecked && chosen !== expectedTones[sIdx];
               return `
-                <div class="p-3.5 rounded-2xl border ${isCorrect ? 'border-emerald-300 bg-emerald-50/40' : isWrong ? 'border-red-300 bg-red-50/40' : 'border-stone-200 bg-stone-50/50'} space-y-2.5">
+                <div class="p-3 sm:p-3.5 rounded-2xl border ${isCorrect ? 'border-emerald-300 bg-emerald-50/40' : isWrong ? 'border-red-300 bg-red-50/40' : 'border-stone-200 bg-stone-50/50'} space-y-2.5">
                   <div class="flex items-center justify-between">
                     <span class="text-lg font-bold text-stone-900">${trainerSession.toneChecked ? renderTonePinyin(syl, false) : escapeHtml(bare)}</span>
                     ${trainerSession.toneChecked ? `<span class="text-xs font-semibold ${isCorrect ? 'text-emerald-700' : 'text-red-600'}">${isCorrect ? 'Верно!' : `Нужен ${expectedTones[sIdx] === 5 ? 'нейтральный' : expectedTones[sIdx] + '-й'} тон`}</span>` : ''}
                   </div>
-                  <div class="grid grid-cols-5 gap-1.5">
+                  <div class="grid grid-cols-5 gap-1 sm:gap-1.5">
                     ${toneButtonsMeta.map(tb => {
                       const active = chosen === tb.t;
                       return `
-                        <button onclick="selectToneChoice(${sIdx}, ${tb.t})" ${trainerSession.toneChecked ? 'disabled' : ''} class="py-2 rounded-xl border text-xs font-semibold transition ${active ? tb.cls + ' ring-2 ring-stone-900/20' : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-100'}">
-                          ${tb.label}
+                        <button onclick="selectToneChoice(${sIdx}, ${tb.t})" ${trainerSession.toneChecked ? 'disabled' : ''} class="py-2 px-1 rounded-xl border text-[11px] sm:text-xs font-semibold whitespace-nowrap transition ${active ? tb.cls + ' ring-2 ring-stone-900/20' : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-100'}">
+                          <span class="sm:hidden">${tb.short}</span><span class="hidden sm:inline">${tb.label}</span>
                         </button>`;
                     }).join('')}
                   </div>
@@ -4043,8 +4387,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
             }).join('')}
           </div>
 
-          <div class="flex items-center justify-between pt-2">
-            <button onclick="nextToneWord()" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-medium text-stone-600 hover:bg-stone-50">Пропустить</button>
+          <div class="flex items-center ${trainerSession.toneChecked ? 'justify-end' : 'justify-between'} pt-2">
+            ${trainerSession.toneChecked ? '' : `<button onclick="nextToneWord()" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-medium text-stone-600 hover:bg-stone-50">Пропустить</button>`}
             ${trainerSession.toneChecked
               ? `<button onclick="nextToneWord()" class="px-5 py-2.5 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] text-white text-sm font-semibold shadow-sm">Следующее слово →</button>`
               : `<button onclick="checkToneChoices()" class="px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold shadow-sm">Проверить</button>`}
@@ -4117,8 +4461,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       } else if (sub === 'en2zh') {
         promptHtml = `
           <div class="text-xs uppercase tracking-wider text-stone-400 font-semibold">Translate from English to Chinese</div>
-          <div class="text-3xl font-bold text-stone-900">${escapeHtml(target.en)}</div>
-          <div class="text-xs text-stone-400">(${posLabel(target.pos)})</div>`;
+          <div class="text-3xl font-bold text-stone-900">${escapeHtml(target.en || target.ru)}</div>
+          <div class="text-xs text-stone-400">(${posLabel(target.pos)})${!target.en ? ' · нет EN, показан RU' : ''}</div>`;
       } else {
         promptHtml = `
           <div class="text-xs uppercase tracking-wider text-stone-400 font-semibold">Аудирование вслепую</div>
@@ -4129,7 +4473,10 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       }
 
       arena.innerHTML = `
-        <div class="max-w-xl mx-auto bg-white rounded-3xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-6">
+        <div class="max-w-xl mx-auto bg-white rounded-3xl border border-stone-200 shadow-sm p-5 sm:p-8 space-y-6 relative">
+          <button type="button" onclick="openWordModal('${escapeJsAttr(target.id)}')" title="Редактировать слово" aria-label="Редактировать слово" class="absolute top-4 right-4 p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+          </button>
           <div class="flex items-center justify-center gap-1.5 bg-stone-100 p-1 rounded-xl w-fit mx-auto">
             <button onclick="setQuizSubmode('ru2zh')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${sub === 'ru2zh' ? 'bg-white text-[#C83E37] shadow-xs' : 'text-stone-600'}">RU → 中文</button>
             <button onclick="setQuizSubmode('en2zh')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${sub === 'en2zh' ? 'bg-white text-[#C83E37] shadow-xs' : 'text-stone-600'}">EN → 中文</button>
@@ -4228,13 +4575,13 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       const done = trainerSession.matchMatchedIds.length === left.length;
 
       arena.innerHTML = `
-        <div class="max-w-2xl mx-auto bg-white rounded-3xl border border-stone-200 shadow-sm p-6 space-y-5">
-          <div class="flex items-center justify-between">
+        <div class="max-w-2xl mx-auto bg-white rounded-3xl border border-stone-200 shadow-sm p-4 sm:p-6 space-y-4 sm:space-y-5 mb-4">
+          <div class="flex items-start sm:items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-stone-900">Соедини иероглифы с переводом (RU / EN)</h3>
+              <h3 class="font-bold text-stone-900 text-sm sm:text-base">Соедини иероглифы с переводом</h3>
               <p class="text-xs text-stone-500">Выбери слово слева, затем его перевод справа</p>
             </div>
-            <button onclick="initMatchPairs(); renderTrainer();" class="px-3 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-medium text-stone-700">Новый раунд</button>
+            <button onclick="initMatchPairs(); renderTrainer();" class="px-3 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-medium text-stone-700 whitespace-nowrap shrink-0">Новый раунд</button>
           </div>
 
           ${done ? `
@@ -4243,15 +4590,15 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
               <div class="text-sm font-semibold text-emerald-900">Все пары собраны!</div>
               <button onclick="initMatchPairs(); renderTrainer();" class="px-5 py-2 rounded-xl bg-[#1F7A5C] text-white text-xs font-semibold">Сыграть ещё раз</button>
             </div>` : `
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-2 gap-3 sm:gap-4">
               <div class="space-y-2.5">
                 ${left.map(w => {
                   const matched = trainerSession.matchMatchedIds.includes(w.id);
                   const selected = trainerSession.matchSelectedLeft === w.id;
                   return `
-                    <button onclick="selectMatchLeft('${escapeJsAttr(w.id)}')" ${matched ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border text-center transition ${matched ? 'bg-emerald-50 border-emerald-200 opacity-40' : selected ? 'bg-red-50 border-[#C83E37] ring-2 ring-[#C83E37]/20' : 'bg-white border-stone-200 hover:border-stone-400'}">
-                      <div class="text-2xl font-bold hanzi text-stone-900">${escapeHtml(w.hanzi)}</div>
-                      <div class="text-xs mt-0.5">${renderTonePinyin(w.pinyin, true)}</div>
+                    <button onclick="selectMatchLeft('${escapeJsAttr(w.id)}')" ${matched ? 'disabled' : ''} class="w-full min-h-[78px] p-3 rounded-2xl border text-center flex flex-col items-center justify-center transition ${matched ? 'bg-emerald-50 border-emerald-200 opacity-40' : selected ? 'bg-red-50 border-[#C83E37] ring-2 ring-[#C83E37]/20' : 'bg-white border-stone-200 hover:border-stone-400'}">
+                      <div class="text-2xl font-bold hanzi text-stone-900 leading-tight">${escapeHtml(w.hanzi)}</div>
+                      <div class="text-xs mt-1">${renderTonePinyin(w.pinyin, true)}</div>
                     </button>`;
                 }).join('')}
               </div>
@@ -4259,9 +4606,9 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                 ${right.map(w => {
                   const matched = trainerSession.matchMatchedIds.includes(w.id);
                   return `
-                    <button onclick="selectMatchRight('${escapeJsAttr(w.id)}')" ${matched ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border text-left transition ${matched ? 'bg-emerald-50 border-emerald-200 opacity-40' : 'bg-white border-stone-200 hover:border-stone-400'}">
-                      <div class="text-sm font-semibold text-stone-900">${escapeHtml(w.ru)}</div>
-                      <div class="text-xs text-stone-500 mt-0.5">${escapeHtml(w.en)}</div>
+                    <button onclick="selectMatchRight('${escapeJsAttr(w.id)}')" ${matched ? 'disabled' : ''} class="w-full min-h-[78px] p-3 rounded-2xl border text-left flex flex-col justify-center transition ${matched ? 'bg-emerald-50 border-emerald-200 opacity-40' : 'bg-white border-stone-200 hover:border-stone-400'}">
+                      <div class="text-sm font-semibold text-stone-900 leading-snug line-clamp-2">${escapeHtml(w.ru)}</div>
+                      ${w.en ? `<div class="text-xs text-stone-500 mt-0.5 truncate">${escapeHtml(w.en)}</div>` : ''}
                     </button>`;
                 }).join('')}
               </div>
@@ -5854,8 +6201,21 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         if (state.activeTab === 'sentences') renderSentencesArea();
       });
 
-      // Dictionary filters
-      document.getElementById('dict-search').addEventListener('input', renderDictionary);
+      // Dictionary filters + search clear button
+      const dictSearchEl = document.getElementById('dict-search');
+      const dictSearchClearEl = document.getElementById('dict-search-clear');
+      dictSearchEl.addEventListener('input', () => {
+        if (dictSearchClearEl) dictSearchClearEl.classList.toggle('hidden', !dictSearchEl.value);
+        renderDictionary();
+      });
+      if (dictSearchClearEl) {
+        dictSearchClearEl.addEventListener('click', () => {
+          dictSearchEl.value = '';
+          dictSearchClearEl.classList.add('hidden');
+          dictSearchEl.focus();
+          renderDictionary();
+        });
+      }
       document.getElementById('dict-filter-status').addEventListener('change', renderDictionary);
       document.getElementById('dict-filter-pos').addEventListener('change', renderDictionary);
 
@@ -5954,8 +6314,14 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       });
 
       document.getElementById('imp-auto-enrich').addEventListener('change', () => {
-        const txt = document.getElementById('imp-paste-area').value;
-        if (txt.trim()) parseImportedText(txt);
+        if (lastImportSource) {
+          if (lastImportSource.type === 'paste') parseImportedText(lastImportSource.data, false);
+          else if (lastImportSource.type === 'matrix') parseImportedMatrix(lastImportSource.data, false);
+          else if (lastImportSource.type === 'json') parseImportedJsonObjects(lastImportSource.data, false);
+        } else {
+          const txt = document.getElementById('imp-paste-area').value;
+          if (txt.trim()) parseImportedText(txt);
+        }
       });
 
       document.getElementById('imp-insert-sample').addEventListener('click', () => {
@@ -6012,9 +6378,16 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
             measure: r.measure || '',
             tag: r.tag || 'Импорт',
             note: r.note || '',
-            status: 'new',
-            mistakes: 0,
-            reviews: 0
+            meanings: Array.isArray(r.meanings) ? r.meanings : [],
+            status: r.status || 'new',
+            mistakes: Number(r.mistakes) || 0,
+            reviews: Number(r.reviews) || 0,
+            srsInterval: r.srsInterval,
+            srsEase: r.srsEase,
+            srsReps: r.srsReps,
+            srsLapses: r.srsLapses,
+            srsNextReview: r.srsNextReview,
+            srsLastReview: r.srsLastReview
           });
           state.words.unshift(w);
           addedWords.push(w);
@@ -6080,10 +6453,16 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           state.words.unshift(targetWord);
         }
         if (targetWord) markWordsDirty(targetWord);
-        resetSrsQueue();
+        // Only reset SRS round if adding a brand-new word or editing outside trainers (keeps round intact when fixing typos!)
+        if (!id || state.activeTab !== 'trainers') {
+          resetSrsQueue();
+        }
         saveState({ skipCloud: true, pending: true });
         closeWordModal();
         renderDictionary();
+        if (state.activeTab === 'trainers') renderTrainer();
+        if (state.activeTab === 'sentences') renderSentenceChips();
+        if (state.activeTab === 'progress') renderProgress();
         if (isCloudConnected && supabaseClient && state.currentUser && targetWord) {
           const res = await syncDirtyChangesToCloud([targetWord]);
           if (res.ok) showToast(id ? `Обновлено и сохранено: ${hanzi}` : `Добавлено в облако: ${hanzi}`);
@@ -6130,17 +6509,50 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         }
       });
 
-      // Desktop keyboard shortcuts for SRS Flashcards (Space = flip, ArrowLeft/1 = again, ArrowRight/2 = know, Esc = close settings)
+      // Close ANY modal by clicking on its backdrop overlay
+      const modalCloseMap = [
+        ['confirm-modal', () => { document.getElementById('confirm-modal').classList.add('hidden'); pendingConfirmAction = null; }],
+        ['word-modal', closeWordModal],
+        ['import-modal', closeImportModal],
+        ['auth-modal', closeAuthModal],
+        ['mobile-modal', closeMobileModal],
+        ['cloud-modal', closeCloudModal]
+      ];
+      modalCloseMap.forEach(([mid, closeFn]) => {
+        const el = document.getElementById(mid);
+        if (el) {
+          el.addEventListener('click', (e) => {
+            if (e.target === el) closeFn();
+          });
+        }
+      });
+
+      // Global Escape to close any open modal, plus SRS Flashcard shortcuts (Space, Arrows/1-2, Ctrl+Z Undo)
       document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          for (const [mid, closeFn] of modalCloseMap) {
+            const el = document.getElementById(mid);
+            if (el && !el.classList.contains('hidden')) {
+              e.preventDefault();
+              closeFn();
+              return;
+            }
+          }
+          if (trainerSession.settingsOpen) {
+            closeFlashcardSettings();
+            return;
+          }
+        }
+
         if (state.activeTab !== 'trainers' || state.trainerMode !== 'flashcards') return;
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
         if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-        const anyModalOpen = ['word-modal', 'import-modal', 'auth-modal', 'mobile-modal', 'cloud-modal', 'confirm-modal']
-          .some(id => !document.getElementById(id).classList.contains('hidden'));
+        const anyModalOpen = modalCloseMap.some(([id]) => !document.getElementById(id).classList.contains('hidden'));
         if (anyModalOpen) return;
 
-        if (e.key === 'Escape' && trainerSession.settingsOpen) {
-          closeFlashcardSettings();
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && trainerSession.lastUndo) {
+          e.preventDefault();
+          undoLastFlashcard();
           return;
         }
 
@@ -6194,6 +6606,10 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       document.querySelectorAll('.sent-view-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.sentView = btn.dataset.sentView;
+          if (state.sentView === 'scramble' || state.sentView === 'cloze') {
+            const insp = document.getElementById('token-inspector');
+            if (insp) insp.classList.add('hidden');
+          }
           renderSentencesArea();
         });
       });
@@ -6230,13 +6646,13 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       });
 
       document.getElementById('export-csv-btn').addEventListener('click', () => {
-        const header = 'Hanzi,Pinyin,Russian,English,POS,Measure,Tag,Note,Status\n';
+        const header = 'Hanzi,Pinyin,Russian,English,POS,Measure,Tag,Note,Status,Mistakes,Reviews\n';
         const rows = state.words.map(w =>
-          [w.hanzi, w.pinyin, w.ru, w.en, w.pos, w.measure, w.tag, w.note, w.status]
-            .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')
+          [w.hanzi, w.pinyin, w.ru, w.en, w.pos, w.measure, w.tag, w.note, w.status, w.mistakes || 0, w.reviews || 0]
+            .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')
         ).join('\n');
         downloadFile('hanzilab_dictionary.csv', '\uFEFF' + header + rows, 'text/csv;charset=utf-8');
-        showToast('Словарь сохранён в CSV');
+        showToast('Словарь сохранён в CSV (со статусами и статистикой)');
       });
 
       document.getElementById('export-json-btn').addEventListener('click', () => {
