@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>HanziLab — Словарь, тренажёры и конструктор фраз для китайского</title>
+  <meta name="description" content="HanziLab — умный словарь, карточки SRS, тренажёры тонов, ввода пиньиня и конструктор фраз для изучения китайского языка." />
+  <meta name="theme-color" content="#C83E37" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HanziLab" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23C83E37'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='108' font-weight='700' font-family='sans-serif'%3E%E6%B1%89%3C/text%3E%3C/svg%3E" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23C83E37'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='38' font-weight='700' font-family='sans-serif'%3E%E6%B1%89%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -293,9 +300,9 @@
               <i data-lucide="file-up" class="w-4 h-4 text-[#C83E37]"></i>
               <span>Импорт</span>
             </button>
-            <button id="add-hsk-pack-btn" class="w-full sm:w-auto justify-center px-3 py-2 text-xs font-medium rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 flex items-center gap-1.5 transition">
+            <button id="add-hsk-pack-btn" class="w-full sm:w-auto justify-center px-3 py-2 text-xs font-medium rounded-xl border border-stone-200 hover:bg-emerald-50/70 hover:border-[#1F7A5C]/40 text-stone-700 flex items-center gap-1.5 transition">
               <i data-lucide="package-plus" class="w-4 h-4 text-[#1F7A5C]"></i>
-              <span>+ Набор HSK</span>
+              <span>Наборы HSK 1–3</span>
             </button>
           </div>
         </div>
@@ -355,6 +362,7 @@
 
       <!-- Word Cards Grid -->
       <div id="dict-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="dict-pagination" class="hidden pt-2 flex flex-wrap items-center justify-center gap-2"></div>
     </section>
 
     <!-- ==================== TAB 2: TRAINERS ==================== -->
@@ -377,6 +385,10 @@
           <button data-mode="match" class="trainer-mode-btn px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5">
             <i data-lucide="grid-2x2" class="w-4 h-4"></i>
             <span>Найди пары</span>
+          </button>
+          <button data-mode="type" class="trainer-mode-btn px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5">
+            <i data-lucide="keyboard" class="w-4 h-4"></i>
+            <span>Ввод пиньиня</span>
           </button>
         </div>
 
@@ -520,8 +532,23 @@
         <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
           <div class="text-xs font-medium text-stone-500">Ответов сегодня</div>
           <div id="kpi-reviews" class="text-3xl font-bold text-amber-600 mt-1">0</div>
-          <div class="text-xs text-stone-400 mt-1">в тренажёрах и фразах</div>
+          <div id="kpi-day-streak" class="text-xs text-amber-700 font-medium mt-1">🔥 0 дн. подряд</div>
         </div>
+      </div>
+
+      <!-- 7-Day Study Activity & Daily Streak Card (100% pure CSS, works offline & in China) -->
+      <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-stone-900 text-sm flex items-center gap-2">
+              <span>Активность за последние 7 дней</span>
+              <span id="activity-streak-pill" class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">🔥 0 дн. подряд</span>
+            </h3>
+            <p class="text-xs text-stone-500 mt-0.5">Считаются ответы во всех 5 тренажёрах и упражнениях с фразами</p>
+          </div>
+          <div id="activity-week-total" class="text-xs font-semibold text-stone-600 bg-stone-50 border border-stone-200/80 px-3 py-1 rounded-xl">За неделю: 0</div>
+        </div>
+        <div id="activity-7day-chart" class="grid grid-cols-7 gap-2 sm:gap-3 items-end h-32 pt-2"></div>
       </div>
 
       <!-- Chart + Ghost Words -->
@@ -670,7 +697,35 @@
       </div>
     </section>
 
+    <footer class="mt-8 pt-4 border-t border-stone-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-400">
+      <span>HanziLab · Умный словарь и тренажёры китайского языка</span>
+      <a href="./privacy.html" target="_blank" rel="noopener" class="hover:text-stone-700 underline underline-offset-2 transition">Политика конфиденциальности</a>
+    </footer>
+
   </main>
+
+  <!-- ==================== HSK 1–3 STARTER DECKS MODAL ==================== -->
+  <div id="hsk-modal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-stone-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-bold text-stone-900 flex items-center gap-2">
+            <i data-lucide="package-plus" class="w-4 h-4 text-[#1F7A5C]"></i>
+            <span>Готовые наборы слов HSK 1–3</span>
+          </h3>
+          <p class="text-xs text-stone-500 mt-0.5">Выбери нужные уровни — уже имеющиеся слова пропускаются автоматически.</p>
+        </div>
+        <button type="button" id="close-hsk-modal" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="hsk-decks-list" class="p-5 space-y-3 overflow-y-auto flex-1"></div>
+      <div class="px-5 py-3 border-t border-stone-100 bg-stone-50/70 flex items-center justify-between gap-2 shrink-0 text-xs text-stone-500">
+        <span id="hsk-total-summary">120 слов HSK 1–3 с пиньинем, тонами и мнемоникой</span>
+        <button type="button" id="close-hsk-modal-btn" class="px-4 py-2 rounded-xl border border-stone-200 bg-white text-stone-700 font-medium hover:bg-stone-50">Закрыть</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== ADD / EDIT WORD MODAL ==================== -->
   <div id="word-modal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
@@ -1006,7 +1061,7 @@
         </div>
 
         <p class="text-[11px] text-stone-400 leading-relaxed">
-          У каждого аккаунта свой отдельный словарь и прогресс. Для переноса на телефон используй QR-код или ссылку синхронизации.
+          У каждого аккаунта свой отдельный словарь и прогресс. <a href="./privacy.html" target="_blank" rel="noopener" class="underline hover:text-stone-600">Политика конфиденциальности</a>.
         </p>
       </div>
 
@@ -1220,10 +1275,172 @@
       { hanzi: '明天', pinyin: 'míng tiān', ru: 'завтра', en: 'tomorrow', pos: 'time', measure: '', tag: 'Время', note: '明 (солнце 日 + луна 月 = светлый) + 天' }
     ];
 
-    // Rich built-in smart dictionary (115+ HSK 1-3 words) for autocomplete & auto-enrich on import
-    const LOOKUP_BANK = [
-      ...STARTER_WORDS.map(({ id, status, mistakes, reviews, ...rest }) => rest),
-      ...HSK_PACK_EXTRA,
+    // Curated HSK 1–3 Starter Decks (120 words total)
+    const HSK_DECKS = [
+      {
+        id: 'hsk1_core',
+        level: 'HSK 1',
+        title: 'HSK 1 — База, люди и общение',
+        desc: 'Главные слова для знакомства, семьи, мест в городе и первых диалогов.',
+        badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        words: [
+          { hanzi: '你好', pinyin: 'nǐ hǎo', ru: 'привет, здравствуйте', en: 'hello, hi', pos: 'other', measure: '', tag: 'HSK 1', note: '你 (ты) + 好 (хороший)' },
+          { hanzi: '谢谢', pinyin: 'xiè xie', ru: 'спасибо', en: 'thank you', pos: 'other', measure: '', tag: 'HSK 1', note: 'Второй слог нейтральным тоном' },
+          { hanzi: '再见', pinyin: 'zài jiàn', ru: 'до свидания, пока', en: 'goodbye', pos: 'other', measure: '', tag: 'HSK 1', note: '再 (снова) + 见 (видеться)' },
+          { hanzi: '对不起', pinyin: 'duì bu qǐ', ru: 'извини, простите', en: 'sorry', pos: 'other', measure: '', tag: 'HSK 1', note: 'Вежливое извинение' },
+          { hanzi: '没关系', pinyin: 'méi guān xi', ru: 'ничего страшного', en: 'no problem', pos: 'other', measure: '', tag: 'HSK 1', note: 'Ответ на 对不起' },
+          { hanzi: '老师', pinyin: 'lǎo shī', ru: 'учитель', en: 'teacher', pos: 'noun', measure: '位', tag: 'HSK 1', note: '老 (почтенный) + 师 (наставник)' },
+          { hanzi: '学生', pinyin: 'xué sheng', ru: 'ученик, студент', en: 'student', pos: 'noun', measure: '个', tag: 'HSK 1', note: '学 (учиться) + 生 (жизнь)' },
+          { hanzi: '同学', pinyin: 'tóng xué', ru: 'одноклассник, сокурсник', en: 'classmate', pos: 'noun', measure: '个', tag: 'HSK 1', note: '同 (вместе) + 学 (учиться)' },
+          { hanzi: '医生', pinyin: 'yī shēng', ru: 'врач, доктор', en: 'doctor', pos: 'noun', measure: '位', tag: 'HSK 1', note: '医 (медицина) + 生' },
+          { hanzi: '爸爸', pinyin: 'bà ba', ru: 'папа', en: 'dad, father', pos: 'noun', measure: '个', tag: 'HSK 1', note: '父 (отец) сверху' },
+          { hanzi: '妈妈', pinyin: 'mā ma', ru: 'мама', en: 'mom, mother', pos: 'noun', measure: '个', tag: 'HSK 1', note: '女 (женщина) + 马 (фонетик mā)' },
+          { hanzi: '儿子', pinyin: 'ér zi', ru: 'сын', en: 'son', pos: 'noun', measure: '个', tag: 'HSK 1', note: '儿 (ребёнок) + 子' },
+          { hanzi: '女儿', pinyin: 'nǚ ér', ru: 'дочь', en: 'daughter', pos: 'noun', measure: '个', tag: 'HSK 1', note: '女 (женщина) + 儿 (ребёнок)' },
+          { hanzi: '先生', pinyin: 'xiān sheng', ru: 'господин, муж', en: 'Mr., sir', pos: 'noun', measure: '位', tag: 'HSK 1', note: '先 (раньше) + 生 (рождённый)' },
+          { hanzi: '小姐', pinyin: 'xiǎo jiě', ru: 'мисс, девушка', en: 'Miss', pos: 'noun', measure: '位', tag: 'HSK 1', note: '小 (маленький) + 姐 (сестра)' },
+          { hanzi: '名字', pinyin: 'míng zi', ru: 'имя', en: 'name', pos: 'noun', measure: '个', tag: 'HSK 1', note: '名 (название) + 字 (иероглиф)' },
+          { hanzi: '中国', pinyin: 'Zhōng guó', ru: 'Китай', en: 'China', pos: 'noun', measure: '', tag: 'HSK 1', note: '中 (середина) + 国 (страна)' },
+          { hanzi: '北京', pinyin: 'Běi jīng', ru: 'Пекин', en: 'Beijing', pos: 'noun', measure: '', tag: 'HSK 1', note: '北 (север) + 京 (столица)' },
+          { hanzi: '家', pinyin: 'jiā', ru: 'дом, семья', en: 'home, family', pos: 'noun', measure: '个', tag: 'HSK 1', note: '宀 (крыша) + 豕 (под крышей)' },
+          { hanzi: '学校', pinyin: 'xué xiào', ru: 'школа, университет', en: 'school', pos: 'noun', measure: '所', tag: 'HSK 1', note: '学 (учиться) + 校 (кампус)' },
+          { hanzi: '医院', pinyin: 'yī yuàn', ru: 'больница', en: 'hospital', pos: 'noun', measure: '家', tag: 'HSK 1', note: '医 (лечить) + 院 (учреждение)' },
+          { hanzi: '饭店', pinyin: 'fàn diàn', ru: 'ресторан, отель', en: 'restaurant, hotel', pos: 'noun', measure: '家', tag: 'HSK 1', note: '饭 (еда) + 店 (лавка)' },
+          { hanzi: '商店', pinyin: 'shāng diàn', ru: 'магазин', en: 'shop, store', pos: 'noun', measure: '家', tag: 'HSK 1', note: '商 (торговля) + 店 (лавка)' },
+          { hanzi: '桌子', pinyin: 'zhuō zi', ru: 'стол', en: 'table, desk', pos: 'noun', measure: '张', tag: 'HSK 1', note: 'Ключ 木 (дерево) снизу' },
+          { hanzi: '椅子', pinyin: 'yǐ zi', ru: 'стул', en: 'chair', pos: 'noun', measure: '把', tag: 'HSK 1', note: 'Ключ 木 (дерево) слева' },
+          { hanzi: '衣服', pinyin: 'yī fu', ru: 'одежда', en: 'clothes', pos: 'noun', measure: '件', tag: 'HSK 1', note: 'Счётное слово 件 (jiàn)' },
+          { hanzi: '钱', pinyin: 'qián', ru: 'деньги', en: 'money', pos: 'noun', measure: '块', tag: 'HSK 1', note: 'Ключ 钅 (металл/золото) слева' },
+          { hanzi: '东西', pinyin: 'dōng xi', ru: 'вещь, предмет', en: 'thing, stuff', pos: 'noun', measure: '个', tag: 'HSK 1', note: '东 (восток) + 西 (запад)' },
+          { hanzi: '天气', pinyin: 'tiān qì', ru: 'погода', en: 'weather', pos: 'noun', measure: '', tag: 'HSK 1', note: '天 (небо) + 气 (воздух)' },
+          { hanzi: '漂亮', pinyin: 'piào liang', ru: 'красивый', en: 'beautiful, pretty', pos: 'adj', measure: '', tag: 'HSK 1', note: 'Второй слог нейтральным тоном' }
+        ]
+      },
+      {
+        id: 'hsk1_life',
+        level: 'HSK 1',
+        title: 'HSK 1 — Еда, транспорт, время и действия',
+        desc: 'Базовые глаголы, продукты, дни, транспорт и повседневные предметы.',
+        badgeCls: 'bg-sky-50 text-sky-700 border-sky-200',
+        words: [
+          { hanzi: '水', pinyin: 'shuǐ', ru: 'вода', en: 'water', pos: 'noun', measure: '杯', tag: 'HSK 1', note: 'Пиктограмма потока воды' },
+          { hanzi: '米饭', pinyin: 'mǐ fàn', ru: 'варёный рис', en: 'cooked rice', pos: 'noun', measure: '碗', tag: 'HSK 1', note: '米 (рис) + 饭 (еда)' },
+          { hanzi: '水果', pinyin: 'shuǐ guǒ', ru: 'фрукты', en: 'fruit', pos: 'noun', measure: '个', tag: 'HSK 1', note: '水 (сок/вода) + 果 (плод)' },
+          { hanzi: '菜', pinyin: 'cài', ru: 'блюдо, овощи', en: 'dish, vegetables', pos: 'noun', measure: '道', tag: 'HSK 1', note: '艹 (растения) сверху' },
+          { hanzi: '牛奶', pinyin: 'niú nǎi', ru: 'молоко', en: 'milk', pos: 'noun', measure: '杯', tag: 'HSK 1', note: '牛 (корова) + 奶 (молоко)' },
+          { hanzi: '面包', pinyin: 'miàn bāo', ru: 'хлеб', en: 'bread', pos: 'noun', measure: '块', tag: 'HSK 1', note: '面 (мука) + 包 (булка)' },
+          { hanzi: '鸡蛋', pinyin: 'jī dàn', ru: 'куриное яйцо', en: 'egg', pos: 'noun', measure: '个', tag: 'HSK 1', note: '鸡 (курица) + 蛋 (яйцо)' },
+          { hanzi: '猫', pinyin: 'māo', ru: 'кошка, кот', en: 'cat', pos: 'noun', measure: '只', tag: 'HSK 1', note: '犭 (животное) + 苗 («мяу»)' },
+          { hanzi: '狗', pinyin: 'gǒu', ru: 'собака', en: 'dog', pos: 'noun', measure: '只', tag: 'HSK 1', note: 'Ключ 犭 (животное) слева' },
+          { hanzi: '电脑', pinyin: 'diàn nǎo', ru: 'компьютер', en: 'computer', pos: 'noun', measure: '台', tag: 'HSK 1', note: '电 (электро) + 脑 (мозг)' },
+          { hanzi: '电视', pinyin: 'diàn shì', ru: 'телевизор', en: 'television', pos: 'noun', measure: '台', tag: 'HSK 1', note: '电 (электро) + 视 (смотреть)' },
+          { hanzi: '飞机', pinyin: 'fēi jī', ru: 'самолёт', en: 'airplane', pos: 'noun', measure: '架', tag: 'HSK 1', note: '飞 (летать) + 机 (машина)' },
+          { hanzi: '出租车', pinyin: 'chū zū chē', ru: 'такси', en: 'taxi', pos: 'noun', measure: '辆', tag: 'HSK 1', note: '出租 (в аренду) + 车 (машина)' },
+          { hanzi: '火车站', pinyin: 'huǒ chē zhàn', ru: 'железнодорожный вокзал', en: 'train station', pos: 'noun', measure: '个', tag: 'HSK 1', note: '火车 (поезд) + 站 (станция)' },
+          { hanzi: '明天', pinyin: 'míng tiān', ru: 'завтра', en: 'tomorrow', pos: 'time', measure: '', tag: 'HSK 1', note: '明 (светлый) + 天 (день)' },
+          { hanzi: '昨天', pinyin: 'zuó tiān', ru: 'вчера', en: 'yesterday', pos: 'time', measure: '', tag: 'HSK 1', note: '昨 (прошлый) + 天 (день)' },
+          { hanzi: '上午', pinyin: 'shàng wǔ', ru: 'утро, до полудня', en: 'morning', pos: 'time', measure: '', tag: 'HSK 1', note: '上 (до) + 午 (полдень)' },
+          { hanzi: '中午', pinyin: 'zhōng wǔ', ru: 'полдень', en: 'noon', pos: 'time', measure: '', tag: 'HSK 1', note: '中 (середина) + 午 (полдень)' },
+          { hanzi: '下午', pinyin: 'xià wǔ', ru: 'день, после полудня', en: 'afternoon', pos: 'time', measure: '', tag: 'HSK 1', note: '下 (после) + 午 (полдень)' },
+          { hanzi: '星期', pinyin: 'xīng qī', ru: 'неделя', en: 'week', pos: 'time', measure: '个', tag: 'HSK 1', note: '星期一 = понедельник' },
+          { hanzi: '分钟', pinyin: 'fēn zhōng', ru: 'минута', en: 'minute', pos: 'time', measure: '', tag: 'HSK 1', note: '分 (часть) + 钟 (часы)' },
+          { hanzi: '工作', pinyin: 'gōng zuò', ru: 'работать, работа', en: 'to work, job', pos: 'verb', measure: '份', tag: 'HSK 1', note: '工 (труд) + 作 (делать)' },
+          { hanzi: '睡觉', pinyin: 'shuì jiào', ru: 'спать', en: 'to sleep', pos: 'verb', measure: '', tag: 'HSK 1', note: 'Ключ 目 (глаз) в 睡' },
+          { hanzi: '打电话', pinyin: 'dǎ diàn huà', ru: 'звонить по телефону', en: 'to make a phone call', pos: 'verb', measure: '', tag: 'HSK 1', note: '打 + 电话 (телефон)' },
+          { hanzi: '开车', pinyin: 'kāi chē', ru: 'водить машину', en: 'to drive a car', pos: 'verb', measure: '', tag: 'HSK 1', note: '开 (вести) + 车 (машина)' },
+          { hanzi: '写', pinyin: 'xiě', ru: 'писать', en: 'to write', pos: 'verb', measure: '', tag: 'HSK 1', note: '写汉字 — писать иероглифы' },
+          { hanzi: '读', pinyin: 'dú', ru: 'читать вслух', en: 'to read aloud', pos: 'verb', measure: '', tag: 'HSK 1', note: 'Ключ 讠 (речь) + 卖' },
+          { hanzi: '听', pinyin: 'tīng', ru: 'слушать', en: 'to listen', pos: 'verb', measure: '', tag: 'HSK 1', note: '听音乐 — слушать музыку' },
+          { hanzi: '住', pinyin: 'zhù', ru: 'жить, проживать', en: 'to live, to stay', pos: 'verb', measure: '', tag: 'HSK 1', note: '亻 (человек) + 主 (хозяин)' },
+          { hanzi: '冷', pinyin: 'lěng', ru: 'холодный, холодно', en: 'cold', pos: 'adj', measure: '', tag: 'HSK 1', note: 'Ключ 冫 (лёд) слева' }
+        ]
+      },
+      {
+        id: 'hsk2_daily',
+        level: 'HSK 2',
+        title: 'HSK 2 — Город, учёба, спорт и здоровье',
+        desc: 'Слова второго уровня для путешествий, учёбы, транспорта и быта.',
+        badgeCls: 'bg-amber-50 text-amber-800 border-amber-200',
+        words: [
+          { hanzi: '手机', pinyin: 'shǒu jī', ru: 'смартфон, телефон', en: 'mobile phone', pos: 'noun', measure: '部', tag: 'HSK 2', note: '手 (рука) + 机 (аппарат)' },
+          { hanzi: '问题', pinyin: 'wèn tí', ru: 'вопрос, проблема', en: 'question, problem', pos: 'noun', measure: '个', tag: 'HSK 2', note: '问 (спрашивать) + 题 (тема)' },
+          { hanzi: '考试', pinyin: 'kǎo shì', ru: 'экзамен, сдавать экзамен', en: 'exam, test', pos: 'noun', measure: '次', tag: 'HSK 2', note: '考 (проверять) + 试 (проба)' },
+          { hanzi: '教室', pinyin: 'jiào shì', ru: 'класс, аудитория', en: 'classroom', pos: 'noun', measure: '间', tag: 'HSK 2', note: '教 (учить) + 室 (комната)' },
+          { hanzi: '机场', pinyin: 'jī chǎng', ru: 'аэропорт', en: 'airport', pos: 'noun', measure: '个', tag: 'HSK 2', note: '机 (самолёт) + 场 (поле)' },
+          { hanzi: '公共汽车', pinyin: 'gōng gòng qì chē', ru: 'автобус', en: 'bus', pos: 'noun', measure: '辆', tag: 'HSK 2', note: '公共 (общественный) + 汽车 (авто)' },
+          { hanzi: '地铁', pinyin: 'dì tiě', ru: 'метро', en: 'subway, metro', pos: 'noun', measure: '条', tag: 'HSK 2', note: '地 (земля) + 铁 (железо)' },
+          { hanzi: '宾馆', pinyin: 'bīn guǎn', ru: 'гостиница, отель', en: 'hotel', pos: 'noun', measure: '家', tag: 'HSK 2', note: '宾 (гость) + 馆 (дом)' },
+          { hanzi: '报纸', pinyin: 'bào zhǐ', ru: 'газета', en: 'newspaper', pos: 'noun', measure: '份', tag: 'HSK 2', note: '报 (сообщать) + 纸 (бумага)' },
+          { hanzi: '药', pinyin: 'yào', ru: 'лекарство', en: 'medicine', pos: 'noun', measure: '', tag: 'HSK 2', note: '艹 (травы) сверху' },
+          { hanzi: '身体', pinyin: 'shēn tǐ', ru: 'тело, здоровье', en: 'body, health', pos: 'noun', measure: '', tag: 'HSK 2', note: '身体健康 — крепкого здоровья!' },
+          { hanzi: '眼睛', pinyin: 'yǎn jing', ru: 'глаза', en: 'eyes', pos: 'noun', measure: '双', tag: 'HSK 2', note: 'В обоих иероглифах ключ 目 (глаз)' },
+          { hanzi: '生日', pinyin: 'shēng rì', ru: 'день рождения', en: 'birthday', pos: 'noun', measure: '个', tag: 'HSK 2', note: '生 (рождение) + 日 (день)' },
+          { hanzi: '颜色', pinyin: 'yán sè', ru: 'цвет', en: 'color', pos: 'noun', measure: '种', tag: 'HSK 2', note: '什么颜色 — какого цвета?' },
+          { hanzi: '运动', pinyin: 'yùn dòng', ru: 'спорт, тренироваться', en: 'sport, exercise', pos: 'verb', measure: '项', tag: 'HSK 2', note: '运 (двигать) + 动 (действие)' },
+          { hanzi: '跑步', pinyin: 'pǎo bù', ru: 'бегать, пробежка', en: 'to run, jogging', pos: 'verb', measure: '', tag: 'HSK 2', note: '跑 (бежать) + 步 (шаг)' },
+          { hanzi: '游泳', pinyin: 'yóu yǒng', ru: 'плавать', en: 'to swim', pos: 'verb', measure: '', tag: 'HSK 2', note: 'В обоих иероглифах ключ 氵 (вода)' },
+          { hanzi: '旅游', pinyin: 'lǚ yóu', ru: 'путешествовать', en: 'to travel', pos: 'verb', measure: '', tag: 'HSK 2', note: '旅 (путь) + 游 (странствовать)' },
+          { hanzi: '准备', pinyin: 'zhǔn bèi', ru: 'готовиться, собираться', en: 'to prepare', pos: 'verb', measure: '', tag: 'HSK 2', note: '准备好了 — готов!' },
+          { hanzi: '开始', pinyin: 'kāi shǐ', ru: 'начинать, начало', en: 'to begin, start', pos: 'verb', measure: '', tag: 'HSK 2', note: '开 (открывать) + 始 (начало)' },
+          { hanzi: '希望', pinyin: 'xī wàng', ru: 'надеяться, надежда', en: 'to hope, wish', pos: 'verb', measure: '', tag: 'HSK 2', note: '我希望... — я надеюсь...' },
+          { hanzi: '帮助', pinyin: 'bāng zhù', ru: 'помогать, помощь', en: 'to help', pos: 'verb', measure: '', tag: 'HSK 2', note: '谢谢你的帮助 — спасибо за помощь' },
+          { hanzi: '介绍', pinyin: 'jiè shào', ru: 'представлять, знакомить', en: 'to introduce', pos: 'verb', measure: '', tag: 'HSK 2', note: '介绍一下 — представьте, пожалуйста' },
+          { hanzi: '知道', pinyin: 'zhī dào', ru: 'знать', en: 'to know', pos: 'verb', measure: '', tag: 'HSK 2', note: '我知道 — я знаю' },
+          { hanzi: '觉得', pinyin: 'jué de', ru: 'думать, чувствовать, считать', en: 'to feel, to think', pos: 'verb', measure: '', tag: 'HSK 2', note: '我觉得很好 — мне кажется, отлично' },
+          { hanzi: '休息', pinyin: 'xiū xi', ru: 'отдыхать', en: 'to rest', pos: 'verb', measure: '', tag: 'HSK 2', note: '休 = 亻(человек) у 木(дерева)' },
+          { hanzi: '卖', pinyin: 'mài', ru: 'продавать', en: 'to sell', pos: 'verb', measure: '', tag: 'HSK 2', note: 'Сверху 十 — отличие от 买 (покупать)' },
+          { hanzi: '穿', pinyin: 'chuān', ru: 'надевать, носить (одежду)', en: 'to wear', pos: 'verb', measure: '', tag: 'HSK 2', note: '穿衣服 — надевать одежду' },
+          { hanzi: '找', pinyin: 'zhǎo', ru: 'искать, находить', en: 'to look for', pos: 'verb', measure: '', tag: 'HSK 2', note: 'Ключ 扌 (рука) слева' },
+          { hanzi: '忙', pinyin: 'máng', ru: 'занятой, занят', en: 'busy', pos: 'adj', measure: '', tag: 'HSK 2', note: '忄 (сердце) + 亡 (исчезать)' }
+        ]
+      },
+      {
+        id: 'hsk3_fluency',
+        level: 'HSK 3',
+        title: 'HSK 3 — Свободное общение, мысли и эмоции',
+        desc: 'Глаголы, абстрактные понятия и прилагательные для живой речи.',
+        badgeCls: 'bg-purple-50 text-purple-700 border-purple-200',
+        words: [
+          { hanzi: '习惯', pinyin: 'xí guàn', ru: 'привычка, привыкать', en: 'habit, be used to', pos: 'noun', measure: '个', tag: 'HSK 3', note: '好习惯 — хорошая привычка' },
+          { hanzi: '决定', pinyin: 'jué dìng', ru: 'решать, решение', en: 'to decide, decision', pos: 'verb', measure: '个', tag: 'HSK 3', note: '决 (решительный) + 定 (точный)' },
+          { hanzi: '选择', pinyin: 'xuǎn zé', ru: 'выбирать, выбор', en: 'to choose, choice', pos: 'verb', measure: '个', tag: 'HSK 3', note: '很好的选择 — отличный выбор' },
+          { hanzi: '参加', pinyin: 'cān jiā', ru: 'участвовать, присоединяться', en: 'to participate', pos: 'verb', measure: '', tag: 'HSK 3', note: '参加活动 — участвовать в мероприятии' },
+          { hanzi: '解决', pinyin: 'jiě jué', ru: 'решать (проблему)', en: 'to solve, resolve', pos: 'verb', measure: '', tag: 'HSK 3', note: '解决问题 — решить проблему' },
+          { hanzi: '提高', pinyin: 'tí gāo', ru: 'повышать, улучшать', en: 'to improve, raise', pos: 'verb', measure: '', tag: 'HSK 3', note: '提高水平 — повысить уровень' },
+          { hanzi: '影响', pinyin: 'yǐng xiǎng', ru: 'влиять, влияние', en: 'to influence, impact', pos: 'verb', measure: '', tag: 'HSK 3', note: '影 (тень) + 响 (эхо)' },
+          { hanzi: '关心', pinyin: 'guān xīn', ru: 'заботиться, интересоваться', en: 'to care about', pos: 'verb', measure: '', tag: 'HSK 3', note: '关 (связь) + 心 (сердце)' },
+          { hanzi: '担心', pinyin: 'dān xīn', ru: 'волноваться, переживать', en: 'to worry', pos: 'verb', measure: '', tag: 'HSK 3', note: '别担心 — не переживай!' },
+          { hanzi: '相信', pinyin: 'xiāng xìn', ru: 'верить, доверять', en: 'to believe, trust', pos: 'verb', measure: '', tag: 'HSK 3', note: '我相信你 — я верю тебе' },
+          { hanzi: '同意', pinyin: 'tóng yì', ru: 'соглашаться', en: 'to agree', pos: 'verb', measure: '', tag: 'HSK 3', note: '同 (одинаковый) + 意 (мнение)' },
+          { hanzi: '明白', pinyin: 'míng bai', ru: 'понимать, ясный', en: 'to understand, clear', pos: 'verb', measure: '', tag: 'HSK 3', note: '我明白了 — я понял!' },
+          { hanzi: '记得', pinyin: 'jì de', ru: 'помнить', en: 'to remember', pos: 'verb', measure: '', tag: 'HSK 3', note: '我还记得 — я ещё помню' },
+          { hanzi: '忘记', pinyin: 'wàng jì', ru: 'забывать', en: 'to forget', pos: 'verb', measure: '', tag: 'HSK 3', note: '别忘记 — не забудь!' },
+          { hanzi: '发现', pinyin: 'fā xiàn', ru: 'обнаруживать, открывать', en: 'to discover, find', pos: 'verb', measure: '', tag: 'HSK 3', note: '发 (проявлять) + 现 (появляться)' },
+          { hanzi: '变化', pinyin: 'biàn huà', ru: 'изменение, меняться', en: 'change, to change', pos: 'noun', measure: '个', tag: 'HSK 3', note: '变化很大 — большие перемены' },
+          { hanzi: '经验', pinyin: 'jīng yàn', ru: 'опыт', en: 'experience', pos: 'noun', measure: '', tag: 'HSK 3', note: '工作经验 — опыт работы' },
+          { hanzi: '机会', pinyin: 'jī huì', ru: 'возможность, шанс', en: 'opportunity, chance', pos: 'noun', measure: '个', tag: 'HSK 3', note: '好机会 — хороший шанс' },
+          { hanzi: '环境', pinyin: 'huán jìng', ru: 'окружающая среда, обстановка', en: 'environment', pos: 'noun', measure: '', tag: 'HSK 3', note: '学习环境 — учебная атмосфера' },
+          { hanzi: '健康', pinyin: 'jiàn kāng', ru: 'здоровье, здоровый', en: 'health, healthy', pos: 'adj', measure: '', tag: 'HSK 3', note: '很健康 — очень здоровый' },
+          { hanzi: '文化', pinyin: 'wén huà', ru: 'культура', en: 'culture', pos: 'noun', measure: '', tag: 'HSK 3', note: '中国文化 — китайская культура' },
+          { hanzi: '历史', pinyin: 'lì shǐ', ru: 'история', en: 'history', pos: 'noun', measure: '', tag: 'HSK 3', note: '学习历史 — изучать историю' },
+          { hanzi: '故事', pinyin: 'gù shi', ru: 'история, рассказ', en: 'story', pos: 'noun', measure: '个', tag: 'HSK 3', note: '讲故事 — рассказывать историю' },
+          { hanzi: '成绩', pinyin: 'chéng jì', ru: 'успеваемость, результат', en: 'grade, achievement', pos: 'noun', measure: '', tag: 'HSK 3', note: '考试成绩 — результат экзамена' },
+          { hanzi: '办法', pinyin: 'bàn fǎ', ru: 'способ, метод', en: 'way, method', pos: 'noun', measure: '个', tag: 'HSK 3', note: '好办法 — хороший способ' },
+          { hanzi: '关系', pinyin: 'guān xi', ru: 'отношения, связь', en: 'relationship', pos: 'noun', measure: '', tag: 'HSK 3', note: '好关系 — хорошие отношения' },
+          { hanzi: '方便', pinyin: 'fāng biàn', ru: 'удобный, удобно', en: 'convenient', pos: 'adj', measure: '', tag: 'HSK 3', note: '很方便 — очень удобно' },
+          { hanzi: '认真', pinyin: 'rèn zhēn', ru: 'серьёзный, старательный', en: 'serious, earnest', pos: 'adj', measure: '', tag: 'HSK 3', note: '认真学习 — учиться старательно' },
+          { hanzi: '热情', pinyin: 'rè qíng', ru: 'радушный, увлечённый', en: 'enthusiastic, warm', pos: 'adj', measure: '', tag: 'HSK 3', note: '热 (горячий) + 情 (чувство)' },
+          { hanzi: '努力', pinyin: 'nǔ lì', ru: 'стараться, усердный', en: 'hardworking, strive', pos: 'adj', measure: '', tag: 'HSK 3', note: '一起努力 — стараемся вместе!' }
+        ]
+      }
+    ];
+
+    // Rich built-in smart dictionary (~190+ HSK 1-3 words) for autocomplete & auto-enrich on import
+    const LOOKUP_BANK = (() => {
+      const raw = [
+        ...STARTER_WORDS.map(({ id, status, mistakes, reviews, ...rest }) => rest),
+        ...HSK_PACK_EXTRA,
+        ...HSK_DECKS.flatMap(d => d.words),
       { hanzi: '你好', pinyin: 'nǐ hǎo', ru: 'привет, здравствуйте', en: 'hello, hi', pos: 'other', measure: '', tag: 'HSK 1', note: '你 (ты) + 好 (хороший)' },
       { hanzi: '谢谢', pinyin: 'xiè xie', ru: 'спасибо', en: 'thank you', pos: 'other', measure: '', tag: 'HSK 1', note: '讠 (речь) + 射' },
       { hanzi: '再见', pinyin: 'zài jiàn', ru: 'до свидания, пока', en: 'goodbye', pos: 'other', measure: '', tag: 'HSK 1', note: '再 (снова) + 见 (видеться)' },
@@ -1334,7 +1551,14 @@
       { hanzi: '周末', pinyin: 'zhōu mò', ru: 'выходные', en: 'weekend', pos: 'time', measure: '', tag: 'Время', note: '周 (неделя) + 末 (конец)' },
       { hanzi: '以后', pinyin: 'yǐ hòu', ru: 'после, потом', en: 'after, later', pos: 'time', measure: '', tag: 'Время', note: '以 + 后 (позади/после)' },
       { hanzi: '以前', pinyin: 'yǐ qián', ru: 'раньше, до', en: 'before, ago', pos: 'time', measure: '', tag: 'Время', note: '以 + 前 (впереди/до)' }
-    ];
+      ];
+      const seen = new Set();
+      return raw.filter(item => {
+        if (!item || !item.hanzi || seen.has(item.hanzi)) return false;
+        seen.add(item.hanzi);
+        return true;
+      });
+    })();
 
     // Single-character meanings for automatic mnemonic breakdown
     const CHAR_MEANINGS = {
@@ -1489,6 +1713,7 @@
       fcSoundEnabled: true,
       audioRate: 0.9,
       streak: 0,
+      activityHistory: {}, // { 'YYYY-MM-DD': count }
       hidePinyin: false,
       activeTab: 'dictionary',
       trainerMode: 'flashcards',
@@ -1510,6 +1735,51 @@
         state.reviewsToday = 0;
         state.newTodayCount = 0;
       }
+      if (!state.activityHistory || typeof state.activityHistory !== 'object') {
+        state.activityHistory = {};
+      }
+    }
+
+    function recordDailyActivity(delta = 1) {
+      ensureDailyCounters();
+      const today = todayDateKey();
+      state.reviewsToday = Math.max(0, (state.reviewsToday || 0) + delta);
+      state.activityHistory[today] = Math.max(0, (state.activityHistory[today] || 0) + delta);
+      // Keep only last 60 days so localStorage stays compact
+      const keys = Object.keys(state.activityHistory).sort();
+      if (keys.length > 60) {
+        keys.slice(0, keys.length - 60).forEach(k => { delete state.activityHistory[k]; });
+      }
+    }
+
+    function dateKeyDaysAgo(daysAgo) {
+      const d = new Date();
+      d.setHours(12, 0, 0, 0);
+      d.setDate(d.getDate() - daysAgo);
+      return toLocalDateKey(d);
+    }
+
+    function getDailyStudyStreak() {
+      const hist = state.activityHistory || {};
+      const today = todayDateKey();
+      const todayCount = (hist[today] || 0) > 0 ? hist[today] : (state.reviewsToday || 0);
+      let streak = 0;
+      let offset = todayCount > 0 ? 0 : 1;
+      for (let i = 0; i < 60; i++) {
+        const key = dateKeyDaysAgo(offset + i);
+        const val = (key === today) ? todayCount : (hist[key] || 0);
+        if (val > 0) streak += 1;
+        else break;
+      }
+      return streak;
+    }
+
+    function pluralDaysRu(n) {
+      const mod10 = Math.abs(n) % 10;
+      const mod100 = Math.abs(n) % 100;
+      if (mod10 === 1 && mod100 !== 11) return 'день';
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'дня';
+      return 'дней';
     }
 
     function simpleHash(str) {
@@ -1569,6 +1839,7 @@
             state.fcSoundEnabled = parsed.fcSoundEnabled !== undefined ? !!parsed.fcSoundEnabled : true;
             state.audioRate = [0.65, 0.9].includes(Number(parsed.audioRate)) ? Number(parsed.audioRate) : 0.9;
             state.streak = parsed.streak || 0;
+            state.activityHistory = (parsed.activityHistory && typeof parsed.activityHistory === 'object') ? parsed.activityHistory : {};
             state.hidePinyin = !!parsed.hidePinyin;
             pendingUpsertIds = new Set(Array.isArray(parsed.pendingUpsertIds) ? parsed.pendingUpsertIds : []);
             pendingDeleteIds = new Set(Array.isArray(parsed.pendingDeleteIds) ? parsed.pendingDeleteIds : []);
@@ -1583,6 +1854,7 @@
       state.reviewsToday = 0;
       state.newTodayCount = 0;
       state.streak = 0;
+      state.activityHistory = {};
       pendingUpsertIds = new Set();
       pendingDeleteIds = new Set();
       pendingClearAll = false;
@@ -1663,6 +1935,7 @@
           fcSoundEnabled: state.fcSoundEnabled,
           audioRate: state.audioRate,
           streak: state.streak,
+          activityHistory: state.activityHistory || {},
           hidePinyin: state.hidePinyin,
           pendingCloudSync: hasPendingCloudSync,
           pendingUpsertIds: Array.from(pendingUpsertIds),
@@ -2257,8 +2530,111 @@
     }
 
     // =========================================================================
-    // 5. DICTIONARY RENDERING & CRUD
+    // 5. DICTIONARY RENDERING, FAST PAGINATION, HSK DECKS & CRUD
     // =========================================================================
+    let dictVisibleLimit = 36;
+
+    function matchesDictQuery(w, query) {
+      if (!query) return true;
+      const qNoSpace = query.replace(/\s+/g, '');
+      const qPlainFromNum = stripPinyinTones(numberedPinyinToMarks(query)).toLowerCase().replace(/\s+/g, '');
+      const plainPy = stripPinyinTones(w.pinyin).toLowerCase().replace(/\s+/g, '');
+      if (
+        (w.hanzi || '').includes(query) ||
+        (w.pinyin || '').toLowerCase().includes(query) ||
+        plainPy.includes(qNoSpace) ||
+        (qPlainFromNum && plainPy.includes(qPlainFromNum)) ||
+        (w.ru || '').toLowerCase().includes(query) ||
+        (w.en || '').toLowerCase().includes(query) ||
+        (w.tag || '').toLowerCase().includes(query) ||
+        (w.note || '').toLowerCase().includes(query)
+      ) return true;
+      if (Array.isArray(w.meanings) && w.meanings.some(m =>
+        (m.ru || '').toLowerCase().includes(query) ||
+        (m.en || '').toLowerCase().includes(query) ||
+        (m.context || '').toLowerCase().includes(query)
+      )) return true;
+      return false;
+    }
+
+    function showMoreDictWords(showAll = false) {
+      dictVisibleLimit = showAll ? Math.max(dictVisibleLimit, state.words.length) : dictVisibleLimit + 36;
+      renderDictionary();
+    }
+
+    function openHskModal() {
+      renderHskDecksList();
+      document.getElementById('hsk-modal').classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function closeHskModal() {
+      document.getElementById('hsk-modal').classList.add('hidden');
+    }
+
+    function renderHskDecksList() {
+      const wrap = document.getElementById('hsk-decks-list');
+      if (!wrap) return;
+      const existingHanzi = new Set(state.words.map(w => w.hanzi));
+      wrap.innerHTML = HSK_DECKS.map(deck => {
+        const total = deck.words.length;
+        const missing = deck.words.filter(w => !existingHanzi.has(w.hanzi));
+        const owned = total - missing.length;
+        const sample = deck.words.slice(0, 6).map(w => w.hanzi).join(' · ');
+        return `
+          <div class="p-4 rounded-2xl border border-stone-200 bg-white hover:border-stone-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] px-2 py-0.5 rounded-full border font-bold ${deck.badgeCls}">${escapeHtml(deck.level)}</span>
+                <h4 class="font-bold text-stone-900 text-sm">${escapeHtml(deck.title)}</h4>
+              </div>
+              <p class="text-xs text-stone-500">${escapeHtml(deck.desc)}</p>
+              <div class="text-xs text-stone-400 hanzi">${escapeHtml(sample)}… · <span class="text-stone-600 font-medium">В словаре: ${owned}/${total}</span></div>
+            </div>
+            <button type="button" onclick="installHskDeck('${escapeJsAttr(deck.id)}')" ${missing.length === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition ${missing.length === 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default' : 'bg-[#1F7A5C] hover:bg-[#176148] text-white shadow-xs'}">
+              ${missing.length === 0 ? 'Уже добавлен ✓' : `Добавить +${missing.length}`}
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    async function installHskDeck(deckId) {
+      const deck = HSK_DECKS.find(d => d.id === deckId);
+      if (!deck) return;
+      const existingHanzi = new Set(state.words.map(w => w.hanzi));
+      const addedWords = [];
+      deck.words.forEach(item => {
+        if (!existingHanzi.has(item.hanzi)) {
+          existingHanzi.add(item.hanzi);
+          const w = normalizeWordSrs({
+            id: generateWordId('hsk'),
+            ...item,
+            status: 'new',
+            mistakes: 0,
+            reviews: 0
+          });
+          state.words.unshift(w);
+          addedWords.push(w);
+        }
+      });
+      if (addedWords.length === 0) {
+        showToast('Все слова из этого набора уже есть в словаре');
+        return;
+      }
+      markWordsDirty(addedWords);
+      resetSrsQueue();
+      saveState({ skipCloud: true, pending: true });
+      renderHskDecksList();
+      renderDictionary();
+      if (isCloudConnected && supabaseClient && state.currentUser) {
+        showToast(`Добавлено +${addedWords.length} слов (${deck.level}), сохраняем в облако...`);
+        const res = await syncDirtyChangesToCloud(addedWords);
+        if (res.ok) showToast(`Набор «${deck.level}» добавлен и сохранён (+${addedWords.length})`);
+      } else {
+        showToast(`Добавлено слов из «${deck.title}»: +${addedWords.length}`);
+      }
+    }
+
     function renderDictionary() {
       document.getElementById('nav-word-count').textContent = state.words.length;
       const query = (document.getElementById('dict-search').value || '').trim().toLowerCase();
@@ -2268,21 +2644,12 @@
       const filtered = state.words.filter(w => {
         if (statusFilter !== 'all' && w.status !== statusFilter) return false;
         if (posFilter !== 'all' && w.pos !== posFilter) return false;
-        if (!query) return true;
-        const plainPy = stripPinyinTones(w.pinyin).toLowerCase().replace(/\s+/g, '');
-        const qNoSpace = query.replace(/\s+/g, '');
-        return (
-          w.hanzi.includes(query) ||
-          w.pinyin.toLowerCase().includes(query) ||
-          plainPy.includes(qNoSpace) ||
-          w.ru.toLowerCase().includes(query) ||
-          w.en.toLowerCase().includes(query) ||
-          (w.tag || '').toLowerCase().includes(query)
-        );
+        return matchesDictQuery(w, query);
       });
 
       document.getElementById('dict-summary-count').textContent = `Показано: ${filtered.length} из ${state.words.length}`;
       const grid = document.getElementById('dict-grid');
+      const pagEl = document.getElementById('dict-pagination');
 
       if (filtered.length === 0) {
         grid.innerHTML = `
@@ -2291,16 +2658,22 @@
             <div class="text-sm font-medium text-stone-700">Ничего не найдено</div>
             <p class="text-xs text-stone-500">Измени фильтр или добавь новое слово в словарь.</p>
           </div>`;
+        if (pagEl) pagEl.classList.add('hidden');
         return;
       }
 
-      // Clean up deleted IDs from selection & update bulk bar
-      state.selectedDictWordIds = state.selectedDictWordIds.filter(id => state.words.some(w => w.id === id));
+      // Clean up deleted IDs from selection using O(1) Set lookup
+      const validWordIds = new Set(state.words.map(w => w.id));
+      state.selectedDictWordIds = state.selectedDictWordIds.filter(id => validWordIds.has(id));
+      const selectedSet = new Set(state.selectedDictWordIds);
       updateDictBulkBar(filtered);
 
-      grid.innerHTML = filtered.map(w => {
+      const visibleSlice = filtered.slice(0, dictVisibleLimit);
+      const remaining = filtered.length - visibleSlice.length;
+
+      grid.innerHTML = visibleSlice.map(w => {
         const sm = statusMeta(w.status);
-        const isSelected = state.selectedDictWordIds.includes(w.id);
+        const isSelected = selectedSet.has(w.id);
         const hasExtra = Array.isArray(w.meanings) && w.meanings.length > 0;
         const measureBadge = w.measure
           ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 hanzi" title="Счётное слово">一${escapeHtml(w.measure)}${escapeHtml(w.hanzi)}</span>`
@@ -2386,6 +2759,21 @@
             </div>
           </article>`;
       }).join('');
+
+      if (pagEl) {
+        if (remaining > 0) {
+          pagEl.classList.remove('hidden');
+          const nextBatch = Math.min(36, remaining);
+          pagEl.innerHTML = `
+            <button type="button" onclick="showMoreDictWords(false)" class="px-5 py-2.5 rounded-xl bg-white border border-stone-200 hover:border-stone-300 text-xs sm:text-sm font-semibold text-stone-700 shadow-2xs transition">
+              Показать ещё ${nextBatch} (осталось ${remaining})
+            </button>
+            ${remaining > 36 ? `<button type="button" onclick="showMoreDictWords(true)" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-medium text-stone-600 transition">Показать все (${filtered.length})</button>` : ''}`;
+        } else {
+          pagEl.classList.add('hidden');
+          pagEl.innerHTML = '';
+        }
+      }
 
       safeCreateIcons();
     }
@@ -3201,7 +3589,12 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       // Match state
       matchPairs: [],
       matchSelectedLeft: null,
-      matchMatchedIds: []
+      matchMatchedIds: [],
+      // Type Pinyin trainer state
+      typeRequireTones: true,
+      typeChecked: false,
+      typeResult: null, // 'exact' | 'tone_only' | 'wrong'
+      typeInput: ''
     };
 
     // Subtle procedural sound effects for Chinese seal stamp & round completion (Web Audio API)
@@ -3394,6 +3787,45 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
       const nextReview = new Date(Date.now() + interval * 86400000).toISOString();
       return { interval, ease, reps, lapses, status, nextReview };
+    }
+
+    // Unified SRS progression shared across ALL trainers (Tones, Quiz, Match, Type Pinyin, Cloze)
+    function applyTrainerSrsOutcome(w, isCorrect, overrideRating = null) {
+      if (!w) return;
+      ensureDailyCounters();
+      normalizeWordSrs(w);
+      const wasBrandNew = isWordBrandNew(w);
+      const dueOrNew = wasBrandNew || isWordDueNow(w);
+      w.reviews = (w.reviews || 0) + 1;
+
+      if (!isCorrect || overrideRating === 'again' || overrideRating === 'hard') {
+        const rating = overrideRating || 'again';
+        const next = computeSrsNext(w, rating);
+        w.srsInterval = next.interval;
+        w.srsEase = next.ease;
+        w.srsReps = next.reps;
+        w.srsLapses = next.lapses;
+        w.srsNextReview = next.nextReview;
+        w.srsLastReview = new Date().toISOString();
+        w.status = next.status;
+        if (!isCorrect) w.mistakes = (w.mistakes || 0) + 1;
+        if (wasBrandNew) state.newTodayCount += 1;
+      } else if (dueOrNew || overrideRating) {
+        const next = computeSrsNext(w, overrideRating || 'good');
+        w.srsInterval = next.interval;
+        w.srsEase = next.ease;
+        w.srsReps = next.reps;
+        w.srsLapses = next.lapses;
+        w.srsNextReview = next.nextReview;
+        w.srsLastReview = new Date().toISOString();
+        w.status = next.status;
+        if (wasBrandNew) state.newTodayCount += 1;
+      } else {
+        // Bonus practice before due date: refresh review date & gently recover 'hard' without over-inflating interval
+        w.srsLastReview = new Date().toISOString();
+        if (w.status === 'hard') w.status = 'learning';
+      }
+      markWordsDirty(w);
     }
 
     function getSrsDailyStats() {
@@ -3590,10 +4022,15 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       const sel = document.getElementById('trainer-scope');
       if (sel) sel.value = 'srs';
       trainerSession.index = 0;
+      trainerSession.lockedWordId = null;
       trainerSession.toneChoices = [];
       trainerSession.toneChecked = false;
       trainerSession.quizOptions = [];
+      trainerSession.quizAnswered = false;
       trainerSession.matchPairs = [];
+      trainerSession.typeChecked = false;
+      trainerSession.typeResult = null;
+      trainerSession.typeInput = '';
       resetSrsQueue();
       renderTrainer();
     }
@@ -3603,10 +4040,15 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       const sel = document.getElementById('trainer-scope');
       if (sel) sel.value = 'all';
       trainerSession.index = 0;
+      trainerSession.lockedWordId = null;
       trainerSession.toneChoices = [];
       trainerSession.toneChecked = false;
       trainerSession.quizOptions = [];
+      trainerSession.quizAnswered = false;
       trainerSession.matchPairs = [];
+      trainerSession.typeChecked = false;
+      trainerSession.typeResult = null;
+      trainerSession.typeInput = '';
       resetSrsQueue();
       renderTrainer();
     }
@@ -3691,18 +4133,47 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       }
 
       const pool = getTrainerPool(false);
-      if (pool.length === 0) {
+      const hasLockedWord = !!trainerSession.lockedWordId && state.words.some(x => x.id === trainerSession.lockedWordId);
+      const hasActiveMatch = state.trainerMode === 'match' && trainerSession.matchPairs && trainerSession.matchPairs.left && trainerSession.matchPairs.left.length > 0;
+      if (pool.length === 0 && !hasLockedWord && !hasActiveMatch) {
         renderTrainerEmptyScope(arena, state.trainerScope);
         safeCreateIcons();
         return;
       }
       trainerSession.pool = pool;
-      if (trainerSession.index >= pool.length) trainerSession.index = 0;
+      if (pool.length > 0 && trainerSession.index >= pool.length) trainerSession.index = 0;
 
       if (state.trainerMode === 'tones') renderToneTrainer(arena);
       else if (state.trainerMode === 'quiz') renderQuizTrainer(arena);
       else if (state.trainerMode === 'match') renderMatchTrainer(arena);
+      else if (state.trainerMode === 'type') renderTypeTrainer(arena);
       safeCreateIcons();
+    }
+
+    function getActiveTrainerWord() {
+      if (trainerSession.lockedWordId) {
+        const locked = state.words.find(x => x.id === trainerSession.lockedWordId);
+        if (locked) return locked;
+      }
+      return trainerSession.pool[trainerSession.index] || null;
+    }
+
+    function advanceTrainerIndex(prevWordId) {
+      const freshPool = getTrainerPool(false);
+      trainerSession.pool = freshPool;
+      trainerSession.lockedWordId = null;
+      if (freshPool.length === 0) {
+        trainerSession.index = 0;
+        return;
+      }
+      if (prevWordId) {
+        const prevIdx = freshPool.findIndex(x => x.id === prevWordId);
+        if (prevIdx !== -1) {
+          trainerSession.index = (prevIdx + 1) % freshPool.length;
+          return;
+        }
+      }
+      trainerSession.index = trainerSession.index % freshPool.length;
     }
 
     // --- 6A. SRS FLASHCARDS (Clean Quizlet-light UI + Red Seal 「会」 + Mini-Rounds) ---
@@ -4225,7 +4696,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         }
       }
 
-      state.reviewsToday += 1;
+      recordDailyActivity(1);
       markWordsDirty(w);
       const streakEl = document.getElementById('trainer-streak');
       if (streakEl) streakEl.textContent = state.streak;
@@ -4297,6 +4768,9 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       state.reviewsToday = snap.reviewsToday;
       state.newTodayCount = snap.newTodayCount;
       state.streak = snap.streak;
+      if (state.activityHistory && state.activityHistory[todayDateKey()] > 0) {
+        state.activityHistory[todayDateKey()] -= 1;
+      }
       trainerSession.srsQueue = [...snap.srsQueue];
       trainerSession.roundIds = [...snap.roundIds];
       trainerSession.roundQueue = [...snap.roundQueue];
@@ -4322,7 +4796,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
     // --- 6B. TONE TRAINER ---
     function renderToneTrainer(arena) {
-      const w = trainerSession.pool[trainerSession.index];
+      const w = getActiveTrainerWord();
+      if (!w) return;
       const syllables = String(w.pinyin || '').trim().split(/\s+/).filter(Boolean);
       if (syllables.length === 0) {
         arena.innerHTML = `
@@ -4402,7 +4877,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     }
 
     function checkToneChoices() {
-      const w = trainerSession.pool[trainerSession.index];
+      const w = getActiveTrainerWord();
+      if (!w) return;
       const syllables = String(w.pinyin || '').trim().split(/\s+/).filter(Boolean);
       if (syllables.length === 0) return;
       if (trainerSession.toneChoices.some(c => c === null)) {
@@ -4413,32 +4889,36 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       const expected = syllables.map(s => detectSyllableTone(s));
       const allRight = expected.every((t, i) => trainerSession.toneChoices[i] === t);
       trainerSession.toneChecked = true;
-      state.reviewsToday += 1;
-      w.reviews = (w.reviews || 0) + 1;
+      trainerSession.lockedWordId = w.id;
+      recordDailyActivity(1);
+      applyTrainerSrsOutcome(w, allRight);
       if (allRight) {
         state.streak += 1;
-        if (w.status === 'new') w.status = 'learning';
         speakChinese(w.hanzi);
       } else {
         state.streak = 0;
-        w.mistakes = (w.mistakes || 0) + 1;
-        w.status = 'hard';
       }
-      markWordsDirty(w);
       saveState({ profileOnly: true });
       renderTrainer();
     }
 
     function nextToneWord() {
+      const prevId = trainerSession.lockedWordId || (trainerSession.pool[trainerSession.index] && trainerSession.pool[trainerSession.index].id);
       trainerSession.toneChoices = [];
       trainerSession.toneChecked = false;
-      trainerSession.index = (trainerSession.index + 1) % trainerSession.pool.length;
+      advanceTrainerIndex(prevId);
       renderTrainer();
     }
 
     // --- 6C. RU / EN / LISTENING QUIZ ---
     function prepareQuizQuestion() {
-      const target = trainerSession.pool[trainerSession.index];
+      const target = getActiveTrainerWord();
+      if (!target) {
+        trainerSession.quizOptions = [];
+        trainerSession.quizAnswered = false;
+        trainerSession.quizSelectedId = null;
+        return;
+      }
       const others = state.words.filter(x => x.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3);
       trainerSession.quizOptions = [target, ...others].sort(() => Math.random() - 0.5);
       trainerSession.quizAnswered = false;
@@ -4446,8 +4926,9 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     }
 
     function renderQuizTrainer(arena) {
-      const target = trainerSession.pool[trainerSession.index];
-      if (!trainerSession.quizOptions.length || !trainerSession.quizOptions.some(o => o.id === target.id)) {
+      const target = getActiveTrainerWord();
+      if (!target) return;
+      if (!trainerSession.quizAnswered && (!trainerSession.quizOptions.length || !trainerSession.quizOptions.some(o => o.id === target.id))) {
         prepareQuizQuestion();
       }
       const sub = trainerSession.quizSubmode;
@@ -4518,46 +4999,49 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
     function setQuizSubmode(sub) {
       trainerSession.quizSubmode = sub;
+      trainerSession.lockedWordId = null;
       prepareQuizQuestion();
       renderTrainer();
       if (sub === 'listen') {
-        const target = trainerSession.pool[trainerSession.index];
+        const target = getActiveTrainerWord();
         if (target) speakChinese(target.hanzi);
       }
     }
 
     function answerQuiz(optId) {
       ensureDailyCounters();
-      const target = trainerSession.pool[trainerSession.index];
+      const target = getActiveTrainerWord();
+      if (!target) return;
       trainerSession.quizAnswered = true;
       trainerSession.quizSelectedId = optId;
-      state.reviewsToday += 1;
-      target.reviews = (target.reviews || 0) + 1;
-      if (optId === target.id) {
+      trainerSession.lockedWordId = target.id;
+      const isRight = optId === target.id;
+      recordDailyActivity(1);
+      applyTrainerSrsOutcome(target, isRight);
+      if (isRight) {
         state.streak += 1;
-        if (target.status === 'new') target.status = 'learning';
         speakChinese(target.hanzi);
       } else {
         state.streak = 0;
-        target.mistakes = (target.mistakes || 0) + 1;
-        target.status = 'hard';
       }
-      markWordsDirty(target);
       saveState({ profileOnly: true });
       renderTrainer();
     }
 
     function nextQuizWord() {
-      trainerSession.index = (trainerSession.index + 1) % trainerSession.pool.length;
+      const prevId = trainerSession.lockedWordId || (trainerSession.pool[trainerSession.index] && trainerSession.pool[trainerSession.index].id);
+      advanceTrainerIndex(prevId);
       prepareQuizQuestion();
       renderTrainer();
       if (trainerSession.quizSubmode === 'listen') {
-        speakChinese(trainerSession.pool[trainerSession.index].hanzi);
+        const nextW = getActiveTrainerWord();
+        if (nextW) speakChinese(nextW.hanzi);
       }
     }
 
     // --- 6D. MATCH PAIRS GAME ---
     function initMatchPairs() {
+      trainerSession.pool = getTrainerPool(false);
       const sample = [...trainerSession.pool].sort(() => Math.random() - 0.5).slice(0, Math.min(5, trainerSession.pool.length));
       trainerSession.matchPairs = {
         left: [...sample].sort(() => Math.random() - 0.5),
@@ -4633,24 +5117,191 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         trainerSession.matchMatchedIds.push(id);
         trainerSession.matchSelectedLeft = null;
         state.streak += 1;
-        state.reviewsToday += 1;
+        recordDailyActivity(1);
         const w = state.words.find(x => x.id === id);
-        if (w) {
-          w.reviews = (w.reviews || 0) + 1;
-          markWordsDirty(w);
-        }
+        if (w) applyTrainerSrsOutcome(w, true);
         saveState({ profileOnly: true });
       } else {
         state.streak = 0;
         const w = state.words.find(x => x.id === trainerSession.matchSelectedLeft);
-        if (w) {
-          w.mistakes = (w.mistakes || 0) + 1;
-          markWordsDirty(w);
-        }
+        if (w) applyTrainerSrsOutcome(w, false);
         trainerSession.matchSelectedLeft = null;
         saveState({ profileOnly: true });
         showToast('Не совпало — попробуй ещё раз');
       }
+      renderTrainer();
+    }
+
+    // --- 6E. ACTIVE RECALL: TYPE PINYIN TRAINER ---
+    function convertPinyinInputToMarks(raw) {
+      const cleaned = String(raw || '')
+        .trim()
+        .replace(/v/gi, 'ü')
+        .replace(/u:/gi, 'ü')
+        // Insert space after tone digits when user types unspaced pinyin like "ni3hao3"
+        .replace(/([1-5])(?=[a-zA-ZüÜ])/g, '$1 ');
+      return numberedPinyinToMarks(cleaned);
+    }
+
+    function normalizePinyinForCompare(str, stripTones = false) {
+      let s = convertPinyinInputToMarks(str).normalize('NFC').toLowerCase();
+      if (stripTones) s = stripPinyinTones(s);
+      return s.replace(/[^a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/g, '');
+    }
+
+    function renderTypeTrainer(arena) {
+      const w = getActiveTrainerWord();
+      if (!w) return;
+      const requireTones = trainerSession.typeRequireTones !== false;
+      const checked = !!trainerSession.typeChecked;
+      const res = trainerSession.typeResult;
+      const currentVal = trainerSession.typeInput || '';
+      const livePreview = currentVal.trim() ? renderTonePinyin(convertPinyinInputToMarks(currentVal), false) : '<span class="text-stone-300">Например: ni3 hao3 → nǐ hǎo</span>';
+
+      let feedbackHtml = '';
+      if (checked) {
+        if (res === 'exact') {
+          feedbackHtml = `
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center justify-between gap-2">
+              <span>Отлично! Верно ✓</span>
+              <span class="text-base">${renderTonePinyin(w.pinyin, false)}</span>
+            </div>`;
+        } else if (res === 'tone_only') {
+          feedbackHtml = `
+            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm space-y-1">
+              <div class="font-semibold">Чтение верно, но проверь тоны!</div>
+              <div>Правильно: <span class="text-base font-bold">${renderTonePinyin(w.pinyin, false)}</span></div>
+            </div>`;
+        } else {
+          feedbackHtml = `
+            <div class="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm space-y-1">
+              <div class="font-semibold">Не совсем точно — запомним!</div>
+              <div>Правильный пиньинь: <span class="text-base font-bold">${renderTonePinyin(w.pinyin, false)}</span></div>
+            </div>`;
+        }
+      }
+
+      arena.innerHTML = `
+        <div class="max-w-xl mx-auto bg-white rounded-3xl border border-stone-200 shadow-sm p-5 sm:p-8 space-y-5 relative">
+          <button type="button" onclick="openWordModal('${escapeJsAttr(w.id)}')" title="Редактировать слово" aria-label="Редактировать слово" class="absolute top-4 right-4 p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+          </button>
+
+          <div class="text-center space-y-2">
+            <div class="text-xs font-medium text-stone-500">Введи пиньинь для слова (цифры тонов 1–5 работают автоматически)</div>
+            <div class="text-5xl sm:text-6xl font-bold hanzi text-stone-900">${escapeHtml(w.hanzi)}</div>
+            <div class="text-sm sm:text-base font-medium text-stone-700">${escapeHtml(w.ru)}${w.en ? ` <span class="text-stone-400">·</span> <span class="text-stone-500 text-xs sm:text-sm">${escapeHtml(w.en)}</span>` : ''}</div>
+            <button type="button" onclick="speakChinese('${escapeJsAttr(w.hanzi)}')" class="mt-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-red-50 text-stone-700 hover:text-[#C83E37] text-xs font-medium transition">
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+              <span>Прослушать</span>
+            </button>
+          </div>
+
+          <form onsubmit="submitTypePinyin(event)" class="space-y-3">
+            <div class="space-y-1.5">
+              <input id="type-pinyin-input" type="text" value="${escapeHtml(currentVal)}" ${checked ? 'readonly' : ''} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ni3 hao3 или nǐ hǎo (v = ü)" oninput="onTypePinyinInput(this.value)" class="w-full px-4 py-3 text-center text-lg font-semibold rounded-2xl border ${checked ? (res === 'exact' ? 'border-emerald-400 bg-emerald-50/40' : res === 'tone_only' ? 'border-amber-400 bg-amber-50/40' : 'border-red-300 bg-red-50/40') : 'border-stone-200 focus:border-[#C83E37] focus:ring-2 focus:ring-[#C83E37]/15'} focus:outline-none transition" />
+              <div id="type-pinyin-preview" class="text-center text-sm font-semibold min-h-[22px]">${livePreview}</div>
+            </div>
+
+            ${feedbackHtml}
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <label class="flex items-center gap-1.5 text-xs text-stone-600 cursor-pointer select-none">
+                <input type="checkbox" ${requireTones ? 'checked' : ''} onchange="toggleTypeRequireTones(this.checked)" class="accent-[#C83E37] rounded" />
+                <span>Учитывать тоны</span>
+              </label>
+
+              <div class="flex items-center gap-2">
+                ${checked ? '' : `<button type="button" onclick="nextTypeWord()" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-medium text-stone-600 hover:bg-stone-50">Пропустить</button>`}
+                ${checked
+                  ? `<button id="type-next-btn" type="submit" class="px-5 py-2.5 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] text-white text-sm font-semibold shadow-sm">Следующее слово →</button>`
+                  : `<button type="submit" class="px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold shadow-sm">Проверить</button>`}
+              </div>
+            </div>
+          </form>
+        </div>`;
+
+      setTimeout(() => {
+        if (!checked) {
+          const inp = document.getElementById('type-pinyin-input');
+          if (inp && document.activeElement !== inp) inp.focus();
+        } else {
+          const nextBtn = document.getElementById('type-next-btn');
+          if (nextBtn) nextBtn.focus();
+        }
+      }, 30);
+    }
+
+    function onTypePinyinInput(val) {
+      trainerSession.typeInput = val;
+      const prev = document.getElementById('type-pinyin-preview');
+      if (prev) {
+        prev.innerHTML = val.trim()
+          ? renderTonePinyin(convertPinyinInputToMarks(val), false)
+          : '<span class="text-stone-300">Например: ni3 hao3 → nǐ hǎo</span>';
+      }
+    }
+
+    function toggleTypeRequireTones(val) {
+      trainerSession.typeRequireTones = !!val;
+      renderTrainer();
+    }
+
+    function submitTypePinyin(e) {
+      if (e) e.preventDefault();
+      if (trainerSession.typeChecked) {
+        nextTypeWord();
+        return;
+      }
+      const w = getActiveTrainerWord();
+      if (!w) return;
+      const inp = document.getElementById('type-pinyin-input');
+      const val = (inp ? inp.value : trainerSession.typeInput || '').trim();
+      if (!val) {
+        showToast('Введи пиньинь, например: ni3 hao3');
+        return;
+      }
+      trainerSession.typeInput = val;
+      const requireTones = trainerSession.typeRequireTones !== false;
+      const userExact = normalizePinyinForCompare(val, false);
+      const expectedExact = normalizePinyinForCompare(w.pinyin, false);
+      const userPlain = normalizePinyinForCompare(val, true);
+      const expectedPlain = normalizePinyinForCompare(w.pinyin, true);
+
+      let result = 'wrong';
+      if (requireTones) {
+        if (userExact === expectedExact) result = 'exact';
+        else if (userPlain === expectedPlain) result = 'tone_only';
+      } else {
+        if (userPlain === expectedPlain) result = 'exact';
+      }
+
+      trainerSession.typeChecked = true;
+      trainerSession.typeResult = result;
+      trainerSession.lockedWordId = w.id;
+      recordDailyActivity(1);
+
+      if (result === 'exact') {
+        state.streak += 1;
+        applyTrainerSrsOutcome(w, true);
+        speakChinese(w.hanzi);
+      } else if (result === 'tone_only') {
+        state.streak = 0;
+        applyTrainerSrsOutcome(w, false, 'hard');
+      } else {
+        state.streak = 0;
+        applyTrainerSrsOutcome(w, false, 'again');
+      }
+      saveState({ profileOnly: true });
+      renderTrainer();
+    }
+
+    function nextTypeWord() {
+      const prevId = trainerSession.lockedWordId || (trainerSession.pool[trainerSession.index] && trainerSession.pool[trainerSession.index].id);
+      trainerSession.typeChecked = false;
+      trainerSession.typeResult = null;
+      trainerSession.typeInput = '';
+      advanceTrainerIndex(prevId);
       renderTrainer();
     }
 
@@ -4659,12 +5310,13 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     // =========================================================================
     function renderSentenceChips() {
       const container = document.getElementById('sent-word-chips');
-      // Clean up deleted IDs
-      state.selectedSentenceWordIds = state.selectedSentenceWordIds.filter(id => state.words.some(w => w.id === id));
+      const validIds = new Set(state.words.map(w => w.id));
+      state.selectedSentenceWordIds = state.selectedSentenceWordIds.filter(id => validIds.has(id));
+      const selectedSet = new Set(state.selectedSentenceWordIds);
       document.getElementById('sent-selected-count').textContent = state.selectedSentenceWordIds.length;
 
       container.innerHTML = state.words.map(w => {
-        const selected = state.selectedSentenceWordIds.includes(w.id);
+        const selected = selectedSet.has(w.id);
         return `
           <button onclick="toggleSentenceWord('${escapeJsAttr(w.id)}')" class="px-2.5 py-1.5 rounded-xl border text-xs transition flex items-center gap-1.5 ${selected ? 'bg-[#C83E37] text-white border-[#C83E37] shadow-xs' : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'}">
             <span class="hanzi font-bold text-sm">${escapeHtml(w.hanzi)}</span>
@@ -5285,7 +5937,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       const ansStr = scrambleState.answer.map(x => x.hanzi).join('');
       scrambleState.checked = true;
       scrambleState.correct = userStr === ansStr;
-      state.reviewsToday += 1;
+      recordDailyActivity(1);
       if (scrambleState.correct) {
         state.streak += 1;
         speakChinese(ansStr);
@@ -5380,17 +6032,15 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       ensureDailyCounters();
       clozeState.answered = true;
       clozeState.selectedId = optId;
-      state.reviewsToday += 1;
+      recordDailyActivity(1);
+      const dictWord = state.words.find(w => w.id === clozeState.target.id);
       if (optId === clozeState.target.id) {
         state.streak += 1;
+        if (dictWord) applyTrainerSrsOutcome(dictWord, true);
         speakChinese(clozeState.sentence.tokens.map(t => t.hanzi).join(''));
       } else {
         state.streak = 0;
-        const dictWord = state.words.find(w => w.id === clozeState.target.id);
-        if (dictWord) {
-          dictWord.mistakes = (dictWord.mistakes || 0) + 1;
-          markWordsDirty(dictWord);
-        }
+        if (dictWord) applyTrainerSrsOutcome(dictWord, false);
       }
       saveState({ profileOnly: true });
       renderSentencesArea();
@@ -5420,6 +6070,52 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       document.getElementById('kpi-coverage').textContent = `${pct}% словаря`;
       document.getElementById('kpi-hard').textContent = ghosts.length;
       document.getElementById('kpi-reviews').textContent = state.reviewsToday;
+
+      // Real calendar study day-streak & 7-day activity chart
+      const dayStreak = getDailyStudyStreak();
+      const dayStreakLabel = `🔥 ${dayStreak} ${pluralDaysRu(dayStreak)} подряд`;
+      const kpiDayStreak = document.getElementById('kpi-day-streak');
+      const actStreakPill = document.getElementById('activity-streak-pill');
+      if (kpiDayStreak) kpiDayStreak.textContent = dayStreakLabel;
+      if (actStreakPill) actStreakPill.textContent = dayStreakLabel;
+
+      const chartEl = document.getElementById('activity-7day-chart');
+      const weekTotalEl = document.getElementById('activity-week-total');
+      if (chartEl) {
+        const dayNames = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+        const hist = state.activityHistory || {};
+        const todayKey = todayDateKey();
+        const days = [];
+        let weekTotal = 0;
+        let maxVal = 1;
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setHours(12, 0, 0, 0);
+          d.setDate(d.getDate() - i);
+          const key = toLocalDateKey(d);
+          const count = key === todayKey ? Math.max(hist[key] || 0, state.reviewsToday || 0) : (hist[key] || 0);
+          weekTotal += count;
+          if (count > maxVal) maxVal = count;
+          days.push({ key, label: i === 0 ? 'Сег.' : dayNames[d.getDay()], count, isToday: i === 0 });
+        }
+        if (weekTotalEl) weekTotalEl.textContent = `За неделю: ${weekTotal}`;
+        chartEl.innerHTML = days.map(day => {
+          const barPct = day.count > 0 ? Math.max(12, Math.round((day.count / maxVal) * 100)) : 4;
+          const barColor = day.count === 0
+            ? 'bg-stone-100'
+            : day.isToday
+              ? 'bg-[#C83E37]'
+              : 'bg-[#1F7A5C]/80';
+          return `
+            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+              <span class="text-[11px] font-semibold tabular-nums ${day.count > 0 ? 'text-stone-700' : 'text-stone-300'}">${day.count}</span>
+              <div class="w-full max-w-[36px] flex-1 flex items-end">
+                <div class="w-full rounded-t-lg transition-all duration-300 ${barColor}" style="height:${barPct}%"></div>
+              </div>
+              <span class="text-[11px] ${day.isToday ? 'font-bold text-[#C83E37]' : 'text-stone-400'}">${day.label}</span>
+            </div>`;
+        }).join('');
+      }
 
       // Chart.js doughnut (with graceful fallback if CDN is blocked in China/offline)
       const canvasEl = document.getElementById('progress-chart');
@@ -5954,10 +6650,28 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       if (isCloudConnected && supabaseClient) {
         try {
           const { data: profs } = await supabaseClient.from('profiles').select('*').order('last_active_at', { ascending: false });
-          const { data: allWords } = await supabaseClient.from('words').select('*');
+          // Paginate past PostgREST 1,000-row cap so admin dashboard never silently drops words at scale!
+          const allWords = [];
+          const PAGE = 1000;
+          let from = 0;
+          for (let pageIdx = 0; pageIdx < 50; pageIdx++) {
+            const { data: batch, error: batchErr } = await supabaseClient
+              .from('words')
+              .select('*')
+              .range(from, from + PAGE - 1);
+            if (batchErr) throw batchErr;
+            if (!Array.isArray(batch) || batch.length === 0) break;
+            allWords.push(...batch);
+            if (batch.length < PAGE) break;
+            from += PAGE;
+          }
           if (Array.isArray(profs)) {
-            users = profs;
-            (allWords || []).forEach(w => {
+            const todayKey = todayDateKey();
+            users = profs.map(p => {
+              const lastKey = p.last_active_at ? toLocalDateKey(new Date(p.last_active_at)) : '';
+              return { ...p, reviews_today: lastKey === todayKey ? (p.reviews_today || 0) : 0 };
+            });
+            allWords.forEach(w => {
               if (!wordsByUser[w.user_id]) wordsByUser[w.user_id] = [];
               wordsByUser[w.user_id].push(w);
             });
@@ -6201,55 +6915,43 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         if (state.activeTab === 'sentences') renderSentencesArea();
       });
 
-      // Dictionary filters + search clear button
+      // Dictionary filters + debounced search + clear button
       const dictSearchEl = document.getElementById('dict-search');
       const dictSearchClearEl = document.getElementById('dict-search-clear');
+      let dictSearchTimer = null;
       dictSearchEl.addEventListener('input', () => {
         if (dictSearchClearEl) dictSearchClearEl.classList.toggle('hidden', !dictSearchEl.value);
-        renderDictionary();
+        dictVisibleLimit = 36;
+        clearTimeout(dictSearchTimer);
+        dictSearchTimer = setTimeout(() => {
+          renderDictionary();
+        }, 140);
       });
       if (dictSearchClearEl) {
         dictSearchClearEl.addEventListener('click', () => {
+          clearTimeout(dictSearchTimer);
           dictSearchEl.value = '';
           dictSearchClearEl.classList.add('hidden');
+          dictVisibleLimit = 36;
           dictSearchEl.focus();
           renderDictionary();
         });
       }
-      document.getElementById('dict-filter-status').addEventListener('change', renderDictionary);
-      document.getElementById('dict-filter-pos').addEventListener('change', renderDictionary);
-
-      // Quick HSK pack add
-      document.getElementById('add-hsk-pack-btn').addEventListener('click', async () => {
-        const addedWords = [];
-        HSK_PACK_EXTRA.forEach((item) => {
-          if (!state.words.some(w => w.hanzi === item.hanzi)) {
-            const w = normalizeWordSrs({
-              id: generateWordId('hsk'),
-              ...item,
-              status: 'new',
-              mistakes: 0,
-              reviews: 0
-            });
-            state.words.unshift(w);
-            addedWords.push(w);
-          }
-        });
-        if (addedWords.length > 0) {
-          markWordsDirty(addedWords);
-          resetSrsQueue();
-          saveState({ skipCloud: true, pending: true });
-          renderDictionary();
-          if (isCloudConnected && supabaseClient && state.currentUser) {
-            const res = await syncDirtyChangesToCloud(addedWords);
-            showToast(res.ok ? `Добавлено и сохранено в облако: ${addedWords.length}` : `Добавлено локально: ${addedWords.length}`);
-          } else {
-            showToast(`Добавлено новых слов из HSK: ${addedWords.length}`);
-          }
-        } else {
-          showToast('Все слова из набора HSK уже в словаре');
-        }
+      document.getElementById('dict-filter-status').addEventListener('change', () => {
+        dictVisibleLimit = 36;
+        renderDictionary();
       });
+      document.getElementById('dict-filter-pos').addEventListener('change', () => {
+        dictVisibleLimit = 36;
+        renderDictionary();
+      });
+
+      // HSK 1–3 Curated Starter Decks Modal
+      document.getElementById('add-hsk-pack-btn').addEventListener('click', openHskModal);
+      const closeHskBtn = document.getElementById('close-hsk-modal');
+      if (closeHskBtn) closeHskBtn.addEventListener('click', closeHskModal);
+      const closeHskFooterBtn = document.getElementById('close-hsk-modal-btn');
+      if (closeHskFooterBtn) closeHskFooterBtn.addEventListener('click', closeHskModal);
 
       // Add/Edit Modal
       document.getElementById('open-add-modal-btn').addEventListener('click', () => openWordModal(null));
@@ -6479,10 +7181,15 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           trainerSession.isAnimating = false;
           trainerSession.animToken += 1;
           trainerSession.settingsOpen = false;
+          trainerSession.lockedWordId = null;
           trainerSession.toneChoices = [];
           trainerSession.toneChecked = false;
           trainerSession.quizOptions = [];
+          trainerSession.quizAnswered = false;
           trainerSession.matchPairs = [];
+          trainerSession.typeChecked = false;
+          trainerSession.typeResult = null;
+          trainerSession.typeInput = '';
           renderTrainer();
         });
       });
@@ -6490,12 +7197,17 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       document.getElementById('trainer-scope').addEventListener('change', (e) => {
         state.trainerScope = e.target.value;
         trainerSession.index = 0;
+        trainerSession.lockedWordId = null;
         trainerSession.flipped = false;
         trainerSession.settingsOpen = false;
         trainerSession.toneChoices = [];
         trainerSession.toneChecked = false;
         trainerSession.quizOptions = [];
+        trainerSession.quizAnswered = false;
         trainerSession.matchPairs = [];
+        trainerSession.typeChecked = false;
+        trainerSession.typeResult = null;
+        trainerSession.typeInput = '';
         resetSrsQueue();
         renderTrainer();
       });
@@ -6514,6 +7226,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         ['confirm-modal', () => { document.getElementById('confirm-modal').classList.add('hidden'); pendingConfirmAction = null; }],
         ['word-modal', closeWordModal],
         ['import-modal', closeImportModal],
+        ['hsk-modal', closeHskModal],
         ['auth-modal', closeAuthModal],
         ['mobile-modal', closeMobileModal],
         ['cloud-modal', closeCloudModal]
@@ -6637,10 +7350,15 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         document.getElementById('trainer-scope').value = 'hard';
         state.trainerMode = 'flashcards';
         trainerSession.index = 0;
+        trainerSession.lockedWordId = null;
         trainerSession.toneChoices = [];
         trainerSession.toneChecked = false;
         trainerSession.quizOptions = [];
+        trainerSession.quizAnswered = false;
         trainerSession.matchPairs = [];
+        trainerSession.typeChecked = false;
+        trainerSession.typeResult = null;
+        trainerSession.typeInput = '';
         resetSrsQueue();
         switchTab('trainers');
       });
@@ -7051,11 +7769,10 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         const visible = state.words.filter(w => {
           if (statusFilter !== 'all' && w.status !== statusFilter) return false;
           if (posFilter !== 'all' && w.pos !== posFilter) return false;
-          if (!query) return true;
-          const plainPy = stripPinyinTones(w.pinyin).toLowerCase().replace(/\s+/g, '');
-          return w.hanzi.includes(query) || w.pinyin.toLowerCase().includes(query) || plainPy.includes(query.replace(/\s+/g, '')) || w.ru.toLowerCase().includes(query) || w.en.toLowerCase().includes(query);
+          return matchesDictQuery(w, query);
         });
-        const allSelected = visible.length > 0 && visible.every(w => state.selectedDictWordIds.includes(w.id));
+        const selSet = new Set(state.selectedDictWordIds);
+        const allSelected = visible.length > 0 && visible.every(w => selSet.has(w.id));
         if (allSelected) {
           const visIds = new Set(visible.map(w => w.id));
           state.selectedDictWordIds = state.selectedDictWordIds.filter(id => !visIds.has(id));
@@ -7104,10 +7821,15 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         state.trainerScope = 'selected';
         document.getElementById('trainer-scope').value = 'selected';
         trainerSession.index = 0;
+        trainerSession.lockedWordId = null;
         trainerSession.toneChoices = [];
         trainerSession.toneChecked = false;
         trainerSession.quizOptions = [];
+        trainerSession.quizAnswered = false;
         trainerSession.matchPairs = [];
+        trainerSession.typeChecked = false;
+        trainerSession.typeResult = null;
+        trainerSession.typeInput = '';
         resetSrsQueue();
         switchTab('trainers');
         showToast(`Тренировка по выбранным словам (${state.selectedDictWordIds.length})`);
@@ -7155,12 +7877,20 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         });
       });
 
-      // Sentence Studio: Select All words
+      // Sentence Studio: Select All words (safely capped at 12 for fast rendering on mobile)
       document.getElementById('sent-pick-all').addEventListener('click', () => {
-        state.selectedSentenceWordIds = state.words.map(w => w.id);
-        renderSentenceChips();
-        generateSentencesFromSelected();
-        showToast(`Выбраны все слова (${state.words.length})`);
+        const MAX_SENT_WORDS = 12;
+        if (state.words.length > MAX_SENT_WORDS) {
+          state.selectedSentenceWordIds = state.words.slice(0, MAX_SENT_WORDS).map(w => w.id);
+          renderSentenceChips();
+          generateSentencesFromSelected();
+          showToast(`Выбрано ${MAX_SENT_WORDS} слов (максимум за раз для быстрой работы)`);
+        } else {
+          state.selectedSentenceWordIds = state.words.map(w => w.id);
+          renderSentenceChips();
+          generateSentencesFromSelected();
+          showToast(`Выбраны все слова (${state.words.length})`);
+        }
       });
 
       // Add extra meaning row in Word Modal
@@ -7208,6 +7938,13 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     switchTab('dictionary');
     checkUrlSyncHash();
     initSupabaseCloud();
+
+    // Register PWA Service Worker for faster repeat loads & offline resilience
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
