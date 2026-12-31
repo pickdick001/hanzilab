@@ -1,9 +1,11 @@
-const CACHE_NAME = 'hanzilab-cache-v7';
+const CACHE_NAME = 'hanzilab-cache-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './privacy.html',
+  './data/hsk/hsk1.js',
+  './data/hsk/hsk2.js',
   './data/boya/boya-registry.js',
   './data/boya/elem1-u01-05.js',
   './data/boya/elem1-u06-10.js',

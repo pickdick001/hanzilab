@@ -185,6 +185,22 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    /* Compact flashcard deck on short mobile screens (e.g. iPhone SE 375x667) so action buttons stay above bottom nav */
+    @media (max-height: 720px) and (max-width: 639px) {
+      main {
+        padding-top: 0.5rem !important;
+      }
+      #mode-switcher-bar {
+        margin-bottom: 0.5rem !important;
+      }
+      #fc-inner {
+        min-height: 235px !important;
+      }
+      #fc-inner .flashcard-face {
+        padding: 0.75rem 1rem !important;
+        gap: 0.5rem !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -203,7 +219,7 @@
       </div>
 
       <!-- Desktop Tabs -->
-      <nav class="hidden md:flex items-center gap-1 bg-stone-100 p-1 rounded-xl" aria-label="Разделы">
+      <nav class="hidden lg:flex items-center gap-1 bg-stone-100 p-1 rounded-xl" aria-label="Разделы">
         <button data-tab="dictionary" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
           <i data-lucide="book-open" class="w-4 h-4"></i>
           <span>Словарь</span>
@@ -251,7 +267,7 @@
   </header>
 
   <!-- Mobile Fixed Bottom App Navigation -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center justify-around shadow-lg" aria-label="Мобильное меню">
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center justify-around shadow-lg" aria-label="Мобильное меню">
     <button data-tab="dictionary" class="nav-tab-mobile flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl text-[10px] font-medium">
       <i data-lucide="book-open" class="w-5 h-5"></i>
       <span>Словарь</span>
@@ -279,16 +295,16 @@
   </nav>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 pb-28 md:pb-10">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 pb-28 lg:pb-10">
 
     <!-- Prominent 1-Click Mode Switcher: General Learning <-> Boya Chinese Textbooks -->
     <div id="mode-switcher-bar" class="mb-4 flex items-center justify-center">
       <div class="inline-grid grid-cols-2 gap-1 bg-stone-200/75 p-1 rounded-2xl w-full sm:w-auto sm:min-w-[420px]">
-        <button type="button" id="mode-btn-general" onclick="switchFromModeBar('general')" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <button type="button" id="mode-btn-general" onclick="switchFromModeBar('general')" class="px-2 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap">
           <i data-lucide="layers" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
           <span>Общий словарь</span>
         </button>
-        <button type="button" id="mode-btn-boya" onclick="switchFromModeBar('boya')" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <button type="button" id="mode-btn-boya" onclick="switchFromModeBar('boya')" class="px-2 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap">
           <i data-lucide="graduation-cap" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
           <span>Учебник: Boya Chinese</span>
         </button>
@@ -296,7 +312,10 @@
     </div>
 
     <!-- ==================== TAB 1: DICTIONARY ==================== -->
-    <section id="tab-dictionary" class="tab-panel space-y-4 sm:space-y-5">
+    <section id="tab-dictionary" class="tab-panel space-y-3.5 sm:space-y-4">
+      <!-- Official HSK 3.0 (2025/2026) Progress Bar, Level Tabs & Simple Learned Filter -->
+      <div id="dict-hsk-bar" class="bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-4 shadow-sm space-y-3"></div>
+
       <!-- Top Filter & Action Bar (ultra-clean on mobile, collapsible filters) -->
       <div class="bg-white rounded-2xl border border-stone-200 p-3 sm:p-4 shadow-sm space-y-2.5 sm:space-y-3">
         <div class="flex flex-col lg:flex-row gap-2 sm:gap-3">
@@ -311,7 +330,7 @@
               <span>Фильтры</span>
               <span id="dict-filters-dot" class="hidden w-2 h-2 rounded-full bg-[#C83E37]"></span>
             </button>
-            <button id="add-hsk-pack-btn-mobile" type="button" onclick="openHskModal()" class="sm:hidden shrink-0 px-2.5 py-2 text-xs font-medium rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50 text-[#1F7A5C] flex items-center gap-1 transition" title="Готовые наборы HSK 1–3">
+            <button id="add-hsk-pack-btn-mobile" type="button" onclick="openHskModal()" class="sm:hidden shrink-0 px-2.5 py-2 text-xs font-medium rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50 text-[#1F7A5C] flex items-center gap-1 transition" title="Официальный HSK 3.0 (1–2 уровень)">
               <i data-lucide="package-plus" class="w-4 h-4"></i>
               <span>HSK</span>
             </button>
@@ -338,7 +357,7 @@
             </button>
             <button id="add-hsk-pack-btn" class="hidden sm:flex sm:w-auto justify-center px-3 py-2 text-xs font-medium rounded-xl border border-stone-200 hover:bg-emerald-50/70 hover:border-[#1F7A5C]/40 text-stone-700 items-center gap-1.5 transition">
               <i data-lucide="package-plus" class="w-4 h-4 text-[#1F7A5C]"></i>
-              <span>Наборы HSK 1–3</span>
+              <span>HSK 3.0 (500)</span>
             </button>
           </div>
         </div>
@@ -389,6 +408,9 @@
           </button>
         </div>
       </div>
+
+      <!-- HSK 2 Extra 4 New-Meaning Words from HSK 1 (204 official PDF rows without breaking 200 counter) -->
+      <div id="dict-hsk2-extra-wrap" class="hidden"></div>
 
       <!-- Word Cards Grid -->
       <div id="dict-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -772,7 +794,7 @@
       </div>
     </section>
 
-    <footer class="mt-8 pt-4 pb-6 md:pb-2 border-t border-stone-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-400">
+    <footer class="mt-8 pt-4 pb-6 lg:pb-2 border-t border-stone-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-400">
       <span>HanziLab · Учи китайский легко и в кайф</span>
       <a href="./privacy.html" target="_blank" rel="noopener" class="hover:text-stone-700 underline underline-offset-2 transition">Политика конфиденциальности</a>
     </footer>
@@ -820,9 +842,9 @@
         <div>
           <h3 class="font-bold text-stone-900 flex items-center gap-2">
             <i data-lucide="package-plus" class="w-4 h-4 text-[#1F7A5C]"></i>
-            <span>Готовые наборы слов HSK 1–3</span>
+            <span>Официальный HSK 3.0 (2025/2026)</span>
           </h3>
-          <p class="text-xs text-stone-500 mt-0.5">Выбери нужные уровни — уже имеющиеся слова пропускаются автоматически.</p>
+          <p class="text-xs text-stone-500 mt-0.5">Уровни 1–2 по экзаменационному силлабусу chinesetest.cn (300 + 200 слов). Прогресс и дубли сохраняются аккуратно.</p>
         </div>
         <button type="button" id="close-hsk-modal" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -830,7 +852,7 @@
       </div>
       <div id="hsk-decks-list" class="p-5 space-y-3 overflow-y-auto flex-1"></div>
       <div class="px-5 py-3 border-t border-stone-100 bg-stone-50/70 flex items-center justify-between gap-2 shrink-0 text-xs text-stone-500">
-        <span id="hsk-total-summary">120 слов HSK 1–3 с пиньинем, тонами и мнемоникой</span>
+        <span id="hsk-total-summary">500 слов HSK 3.0 (1–2 уровень) с тонами, примерами и переводом на русский</span>
         <button type="button" id="close-hsk-modal-btn" class="px-4 py-2 rounded-xl border border-stone-200 bg-white text-stone-700 font-medium hover:bg-stone-50">Закрыть</button>
       </div>
     </div>
@@ -1338,7 +1360,11 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-20 md:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-stone-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg flex items-center justify-center sm:justify-start gap-2 max-w-md mx-auto sm:mx-0"></div>
+  <div id="toast" class="fixed bottom-20 lg:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-stone-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg flex items-center justify-center sm:justify-start gap-2 max-w-md mx-auto sm:mx-0"></div>
+
+  <!-- Official HSK 3.0 Examination Syllabus Data (Nov 2025 / Jul 2026: 300 HSK 1 + 200 HSK 2 + 4 extra senses) -->
+  <script src="./data/hsk/hsk1.js"></script>
+  <script src="./data/hsk/hsk2.js"></script>
 
   <!-- Modular Boya Chinese Textbooks Data (30 Elementary I + 25 Listening & Speaking I = 55 full lessons) -->
   <script src="./data/boya/boya-registry.js"></script>
@@ -2220,6 +2246,7 @@
     }
 
     function openAuthModal(forceForm = false) {
+      hideToast();
       const modal = document.getElementById('auth-modal');
       const profView = document.getElementById('auth-profile-view');
       const formView = document.getElementById('auth-form-view');
@@ -2236,11 +2263,10 @@
       } else {
         formView.classList.remove('hidden');
         renderSavedAccountsList();
-        switchAuthTab(activeAuthTab);
+        switchAuthTab('login');
       }
       modal.classList.remove('hidden');
-      const bodyScroll = document.getElementById('word-modal-body');
-      if (bodyScroll) bodyScroll.scrollTop = 0;
+      modal.scrollTop = 0;
       safeCreateIcons();
     }
 
@@ -2681,6 +2707,13 @@
       } catch (e) {}
     }
 
+    function hideToast() {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      clearTimeout(window._toastTimer);
+      t.classList.add('opacity-0', 'translate-y-2');
+    }
+
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -2761,11 +2794,11 @@
       if (!genBtn || !boyaBtn) return;
       const inBoya = tab === 'boya' || (tab === 'trainers' && state.trainerScope === 'lesson' && !!state.activeLessonFilter);
       genBtn.className = !inBoya
-        ? 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-white text-stone-900 shadow-xs'
-        : 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 whitespace-nowrap text-stone-600 hover:text-stone-900';
+        ? 'px-2 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap bg-white text-stone-900 shadow-xs'
+        : 'px-2 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-medium transition flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap text-stone-600 hover:text-stone-900';
       boyaBtn.className = inBoya
-        ? 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-[#C83E37] text-white shadow-xs'
-        : 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap text-[#C83E37] hover:bg-white/70';
+        ? 'px-2 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap bg-[#C83E37] text-white shadow-xs'
+        : 'px-2 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-semibold transition flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap text-[#C83E37] hover:bg-white/70';
     }
 
     function switchFromModeBar(mode) {
@@ -2795,9 +2828,263 @@
     }
 
     // =========================================================================
-    // 5. DICTIONARY RENDERING, FAST PAGINATION, HSK DECKS & CRUD
+    // 5. DICTIONARY RENDERING, OFFICIAL HSK 3.0 (500 WORDS), PAGINATION & CRUD
     // =========================================================================
     let dictVisibleLimit = 36;
+    let dictHskTab = 'hsk1';       // 'hsk1' | 'hsk2' | 'all'
+    let dictLearnFilter = 'all';   // 'all' | 'unlearned' | 'learned'
+    let dictShowHsk2Extra = false;
+    let _hskExampleMap = null;
+    let _hskLevelMap = null;
+
+    function getHsk30LevelList(level) {
+      if (level === 1) return Array.isArray(window.HSK30_HSK1) ? window.HSK30_HSK1 : [];
+      if (level === 2) return Array.isArray(window.HSK30_HSK2) ? window.HSK30_HSK2 : [];
+      return [...getHsk30LevelList(1), ...getHsk30LevelList(2)];
+    }
+
+    function getHsk30Extra4() {
+      return Array.isArray(window.HSK30_HSK2_EXTRA_FROM_HSK1) ? window.HSK30_HSK2_EXTRA_FROM_HSK1 : [];
+    }
+
+    function isWordLearnedSrs(w) {
+      return !!w && (w.status === 'mastered' || w.status === 'learning');
+    }
+
+    function getHskWordExample(hanzi) {
+      if (!hanzi) return null;
+      if (!_hskExampleMap) {
+        _hskExampleMap = new Map();
+        getHsk30LevelList(0).forEach(item => {
+          if (item && item.hanzi && item.exZh && !_hskExampleMap.has(item.hanzi)) {
+            _hskExampleMap.set(item.hanzi, { exZh: item.exZh, exPy: item.exPy || '', exRu: item.exRu || '' });
+          }
+        });
+      }
+      return _hskExampleMap.get(hanzi) || null;
+    }
+
+    function getHskWordLevel(hanzi) {
+      if (!hanzi) return null;
+      if (!_hskLevelMap) {
+        _hskLevelMap = new Map();
+        getHsk30LevelList(1).forEach(item => { if (item && item.hanzi) _hskLevelMap.set(item.hanzi, 1); });
+        getHsk30LevelList(2).forEach(item => { if (item && item.hanzi && !_hskLevelMap.has(item.hanzi)) _hskLevelMap.set(item.hanzi, 2); });
+      }
+      return _hskLevelMap.get(hanzi) || null;
+    }
+
+    function getHsk30Progress(dictByHanzi) {
+      const h1 = getHsk30LevelList(1);
+      const h2 = getHsk30LevelList(2);
+      const map = dictByHanzi || buildDictByHanziMap();
+      let h1Learned = 0;
+      let h2Learned = 0;
+      h1.forEach(item => { if (isWordLearnedSrs(map.get(item.hanzi))) h1Learned += 1; });
+      h2.forEach(item => { if (isWordLearnedSrs(map.get(item.hanzi))) h2Learned += 1; });
+      const total = h1.length + h2.length;
+      const learned = h1Learned + h2Learned;
+      const pct = total > 0 ? Math.round((learned / total) * 100) : 0;
+      return {
+        h1Total: h1.length,
+        h1Learned,
+        h2Total: h2.length,
+        h2Learned,
+        total,
+        learned,
+        pct
+      };
+    }
+
+    function getHsk30MergedKey() {
+      const uid = (state.currentUser && state.currentUser.id) ? state.currentUser.id : 'guest';
+      return `hanzilab_hsk30_merged_v1_${uid}`;
+    }
+
+    function deduplicateStateWordsByHanzi() {
+      const statusRank = { mastered: 4, learning: 3, hard: 2, new: 1 };
+      const byHanzi = new Map();
+      const deduped = [];
+      let removedCount = 0;
+      state.words.forEach(w => {
+        if (!w || !w.hanzi) return;
+        const prev = byHanzi.get(w.hanzi);
+        if (!prev) {
+          byHanzi.set(w.hanzi, w);
+          deduped.push(w);
+        } else {
+          removedCount += 1;
+          const prevScore = (statusRank[prev.status] || 0) * 1000 + (prev.reviews || 0);
+          const curScore = (statusRank[w.status] || 0) * 1000 + (w.reviews || 0);
+          const winner = curScore > prevScore ? w : prev;
+          const loser = curScore > prevScore ? prev : w;
+          if (!winner.note && loser.note) winner.note = loser.note;
+          if (!winner.measure && loser.measure) winner.measure = loser.measure;
+          if (Array.isArray(loser.meanings) && loser.meanings.length > 0) {
+            if (!Array.isArray(winner.meanings)) winner.meanings = [];
+            loser.meanings.forEach(m => {
+              if (m && m.ru && !winner.meanings.some(x => x.ru === m.ru)) winner.meanings.push(m);
+            });
+          }
+          if (winner !== prev) {
+            const idx = deduped.indexOf(prev);
+            if (idx !== -1) deduped[idx] = winner;
+            byHanzi.set(w.hanzi, winner);
+          }
+        }
+      });
+      if (removedCount > 0) state.words = deduped;
+      return removedCount;
+    }
+
+    async function mergeHsk30IntoDictionary({ syncCloud = false, force = false } = {}) {
+      const h1 = getHsk30LevelList(1);
+      const h2 = getHsk30LevelList(2);
+      const extra4 = getHsk30Extra4();
+      if (h1.length === 0 && h2.length === 0) return { added: 0, enriched: 0 };
+
+      const flagKey = getHsk30MergedKey();
+      if (!force) {
+        try {
+          if (localStorage.getItem(flagKey) === '1') {
+            deduplicateStateWordsByHanzi();
+            return { added: 0, enriched: 0 };
+          }
+        } catch (e) {}
+      }
+
+      deduplicateStateWordsByHanzi();
+      const byHanzi = buildDictByHanziMap();
+      const addedWords = [];
+      const enrichedWords = [];
+
+      const ensureExtraMeaning = (existing, senseObj) => {
+        if (!existing || !senseObj || !senseObj.ru) return false;
+        if ((existing.ru || '').toLowerCase() === senseObj.ru.toLowerCase()) return false;
+        if (!Array.isArray(existing.meanings)) existing.meanings = [];
+        const normRu = senseObj.ru.trim().toLowerCase();
+        if (existing.meanings.some(m => (m.ru || '').trim().toLowerCase() === normRu)) return false;
+        existing.meanings.push({
+          pos: senseObj.pos || 'other',
+          pinyin: (senseObj.pinyin && senseObj.pinyin !== existing.pinyin) ? senseObj.pinyin : '',
+          ru: senseObj.ru,
+          en: senseObj.en || '',
+          context: senseObj.exZh ? `${senseObj.exZh} — ${senseObj.exRu || ''}` : ''
+        });
+        return true;
+      };
+
+      [...h1, ...h2].forEach(item => {
+        if (!item || !item.hanzi) return;
+        const existing = byHanzi.get(item.hanzi);
+        const lvlTag = item.level === 2 ? 'HSK 2' : 'HSK 1';
+        if (existing) {
+          let changed = false;
+          if (!existing.tag) {
+            existing.tag = lvlTag;
+            changed = true;
+          }
+          // Attach secondary homograph meaning (e.g. 点2, 过 guo, 花2) without creating duplicate hanzi cards!
+          const isSecondaryHomograph = item.level === 2 && (item.entry === '点2' || item.entry === '花2' || (item.hanzi === '过' && item.pinyin === 'guo'));
+          if (isSecondaryHomograph && ensureExtraMeaning(existing, item)) {
+            changed = true;
+          }
+          if (changed) enrichedWords.push(existing);
+        } else {
+          const newW = normalizeWordSrs({
+            id: generateWordId('hsk30'),
+            hanzi: item.hanzi,
+            pinyin: item.pinyin || '',
+            ru: item.ru || '',
+            en: item.en || '',
+            pos: item.pos || 'other',
+            measure: '',
+            tag: lvlTag,
+            note: '',
+            meanings: [],
+            status: 'new',
+            mistakes: 0,
+            reviews: 0
+          });
+          state.words.push(newW);
+          byHanzi.set(newW.hanzi, newW);
+          addedWords.push(newW);
+        }
+      });
+
+      // Attach the 4 official HSK 2 extra meanings onto their existing HSK 1 cards (多, 给, 好, 那)
+      extra4.forEach(ex => {
+        const existing = byHanzi.get(ex.hanzi);
+        if (existing && ensureExtraMeaning(existing, ex)) {
+          if (!enrichedWords.includes(existing)) enrichedWords.push(existing);
+        }
+      });
+
+      try { localStorage.setItem(flagKey, '1'); } catch (e) {}
+
+      const changedList = [...addedWords, ...enrichedWords];
+      if (changedList.length > 0) {
+        markWordsDirty(changedList);
+        resetSrsQueue();
+        saveState({ skipCloud: true, pending: true });
+        if (syncCloud && isCloudConnected && supabaseClient && state.currentUser) {
+          syncDirtyChangesToCloud(changedList).catch(() => {});
+        }
+      }
+      return { added: addedWords.length, enriched: enrichedWords.length };
+    }
+
+    function setDictHskTab(tab) {
+      dictHskTab = ['hsk1', 'hsk2', 'all'].includes(tab) ? tab : 'hsk1';
+      dictVisibleLimit = 36;
+      renderDictionary();
+    }
+
+    function setDictLearnFilter(mode) {
+      dictLearnFilter = ['all', 'unlearned', 'learned'].includes(mode) ? mode : 'all';
+      dictVisibleLimit = 36;
+      renderDictionary();
+    }
+
+    function toggleDictHsk2Extra() {
+      dictShowHsk2Extra = !dictShowHsk2Extra;
+      renderDictionary();
+    }
+
+    async function restoreSingleHskWord(hanzi, level) {
+      const list = getHsk30LevelList(Number(level) === 2 ? 2 : 1);
+      const item = list.find(x => x.hanzi === hanzi);
+      if (!item) return;
+      const byHanzi = buildDictByHanziMap();
+      if (byHanzi.has(item.hanzi)) {
+        showToast('Это слово уже есть в словаре');
+        return;
+      }
+      const newW = normalizeWordSrs({
+        id: generateWordId('hsk30'),
+        hanzi: item.hanzi,
+        pinyin: item.pinyin || '',
+        ru: item.ru || '',
+        en: item.en || '',
+        pos: item.pos || 'other',
+        measure: '',
+        tag: item.level === 2 ? 'HSK 2' : 'HSK 1',
+        note: '',
+        meanings: [],
+        status: 'new',
+        mistakes: 0,
+        reviews: 0
+      });
+      state.words.unshift(newW);
+      markWordsDirty(newW);
+      resetSrsQueue();
+      saveState({ skipCloud: true, pending: true });
+      renderDictionary();
+      if (isCloudConnected && supabaseClient && state.currentUser) {
+        await syncDirtyChangesToCloud([newW]);
+      }
+      showToast(`Слово «${item.hanzi}» возвращено в словарь`);
+    }
 
     function matchesDictQuery(w, query) {
       if (!query) return true;
@@ -2812,7 +3099,9 @@
         (w.ru || '').toLowerCase().includes(query) ||
         (w.en || '').toLowerCase().includes(query) ||
         (w.tag || '').toLowerCase().includes(query) ||
-        (w.note || '').toLowerCase().includes(query)
+        (w.note || '').toLowerCase().includes(query) ||
+        (w.exZh || '').includes(query) ||
+        (w.exRu || '').toLowerCase().includes(query)
       ) return true;
       if (Array.isArray(w.meanings) && w.meanings.some(m =>
         (m.ru || '').toLowerCase().includes(query) ||
@@ -2823,11 +3112,12 @@
     }
 
     function showMoreDictWords(showAll = false) {
-      dictVisibleLimit = showAll ? Math.max(dictVisibleLimit, state.words.length) : dictVisibleLimit + 36;
+      dictVisibleLimit = showAll ? Math.max(dictVisibleLimit, state.words.length, 600) : dictVisibleLimit + 36;
       renderDictionary();
     }
 
     function openHskModal() {
+      hideToast();
       renderHskDecksList();
       document.getElementById('hsk-modal').classList.remove('hidden');
       safeCreateIcons();
@@ -2840,30 +3130,67 @@
     function renderHskDecksList() {
       const wrap = document.getElementById('hsk-decks-list');
       if (!wrap) return;
-      const existingHanzi = new Set(state.words.map(w => w.hanzi));
-      wrap.innerHTML = HSK_DECKS.map(deck => {
-        const total = deck.words.length;
-        const missing = deck.words.filter(w => !existingHanzi.has(w.hanzi));
+      const byHanzi = buildDictByHanziMap();
+      const hsk30Packs = [
+        {
+          id: 'hsk30_1',
+          level: 'HSK 1 · 3.0',
+          badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          title: 'HSK 1 — Официальный силлабус 2025/2026 (300 слов)',
+          desc: 'Базовые 300 слов экзамена HSK 1 с тонами, примерами и переводом.',
+          items: getHsk30LevelList(1)
+        },
+        {
+          id: 'hsk30_2',
+          level: 'HSK 2 · 3.0',
+          badgeCls: 'bg-sky-50 text-sky-700 border-sky-200',
+          title: 'HSK 2 — Официальный силлабус 2025/2026 (+200 новых слов)',
+          desc: '200 новых слов уровня HSK 2 + 4 слова из HSK 1 в новом значении (多, 给, 好, 那).',
+          items: getHsk30LevelList(2)
+        }
+      ];
+
+      wrap.innerHTML = hsk30Packs.map(pack => {
+        const total = pack.items.length;
+        const missing = pack.items.filter(item => !byHanzi.has(item.hanzi));
         const owned = total - missing.length;
-        const sample = deck.words.slice(0, 6).map(w => w.hanzi).join(' · ');
+        const learned = pack.items.filter(item => isWordLearnedSrs(byHanzi.get(item.hanzi))).length;
+        const sample = pack.items.slice(0, 7).map(x => x.hanzi).join(' · ');
         return `
           <div class="p-4 rounded-2xl border border-stone-200 bg-white hover:border-stone-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-1 min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[11px] px-2 py-0.5 rounded-full border font-bold ${deck.badgeCls}">${escapeHtml(deck.level)}</span>
-                <h4 class="font-bold text-stone-900 text-sm">${escapeHtml(deck.title)}</h4>
+                <span class="text-[11px] px-2 py-0.5 rounded-full border font-bold ${pack.badgeCls}">${escapeHtml(pack.level)}</span>
+                <h4 class="font-bold text-stone-900 text-sm">${escapeHtml(pack.title)}</h4>
               </div>
-              <p class="text-xs text-stone-500">${escapeHtml(deck.desc)}</p>
-              <div class="text-xs text-stone-400 flex flex-wrap items-center gap-x-1.5 gap-y-0.5"><span class="hanzi">${escapeHtml(sample)}…</span><span>·</span><span class="text-stone-600 font-medium whitespace-nowrap">В словаре: ${owned}/${total}</span></div>
+              <p class="text-xs text-stone-500">${escapeHtml(pack.desc)}</p>
+              <div class="text-xs text-stone-400 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                <span class="hanzi">${escapeHtml(sample)}…</span>
+                <span>·</span>
+                <span class="text-stone-600 font-medium whitespace-nowrap">В словаре: ${owned}/${total}</span>
+                <span>·</span>
+                <span class="text-[#1F7A5C] font-semibold whitespace-nowrap">Выучено: ${learned}/${total}</span>
+              </div>
             </div>
-            <button type="button" onclick="installHskDeck('${escapeJsAttr(deck.id)}')" ${missing.length === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition ${missing.length === 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default' : 'bg-[#1F7A5C] hover:bg-[#176148] text-white shadow-xs'}">
-              ${missing.length === 0 ? 'Уже добавлен ✓' : `Добавить +${missing.length}`}
+            <button type="button" onclick="installHskDeck('${escapeJsAttr(pack.id)}')" ${missing.length === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition ${missing.length === 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default' : 'bg-[#1F7A5C] hover:bg-[#176148] text-white shadow-xs'}">
+              ${missing.length === 0 ? 'Загружен полностью ✓' : `Восстановить +${missing.length}`}
             </button>
           </div>`;
       }).join('');
     }
 
     async function installHskDeck(deckId) {
+      if (deckId === 'hsk30_1' || deckId === 'hsk30_2') {
+        const res = await mergeHsk30IntoDictionary({ syncCloud: true, force: true });
+        renderHskDecksList();
+        renderDictionary();
+        if (res.added > 0) {
+          showToast(`Добавлено слов HSK 3.0: +${res.added}`);
+        } else {
+          showToast('Все 500 слов HSK 3.0 уже есть в твоём словаре ✓');
+        }
+        return;
+      }
       const deck = HSK_DECKS.find(d => d.id === deckId);
       if (!deck) return;
       const existingHanzi = new Set(state.words.map(w => w.hanzi));
@@ -2904,31 +3231,151 @@
 
     function renderDictionary() {
       document.getElementById('nav-word-count').textContent = state.words.length;
+      const byHanzi = buildDictByHanziMap();
+      const prog = getHsk30Progress(byHanzi);
+
+      // 1. Clean HSK 3.0 Progress Bar + Level Tabs + Simple Learned Filter
+      const hskBar = document.getElementById('dict-hsk-bar');
+      if (hskBar && prog.total > 0) {
+        const tabCls = (active) => active
+          ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#C83E37] text-white shadow-2xs transition whitespace-nowrap'
+          : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition whitespace-nowrap';
+        const fltCls = (active) => active
+          ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-stone-900 shadow-2xs transition whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-lg text-xs font-medium text-stone-500 hover:text-stone-800 transition whitespace-nowrap';
+
+        hskBar.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xs sm:text-sm font-bold text-stone-900">HSK 3.0 · Выучено ${prog.learned} из ${prog.total}</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-[#1F7A5C] border border-emerald-200/80 tabular-nums">${prog.pct}%</span>
+              </div>
+              <span class="text-[11px] text-stone-400 hidden sm:inline">Засчитываются слова из SRS и учебника Boya</span>
+            </div>
+            <div class="h-2 rounded-full bg-stone-100 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-[#C83E37] to-[#1F7A5C] transition-all duration-300" style="width:${prog.pct}%"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-0.5">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+              <button type="button" data-hsk-tab="hsk1" onclick="setDictHskTab('hsk1')" class="${tabCls(dictHskTab === 'hsk1')}">HSK 1 (${prog.h1Learned} / ${prog.h1Total})</button>
+              <button type="button" data-hsk-tab="hsk2" onclick="setDictHskTab('hsk2')" class="${tabCls(dictHskTab === 'hsk2')}">HSK 2 (${prog.h2Learned} / ${prog.h2Total})</button>
+              <button type="button" data-hsk-tab="all" onclick="setDictHskTab('all')" class="${tabCls(dictHskTab === 'all')}">Весь словарь (${state.words.length})</button>
+            </div>
+            <div class="inline-flex items-center gap-0.5 bg-stone-100 p-1 rounded-xl self-start sm:self-auto shrink-0">
+              <button type="button" data-learn-filter="all" onclick="setDictLearnFilter('all')" class="${fltCls(dictLearnFilter === 'all')}">Все</button>
+              <button type="button" data-learn-filter="unlearned" onclick="setDictLearnFilter('unlearned')" class="${fltCls(dictLearnFilter === 'unlearned')}">Не выучены</button>
+              <button type="button" data-learn-filter="learned" onclick="setDictLearnFilter('learned')" class="${fltCls(dictLearnFilter === 'learned')}">Выучены</button>
+            </div>
+          </div>`;
+      }
+
+      // 2. HSK 2 extra 4 new-meaning words from HSK 1 (204 PDF rows without breaking 200 counter)
+      const extraWrap = document.getElementById('dict-hsk2-extra-wrap');
+      const extra4 = getHsk30Extra4();
+      if (extraWrap) {
+        if (dictHskTab === 'hsk2' && extra4.length > 0) {
+          extraWrap.classList.remove('hidden');
+          extraWrap.innerHTML = `
+            <div class="bg-amber-50/50 border border-amber-200/80 rounded-2xl p-3 sm:p-3.5 space-y-2.5">
+              <button type="button" onclick="toggleDictHsk2Extra()" class="w-full flex items-center justify-between gap-2 text-left text-xs text-amber-950 font-medium">
+                <span>+ 4 слова из HSK 1 в новом значении (204 строки в официальном HSK 2): <strong class="hanzi">${extra4.map(x => x.hanzi).join(' · ')}</strong></span>
+                <span class="text-[11px] font-semibold text-amber-800 shrink-0">${dictShowHsk2Extra ? 'Скрыть ▴' : 'Показать ▾'}</span>
+              </button>
+              ${dictShowHsk2Extra ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  ${extra4.map(ex => {
+                    const dw = byHanzi.get(ex.hanzi);
+                    const learned = isWordLearnedSrs(dw);
+                    return `
+                      <div class="bg-white rounded-xl border border-amber-200/70 p-3 space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="flex items-baseline gap-2 flex-wrap">
+                            <span class="text-xl font-bold hanzi text-stone-900">${escapeHtml(ex.hanzi)}</span>
+                            <span class="text-xs font-semibold">${renderTonePinyin(ex.pinyin, true)}</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100/80 text-amber-900 font-semibold">HSK 1 → HSK 2 (${escapeHtml(ex.posZh || '')})</span>
+                            ${learned ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-[#1F7A5C] border border-emerald-200 font-bold">✓</span>` : ''}
+                          </div>
+                          <button type="button" onclick="speakChinese('${escapeJsAttr(ex.hanzi)}')" aria-label="Озвучить слово" class="p-1.5 rounded-lg bg-stone-50 hover:bg-red-50 text-stone-600 hover:text-[#C83E37] shrink-0"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                        <div class="text-xs font-semibold text-stone-900">${escapeHtml(ex.ru)}</div>
+                        <div class="text-[11px] text-stone-500 bg-stone-50 rounded-lg px-2.5 py-1.5 flex items-start justify-between gap-2">
+                          <div class="min-w-0">
+                            <div class="font-bold hanzi text-stone-800">${escapeHtml(ex.exZh)}</div>
+                            <div class="text-[10px]">${renderTonePinyin(ex.exPy, true)}</div>
+                            <div class="text-[11px] text-stone-600">${escapeHtml(ex.exRu)}</div>
+                          </div>
+                          <button type="button" onclick="speakChinese('${escapeJsAttr(ex.exZh)}')" aria-label="Озвучить пример" class="p-1 rounded bg-white border border-stone-200 text-stone-500 hover:text-[#C83E37] shrink-0"><i data-lucide="volume-2" class="w-3 h-3"></i></button>
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>` : ''}
+            </div>`;
+        } else {
+          extraWrap.classList.add('hidden');
+          extraWrap.innerHTML = '';
+        }
+      }
+
       const query = (document.getElementById('dict-search').value || '').trim().toLowerCase();
       const statusFilter = document.getElementById('dict-filter-status').value;
       const posFilter = document.getElementById('dict-filter-pos').value;
       const filterDot = document.getElementById('dict-filters-dot');
       if (filterDot) filterDot.classList.toggle('hidden', statusFilter === 'all' && posFilter === 'all');
 
-      const filtered = state.words.filter(w => {
-        if (statusFilter !== 'all' && w.status !== statusFilter) return false;
-        if (posFilter !== 'all' && w.pos !== posFilter) return false;
-        return matchesDictQuery(w, query);
-      });
-      lastFilteredDictWords = filtered;
+      // 3. Build active list for HSK 1 (300) | HSK 2 (200) | All dictionary
+      let items = [];
+      let totalInTab = 0;
+
+      if (dictHskTab === 'hsk1' || dictHskTab === 'hsk2') {
+        const syllabus = getHsk30LevelList(dictHskTab === 'hsk1' ? 1 : 2);
+        totalInTab = syllabus.length;
+        items = syllabus
+          .map(s => ({ syllabus: s, word: byHanzi.get(s.hanzi) || null }))
+          .filter(({ syllabus: s, word: w }) => {
+            const learned = isWordLearnedSrs(w);
+            if (dictLearnFilter === 'learned' && !learned) return false;
+            if (dictLearnFilter === 'unlearned' && learned) return false;
+            const effectiveStatus = w ? w.status : 'new';
+            if (statusFilter !== 'all' && effectiveStatus !== statusFilter) return false;
+            if (posFilter !== 'all' && s.pos !== posFilter) return false;
+            return matchesDictQuery({ ...s, tag: w ? w.tag : `HSK ${s.level}`, note: w ? w.note : '', meanings: w ? w.meanings : [] }, query);
+          });
+      } else {
+        totalInTab = state.words.length;
+        items = state.words
+          .filter(w => {
+            const learned = isWordLearnedSrs(w);
+            if (dictLearnFilter === 'learned' && !learned) return false;
+            if (dictLearnFilter === 'unlearned' && learned) return false;
+            if (statusFilter !== 'all' && w.status !== statusFilter) return false;
+            if (posFilter !== 'all' && w.pos !== posFilter) return false;
+            return matchesDictQuery(w, query);
+          })
+          .map(w => ({ syllabus: null, word: w }));
+      }
+
+      const filteredWordsOnly = items.map(x => x.word).filter(Boolean);
+      lastFilteredDictWords = filteredWordsOnly;
 
       const grid = document.getElementById('dict-grid');
       const pagEl = document.getElementById('dict-pagination');
 
-      if (filtered.length === 0) {
-        document.getElementById('dict-summary-count').textContent = `Показано: 0 из ${state.words.length}`;
+      if (items.length === 0) {
+        document.getElementById('dict-summary-count').textContent = `Показано: 0 из ${totalInTab}`;
+        const canSearchAll = query && dictHskTab !== 'all';
         grid.innerHTML = `
-          <div class="col-span-full bg-white rounded-2xl border border-dashed border-stone-300 p-10 text-center space-y-2">
+          <div class="col-span-full bg-white rounded-2xl border border-dashed border-stone-300 p-10 text-center space-y-2.5">
             <div class="text-2xl hanzi text-stone-400">空</div>
             <div class="text-sm font-medium text-stone-700">Ничего не найдено</div>
-            <p class="text-xs text-stone-500">Измени фильтр или добавь новое слово в словарь.</p>
+            <p class="text-xs text-stone-500">Измени фильтр или переключись на другой уровень.</p>
+            ${canSearchAll ? `<button type="button" onclick="setDictHskTab('all')" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition">Искать по всему словарю</button>` : ''}
           </div>`;
         if (pagEl) pagEl.classList.add('hidden');
+        updateDictBulkBar([]);
+        safeCreateIcons();
         return;
       }
 
@@ -2936,21 +3383,37 @@
       const validWordIds = new Set(state.words.map(w => w.id));
       state.selectedDictWordIds = state.selectedDictWordIds.filter(id => validWordIds.has(id));
       const selectedSet = new Set(state.selectedDictWordIds);
-      updateDictBulkBar(filtered);
+      updateDictBulkBar(filteredWordsOnly);
 
-      const visibleSlice = filtered.slice(0, dictVisibleLimit);
-      const remaining = filtered.length - visibleSlice.length;
+      const visibleSlice = items.slice(0, dictVisibleLimit);
+      const remaining = items.length - visibleSlice.length;
       document.getElementById('dict-summary-count').textContent = remaining > 0
-        ? `Показано ${visibleSlice.length} из ${filtered.length}`
-        : `Показано: ${filtered.length} из ${state.words.length}`;
+        ? `Показано ${visibleSlice.length} из ${items.length}`
+        : `Показано: ${items.length} из ${totalInTab}`;
 
-      grid.innerHTML = visibleSlice.map(w => {
-        const sm = statusMeta(w.status);
-        const isSelected = selectedSet.has(w.id);
-        const hasExtra = Array.isArray(w.meanings) && w.meanings.length > 0;
-        const measureBadge = w.measure
+      grid.innerHTML = visibleSlice.map(({ syllabus: s, word: w }) => {
+        const displayHanzi = s ? s.hanzi : w.hanzi;
+        const displayPinyin = s ? s.pinyin : w.pinyin;
+        const displayRu = s ? s.ru : w.ru;
+        const displayEn = s ? s.en : w.en;
+        const displayPos = s ? s.pos : w.pos;
+        const learned = isWordLearnedSrs(w);
+        const sm = statusMeta(w ? w.status : 'new');
+        const isSelected = w ? selectedSet.has(w.id) : false;
+        const hskLvl = s ? s.level : getHskWordLevel(displayHanzi);
+        const hasExtra = !s && w && Array.isArray(w.meanings) && w.meanings.length > 0;
+        const measureBadge = (!s && w && w.measure)
           ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 hanzi" title="Счётное слово">一${escapeHtml(w.measure)}${escapeHtml(w.hanzi)}</span>`
           : '';
+        const ex = s
+          ? { exZh: s.exZh, exPy: s.exPy, exRu: s.exRu }
+          : (getHskWordExample(displayHanzi) || getBoyaWordExample(displayHanzi));
+
+        let homographBadge = '';
+        if (s && s.entry === '点2') homographBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-medium">2-е знач. · глаг.</span>`;
+        else if (s && s.hanzi === '过' && s.pinyin === 'guo') homographBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-medium">частица опыта</span>`;
+        else if (s && s.entry === '花1') homographBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-medium">глагол</span>`;
+        else if (s && s.entry === '花2') homographBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-medium">сущ.</span>`;
 
         let meaningsHtml = '';
         if (hasExtra) {
@@ -2958,7 +3421,7 @@
             { pos: w.pos, ru: w.ru, en: w.en, context: w.measure ? `一${w.measure}${w.hanzi}` : '', pinyin: '' },
             ...w.meanings
           ];
-          meaningsHtml = `<div class="mt-3 pt-3 border-t border-stone-100 space-y-2">` +
+          meaningsHtml = `<div class="mt-2.5 pt-2.5 border-t border-stone-100 space-y-2">` +
             allMeanings.map((m, idx) => `
               <div class="flex items-start gap-2 text-xs">
                 <span class="w-4 h-4 rounded-full bg-stone-200/80 text-stone-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
@@ -2974,61 +3437,74 @@
               </div>`).join('') + `</div>`;
         } else {
           meaningsHtml = `
-            <div class="mt-3 pt-3 border-t border-stone-100 space-y-1">
-              <div class="flex items-baseline gap-2 text-sm">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 w-5">RU</span>
-                <span class="font-medium text-stone-900">${escapeHtml(w.ru)}</span>
-              </div>
-              ${w.en ? `
-                <div class="flex items-baseline gap-2 text-sm">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 w-5">EN</span>
-                  <span class="text-stone-600">${escapeHtml(w.en)}</span>
-                </div>` : ''}
+            <div class="mt-2.5 pt-2.5 border-t border-stone-100 space-y-1">
+              <div class="text-sm font-semibold text-stone-900 leading-snug">${escapeHtml(displayRu)}</div>
+              ${displayEn ? `<div class="text-xs text-stone-500">${escapeHtml(displayEn)}</div>` : ''}
             </div>`;
         }
 
+        const exampleHtml = (ex && ex.exZh) ? `
+          <div class="mt-2.5 p-2.5 rounded-xl bg-stone-50 border border-stone-100 flex items-start justify-between gap-2">
+            <div class="min-w-0 space-y-0.5">
+              <div class="text-xs sm:text-sm font-bold hanzi text-stone-900">${escapeHtml(ex.exZh)}</div>
+              ${ex.exPy ? `<div class="text-[11px] text-stone-500">${renderTonePinyin(ex.exPy, true)}</div>` : ''}
+              <div class="text-[11px] text-stone-600">${escapeHtml(ex.exRu || '')}</div>
+            </div>
+            <button type="button" onclick="speakChinese('${escapeJsAttr(ex.exZh)}')" title="Озвучить пример" aria-label="Озвучить пример" class="p-1.5 rounded-lg bg-white border border-stone-200 hover:border-[#C83E37] text-stone-500 hover:text-[#C83E37] shrink-0 transition">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>` : '';
+
         return `
-          <article data-word-card="${escapeHtml(w.id)}" class="bg-white rounded-2xl border ${isSelected ? 'border-[#C83E37] ring-2 ring-[#C83E37]/20 bg-red-50/10' : 'border-stone-200'} p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-3">
+          <article ${w ? `data-word-card="${escapeHtml(w.id)}"` : ''} class="bg-white rounded-2xl border ${isSelected ? 'border-[#C83E37] ring-2 ring-[#C83E37]/20 bg-red-50/10' : (learned ? 'border-emerald-200/90 bg-emerald-50/10' : 'border-stone-200')} p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-start justify-between gap-2">
-                <div class="flex items-start gap-2.5">
-                  <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleDictWordSelection('${escapeJsAttr(w.id)}')" aria-label="Выбрать слово ${escapeHtml(w.hanzi)}" class="mt-2 w-4 h-4 accent-[#C83E37] rounded cursor-pointer shrink-0" />
-                  <div>
-                    <div class="flex items-baseline gap-2.5 flex-wrap">
-                      <span class="text-3xl font-bold hanzi text-stone-900">${escapeHtml(w.hanzi)}</span>
-                      <span class="text-sm font-semibold">${renderTonePinyin(w.pinyin, true)}</span>
+                <div class="flex items-start gap-2.5 min-w-0">
+                  ${w ? `<input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleDictWordSelection('${escapeJsAttr(w.id)}')" aria-label="Выбрать слово ${escapeHtml(displayHanzi)}" class="mt-2 w-4 h-4 accent-[#C83E37] rounded cursor-pointer shrink-0" />` : ''}
+                  <div class="min-w-0">
+                    <div class="flex items-baseline gap-2 flex-wrap">
+                      ${s ? `<span class="text-[11px] font-medium text-stone-300 tabular-nums">#${s.no}</span>` : ''}
+                      <span class="text-2xl sm:text-3xl font-bold hanzi text-stone-900">${escapeHtml(displayHanzi)}</span>
+                      <span class="text-sm font-semibold">${renderTonePinyin(displayPinyin, true)}</span>
+                      ${learned ? `<span title="Выучено в SRS" class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 text-[#1F7A5C] shrink-0 self-center"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>` : ''}
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                      ${hskLvl ? `<span class="text-[10px] px-1.5 py-0.5 rounded font-bold ${hskLvl === 1 ? 'bg-emerald-50 text-[#1F7A5C] border border-emerald-200/80' : 'bg-sky-50 text-sky-700 border border-sky-200/80'}">HSK ${hskLvl}</span>` : ''}
                       <span class="text-[11px] px-2 py-0.5 rounded-full border ${sm.cls} font-medium">${sm.label}</span>
-                      ${hasExtra ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-medium">${w.meanings.length + 1} знач.</span>` : `<span class="text-[11px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-600">${posLabel(w.pos)}</span>`}
-                      ${w.tag ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-500">#${escapeHtml(w.tag)}</span>` : ''}
+                      ${homographBadge || (hasExtra ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-medium">${w.meanings.length + 1} знач.</span>` : `<span class="text-[11px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-600">${posLabel(displayPos)}</span>`)}
+                      ${(!s && w && w.tag && !/^HSK\s*[12]$/i.test(w.tag)) ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-500">#${escapeHtml(w.tag)}</span>` : ''}
                       ${measureBadge}
                     </div>
                   </div>
                 </div>
-                <button onclick="speakChinese('${escapeJsAttr(w.hanzi)}')" title="Озвучить" class="p-2 rounded-xl bg-stone-50 hover:bg-red-50 text-stone-600 hover:text-[#C83E37] transition shrink-0">
+                <button type="button" onclick="speakChinese('${escapeJsAttr(displayHanzi)}')" title="Озвучить" aria-label="Озвучить слово" class="p-2 rounded-xl bg-stone-50 hover:bg-red-50 text-stone-600 hover:text-[#C83E37] transition shrink-0">
                   <i data-lucide="volume-2" class="w-4 h-4"></i>
                 </button>
               </div>
 
               ${meaningsHtml}
-
-              ${w.note ? `<div class="mt-2.5 text-xs text-stone-500 bg-stone-50 rounded-lg px-2.5 py-1.5">${escapeHtml(w.note)}</div>` : ''}
+              ${exampleHtml}
+              ${(!s && w && w.note) ? `<div class="mt-2 text-xs text-stone-500 bg-stone-50 rounded-lg px-2.5 py-1.5">${escapeHtml(w.note)}</div>` : ''}
             </div>
 
             <div class="flex items-center justify-between pt-2 border-t border-stone-100 text-xs">
-              <button onclick="useWordInSentences('${escapeJsAttr(w.id)}')" class="text-[#C83E37] hover:underline font-medium flex items-center gap-1">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                <span>В фразы</span>
-              </button>
-              <div class="flex items-center gap-1">
-                <button onclick="openWordModal('${escapeJsAttr(w.id)}')" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100" title="Редактировать">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              ${w ? `
+                <button type="button" onclick="useWordInSentences('${escapeJsAttr(w.id)}')" class="text-[#C83E37] hover:underline font-medium flex items-center gap-1">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  <span>В фразы</span>
                 </button>
-                <button onclick="confirmDeleteWord('${escapeJsAttr(w.id)}')" class="p-1.5 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50" title="Удалить">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="openWordModal('${escapeJsAttr(w.id)}')" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100" title="Редактировать" aria-label="Редактировать">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="confirmDeleteWord('${escapeJsAttr(w.id)}')" class="p-1.5 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50" title="Удалить" aria-label="Удалить">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>` : `
+                <button type="button" onclick="restoreSingleHskWord('${escapeJsAttr(displayHanzi)}', ${s ? s.level : 1})" class="text-[#1F7A5C] hover:underline font-semibold flex items-center gap-1">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>Вернуть в словарь</span>
+                </button>`}
             </div>
           </article>`;
       }).join('');
@@ -3041,7 +3517,7 @@
             <button type="button" onclick="showMoreDictWords(false)" class="px-5 py-2.5 rounded-xl bg-white border border-stone-200 hover:border-stone-300 text-xs sm:text-sm font-semibold text-stone-700 shadow-2xs transition">
               Показать ещё ${nextBatch} (осталось ${remaining})
             </button>
-            ${remaining > 36 ? `<button type="button" onclick="showMoreDictWords(true)" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-medium text-stone-600 transition">Показать все (${filtered.length})</button>` : ''}`;
+            ${remaining > 36 ? `<button type="button" onclick="showMoreDictWords(true)" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-medium text-stone-600 transition">Показать все (${items.length})</button>` : ''}`;
         } else {
           pagEl.classList.add('hidden');
           pagEl.innerHTML = '';
@@ -3262,6 +3738,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     }
 
     function openWordModal(editId = null) {
+      hideToast();
       const modal = document.getElementById('word-modal');
       const form = document.getElementById('word-form');
       form.reset();
@@ -4367,12 +4844,13 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       renderTrainer();
     }
 
-    function getTrainerPool(allowFallback = true) {
+    function getTrainerPool(allowFallback = true, allowSrsPracticeFallback = false) {
       const scope = state.trainerScope;
       let pool = state.words;
       if (scope === 'srs') {
         const stats = getSrsDailyStats();
         pool = [...stats.dueReviews, ...stats.allowedNewToday];
+        if (allowSrsPracticeFallback && pool.length === 0) pool = state.words;
       }
       if (scope === 'due') pool = state.words.filter(w => w.status === 'new' || w.status === 'learning' || w.status === 'hard');
       if (scope === 'hard') pool = state.words.filter(w => w.status === 'hard' || (w.mistakes || 0) > 0);
@@ -4479,7 +4957,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         return;
       }
 
-      const pool = getTrainerPool(false);
+      const pool = getTrainerPool(false, true);
       const hasLockedWord = !!trainerSession.lockedWordId && state.words.some(x => x.id === trainerSession.lockedWordId);
       const hasActiveMatch = state.trainerMode === 'match' && trainerSession.matchPairs && trainerSession.matchPairs.left && trainerSession.matchPairs.left.length > 0;
       if (pool.length === 0 && !hasLockedWord && !hasActiveMatch) {
@@ -4506,7 +4984,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     }
 
     function advanceTrainerIndex(prevWordId) {
-      const freshPool = getTrainerPool(false);
+      const freshPool = getTrainerPool(false, state.trainerMode !== 'flashcards');
       trainerSession.pool = freshPool;
       trainerSession.lockedWordId = null;
       if (freshPool.length === 0) {
@@ -4830,15 +5308,17 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         trainerSession.hintUsed = false;
       }
 
-      // Build live natural example sentence for the card back (prioritize authentic Boya textbook example!)
-      const boyaEx = getBoyaWordExample(w.hanzi);
+      // Build live natural example sentence for the card back (authentic Boya / HSK 3.0 example!)
+      const curatedEx = state.trainerScope === 'lesson'
+        ? (getBoyaWordExample(w.hanzi) || getHskWordExample(w.hanzi))
+        : (getHskWordExample(w.hanzi) || getBoyaWordExample(w.hanzi));
       let exampleHanzi = '';
       let examplePinyinHtml = '';
       let exampleRu = '';
-      if (boyaEx && boyaEx.exZh) {
-        exampleHanzi = boyaEx.exZh;
-        examplePinyinHtml = boyaEx.exPy ? renderTonePinyin(boyaEx.exPy, false) : '';
-        exampleRu = boyaEx.exRu || '';
+      if (curatedEx && curatedEx.exZh) {
+        exampleHanzi = curatedEx.exZh;
+        examplePinyinHtml = curatedEx.exPy ? renderTonePinyin(curatedEx.exPy, false) : '';
+        exampleRu = curatedEx.exRu || '';
       } else {
         const example = buildSentenceForWord(w, state.words, 0);
         exampleHanzi = example.tokens.map(t => t.hanzi).join('');
@@ -7375,7 +7855,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           <button type="button" onclick="openBoyaLesson('${escapeJsAttr(activeBook.id)}', ${lesson.num})" class="text-left bg-white rounded-2xl border ${isDone ? 'border-emerald-300 bg-emerald-50/20' : 'border-stone-200 hover:border-[#C83E37]/50'} p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-3 group">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg ${isDone ? 'bg-emerald-100 text-[#1F7A5C]' : 'bg-stone-100 text-stone-700'}">Урок ${lesson.num}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg whitespace-nowrap shrink-0 ${isDone ? 'bg-emerald-100 text-[#1F7A5C]' : 'bg-stone-100 text-stone-700'}">Урок ${lesson.num}</span>
                 <span class="text-[11px] text-stone-400 truncate">${escapeHtml(lesson.unit || '')}</span>
               </div>
               <div class="text-lg font-bold hanzi text-stone-900 group-hover:text-[#C83E37] transition leading-snug">${escapeHtml(lesson.titleZh)}</div>
@@ -8232,11 +8712,26 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           if (delRes.ok) pendingDeleteIds.clear();
         }
 
-        const { data: cloudWords, error: fetchErr } = await supabaseClient
-          .from('words')
-          .select('*')
-          .eq('user_id', sbUser.id)
-          .order('created_at', { ascending: false });
+        // Paginate past PostgREST 1,000-row cap so users with Boya + HSK (>1,000 words) never lose words on reload!
+        const cloudWords = [];
+        const WORD_PAGE = 1000;
+        let fetchErr = null;
+        for (let pageIdx = 0; pageIdx < 50; pageIdx++) {
+          const from = pageIdx * WORD_PAGE;
+          const { data: batch, error: pageErr } = await supabaseClient
+            .from('words')
+            .select('*')
+            .eq('user_id', sbUser.id)
+            .order('created_at', { ascending: false })
+            .range(from, from + WORD_PAGE - 1);
+          if (pageErr) {
+            fetchErr = pageErr;
+            break;
+          }
+          if (!Array.isArray(batch) || batch.length === 0) break;
+          cloudWords.push(...batch);
+          if (batch.length < WORD_PAGE) break;
+        }
 
         if (fetchErr) {
           console.error('HanziLab cloud fetch error:', fetchErr);
@@ -8294,7 +8789,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
             resetSrsQueue();
             _origSaveState({ synced: true });
           } else {
-            // Seed starter words once for a brand-new cloud user
+            // Seed starter words + full HSK 3.0 Levels 1–2 once for a brand-new cloud user
             if (state.words.length === 0) {
               state.words = STARTER_WORDS.map(w => normalizeWordSrs({ ...w, id: `${uidPrefix}${w.id}` }));
             }
@@ -8303,9 +8798,15 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           }
         }
 
+        // Merge official HSK 3.0 (300 HSK 1 + 200 HSK 2) by hanzi once per cloud user, preserving all existing progress!
+        if (!(localCache && localCache.clearedByUser)) {
+          await mergeHsk30IntoDictionary({ syncCloud: true });
+        }
+
         document.getElementById('nav-word-count').textContent = state.words.length;
         if (state.activeTab === 'dictionary') renderDictionary();
         if (state.activeTab === 'trainers') renderTrainer();
+        if (state.activeTab === 'boya') renderBoyaView();
         if (state.activeTab === 'sentences') renderSentenceChips();
         if (state.activeTab === 'progress') renderProgress();
         if (state.activeTab === 'admin') renderAdminDashboard();
@@ -8320,6 +8821,9 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       const mapId = (id) => idMap.get(id) || id;
       state.selectedDictWordIds = state.selectedDictWordIds.map(mapId);
       state.selectedSentenceWordIds = state.selectedSentenceWordIds.map(mapId);
+      if (state.activeLessonFilter && Array.isArray(state.activeLessonFilter.wordIds)) {
+        state.activeLessonFilter.wordIds = state.activeLessonFilter.wordIds.map(mapId);
+      }
       if (Array.isArray(trainerSession.srsQueue)) trainerSession.srsQueue = trainerSession.srsQueue.map(mapId);
       if (Array.isArray(trainerSession.roundIds)) trainerSession.roundIds = trainerSession.roundIds.map(mapId);
       if (Array.isArray(trainerSession.roundQueue)) trainerSession.roundQueue = trainerSession.roundQueue.map(mapId);
@@ -8333,6 +8837,12 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         const nextStatus = {};
         Object.keys(trainerSession.roundStatus).forEach(k => { nextStatus[mapId(k)] = trainerSession.roundStatus[k]; });
         trainerSession.roundStatus = nextStatus;
+      }
+      if (trainerSession.lastUndo) {
+        trainerSession.lastUndo.wordId = mapId(trainerSession.lastUndo.wordId);
+        if (Array.isArray(trainerSession.lastUndo.srsQueue)) trainerSession.lastUndo.srsQueue = trainerSession.lastUndo.srsQueue.map(mapId);
+        if (Array.isArray(trainerSession.lastUndo.roundIds)) trainerSession.lastUndo.roundIds = trainerSession.lastUndo.roundIds.map(mapId);
+        if (Array.isArray(trainerSession.lastUndo.roundQueue)) trainerSession.lastUndo.roundQueue = trainerSession.lastUndo.roundQueue.map(mapId);
       }
     }
 
@@ -9028,6 +9538,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
             status: 'new', mistakes: 0, reviews: 0
           });
           state.words.unshift(targetWord);
+          if (dictHskTab !== 'all') dictHskTab = 'all';
+          if (dictLearnFilter !== 'all') dictLearnFilter = 'all';
         }
         if (targetWord) markWordsDirty(targetWord);
         // Only reset SRS round if adding a brand-new word or editing outside trainers (keeps round intact when fixing typos!)
@@ -9855,6 +10367,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
     // Boot — restore Boya route if present, else land straight on Cards for instant 5-second start!
     loadState();
+    mergeHsk30IntoDictionary({ syncCloud: false });
     loadBoyaState();
     bindEvents();
     updateHidePinyinBtn();
