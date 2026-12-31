@@ -178,6 +178,13 @@
       background: #D6D3D1;
       border-radius: 999px;
     }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -208,7 +215,7 @@
         </button>
         <button data-tab="sentences" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span>Предложения</span>
+          <span>Фразы</span>
         </button>
         <button data-tab="progress" class="nav-tab px-2.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
           <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
@@ -272,21 +279,32 @@
 
     <!-- ==================== TAB 1: DICTIONARY ==================== -->
     <section id="tab-dictionary" class="tab-panel space-y-4 sm:space-y-5">
-      <!-- Top Filter & Action Bar -->
-      <div class="bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-4 shadow-sm space-y-2.5 sm:space-y-3">
-        <div class="flex flex-col lg:flex-row gap-2.5 sm:gap-3">
-          <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input id="dict-search" type="text" placeholder="Поиск: иероглиф, пиньинь, перевод..." class="w-full pl-9 pr-8 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-[#C83E37]/20 focus:border-[#C83E37]" />
-            <button type="button" id="dict-search-clear" title="Очистить поиск" aria-label="Очистить поиск" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 flex items-center justify-center text-xs transition">✕</button>
+      <!-- Top Filter & Action Bar (ultra-clean on mobile, collapsible filters) -->
+      <div class="bg-white rounded-2xl border border-stone-200 p-3 sm:p-4 shadow-sm space-y-2.5 sm:space-y-3">
+        <div class="flex flex-col lg:flex-row gap-2 sm:gap-3">
+          <div class="flex items-center gap-2 flex-1">
+            <div class="relative flex-1 min-w-0">
+              <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="dict-search" type="text" placeholder="Поиск слова или пиньиня..." class="w-full pl-9 pr-8 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-[#C83E37]/20 focus:border-[#C83E37]" />
+              <button type="button" id="dict-search-clear" title="Очистить поиск" aria-label="Очистить поиск" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 flex items-center justify-center text-xs transition">✕</button>
+            </div>
+            <button type="button" id="dict-filters-toggle-btn" aria-expanded="false" class="sm:hidden shrink-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-medium text-stone-700 flex items-center gap-1.5 relative transition">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-stone-600"></i>
+              <span>Фильтры</span>
+              <span id="dict-filters-dot" class="hidden w-2 h-2 rounded-full bg-[#C83E37]"></span>
+            </button>
+            <button id="add-hsk-pack-btn-mobile" type="button" onclick="openHskModal()" class="sm:hidden shrink-0 px-2.5 py-2 text-xs font-medium rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50 text-[#1F7A5C] flex items-center gap-1 transition" title="Готовые наборы HSK 1–3">
+              <i data-lucide="package-plus" class="w-4 h-4"></i>
+              <span>HSK</span>
+            </button>
           </div>
-          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+          <div id="dict-filters-row" class="hidden sm:flex sm:flex-wrap items-center gap-2">
             <select id="dict-filter-status" class="w-full sm:w-auto px-2.5 sm:px-3 py-2 text-xs sm:text-sm rounded-xl border border-stone-200 bg-white focus:outline-none focus:border-[#C83E37]">
               <option value="all">Все статусы</option>
               <option value="new">Новые</option>
               <option value="learning">Учу</option>
               <option value="mastered">Знаю</option>
-              <option value="hard">Сложные</option>
+              <option value="hard">Капризные (сложные)</option>
             </select>
             <select id="dict-filter-pos" class="w-full sm:w-auto px-2.5 sm:px-3 py-2 text-xs sm:text-sm rounded-xl border border-stone-200 bg-white focus:outline-none focus:border-[#C83E37]">
               <option value="all">Все части речи</option>
@@ -307,24 +325,18 @@
           </div>
         </div>
 
-        <!-- Tone Color Legend & Selection Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100 text-[11px] sm:text-xs">
-          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-stone-500">
-            <span class="font-medium text-stone-700 hidden sm:inline">Тоны:</span>
+        <!-- Tone Color Legend & Selection Controls (collapsible on mobile so cards appear immediately) -->
+        <div id="dict-meta-row" class="hidden sm:flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100 text-[11px] sm:text-xs">
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-stone-500" title="В китайском 4 тона и нейтральный — цвет помогает сразу запомнить интонацию">
+            <span class="font-medium text-stone-700">Цвета тонов:</span>
             <span class="flex items-center gap-1 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-[#DC2626]"></span>1 ā</span>
             <span class="flex items-center gap-1 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-[#059669]"></span>2 á</span>
             <span class="flex items-center gap-1 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-[#2563EB]"></span>3 ǎ</span>
             <span class="flex items-center gap-1 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-[#7C3AED]"></span>4 à</span>
             <span class="flex items-center gap-1 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-[#64748B]"></span>нейтр.</span>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-between sm:justify-end">
-            <div class="flex items-center gap-1.5">
-              <button type="button" id="dict-select-all-btn" class="px-2.5 py-1 rounded-lg border border-stone-200 hover:bg-stone-50 text-stone-700 font-medium transition">Выбрать все</button>
-              <button type="button" id="dict-clear-all-btn" class="px-2.5 py-1 rounded-lg border border-red-200 hover:bg-red-50 text-red-700 font-medium flex items-center gap-1 transition">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                <span>Очистить</span>
-              </button>
-            </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+            <button type="button" id="dict-select-all-btn" class="px-2.5 py-1 rounded-lg border border-stone-200 hover:bg-stone-50 text-stone-700 font-medium transition">Выбрать все</button>
             <span id="dict-summary-count" class="text-stone-500 font-medium">Показано: 0</span>
           </div>
         </div>
@@ -366,43 +378,47 @@
     </section>
 
     <!-- ==================== TAB 2: TRAINERS ==================== -->
-    <section id="tab-trainers" class="tab-panel hidden space-y-5">
-      <!-- Mode Selector -->
-      <div class="bg-white rounded-2xl border border-stone-200 p-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap gap-1.5">
-          <button data-mode="flashcards" class="trainer-mode-btn px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5">
-            <i data-lucide="layers" class="w-4 h-4"></i>
-            <span>Карточки SRS</span>
+    <section id="tab-trainers" class="tab-panel hidden space-y-4">
+      <!-- Mode Selector (1 sleek horizontal scrollable strip on mobile, zero 3-row stack!) -->
+      <div class="bg-white rounded-2xl border border-stone-200 p-2.5 sm:p-3 shadow-sm space-y-2.5 lg:space-y-0 lg:flex lg:items-center lg:justify-between lg:gap-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
+          <button data-mode="flashcards" class="trainer-mode-btn shrink-0 whitespace-nowrap px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+            <i data-lucide="layers" class="w-4 h-4 shrink-0"></i>
+            <span>Карточки</span>
           </button>
-          <button data-mode="tones" class="trainer-mode-btn px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5">
-            <i data-lucide="audio-waveform" class="w-4 h-4"></i>
+          <button data-mode="tones" class="trainer-mode-btn shrink-0 whitespace-nowrap px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+            <i data-lucide="audio-waveform" class="w-4 h-4 shrink-0"></i>
             <span>Угадай тон</span>
           </button>
-          <button data-mode="quiz" class="trainer-mode-btn px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5">
-            <i data-lucide="languages" class="w-4 h-4"></i>
+          <button data-mode="quiz" class="trainer-mode-btn shrink-0 whitespace-nowrap px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+            <i data-lucide="languages" class="w-4 h-4 shrink-0"></i>
             <span>RU / EN / Слух</span>
           </button>
-          <button data-mode="match" class="trainer-mode-btn px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5">
-            <i data-lucide="grid-2x2" class="w-4 h-4"></i>
+          <button data-mode="match" class="trainer-mode-btn shrink-0 whitespace-nowrap px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+            <i data-lucide="grid-2x2" class="w-4 h-4 shrink-0"></i>
             <span>Найди пары</span>
           </button>
-          <button data-mode="type" class="trainer-mode-btn px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5">
-            <i data-lucide="keyboard" class="w-4 h-4"></i>
+          <button data-mode="type" class="trainer-mode-btn shrink-0 whitespace-nowrap px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+            <i data-lucide="keyboard" class="w-4 h-4 shrink-0"></i>
             <span>Ввод пиньиня</span>
           </button>
         </div>
 
-        <div class="flex items-center gap-2">
-          <select id="trainer-scope" class="px-3 py-1.5 text-xs font-medium rounded-xl border border-stone-200 bg-white focus:outline-none focus:border-[#C83E37]">
-            <option value="srs">Очередь на сегодня (SRS)</option>
+        <div class="flex items-center justify-between lg:justify-end gap-2 shrink-0">
+          <select id="trainer-scope" class="px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-xl border border-stone-200 bg-white focus:outline-none focus:border-[#C83E37]">
+            <option value="srs">План на сегодня</option>
             <option value="all">Все слова</option>
             <option value="due">Новые и «Учу»</option>
-            <option value="hard">Только сложные</option>
+            <option value="hard">Капризные слова</option>
             <option value="selected">Выбранные в словаре</option>
           </select>
-          <div id="trainer-streak-badge" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-1">
+          <div id="trainer-daily-goal" title="Цель дня: 1 чайная пауза (7 ответов)" class="px-2.5 py-1.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-700 text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0">
+            <span>🍵</span>
+            <span id="trainer-daily-goal-text">0/7</span>
+          </div>
+          <div id="trainer-streak-badge" class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0">
             <i data-lucide="flame" class="w-3.5 h-3.5"></i>
-            <span>Серия: <span id="trainer-streak">0</span></span>
+            <span><span id="trainer-streak">0</span></span>
           </div>
         </div>
       </div>
@@ -412,50 +428,55 @@
     </section>
 
     <!-- ==================== TAB 3: SENTENCES & STORIES ==================== -->
-    <section id="tab-sentences" class="tab-panel hidden space-y-5">
+    <section id="tab-sentences" class="tab-panel hidden space-y-4 sm:space-y-5">
       <!-- Top Studio Controls -->
-      <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-5 shadow-sm space-y-3 sm:space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3">
           <div>
-            <h2 class="text-lg font-bold text-stone-900 flex items-center gap-2">
-              <i data-lucide="sparkles" class="w-5 h-5 text-[#C83E37]"></i>
-              Конструктор предложений из твоего словаря
+            <h2 class="text-base sm:text-lg font-bold text-stone-900 flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4 sm:w-5 sm:h-5 text-[#C83E37]"></i>
+              Живые фразы из твоего словаря
             </h2>
-            <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Выбери 2–5 слов ниже — приложение соберёт естественные фразы, мини-историю и упражнения. Нажимай на любой иероглиф в фразе для разбора.</p>
+            <p class="hidden sm:block text-xs sm:text-sm text-stone-500 mt-0.5">Выбери 2–5 слов — приложение соберёт естественные фразы, мини-историю и упражнения. Нажимай на любой иероглиф для разбора.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button id="sent-pick-random" class="px-3 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-medium text-stone-700 transition">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
+            <button id="sent-pick-random" class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-medium text-stone-700 transition">
               Случайные 4
             </button>
-            <button id="sent-pick-hard" class="px-3 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-medium text-stone-700 transition">
-              Сложные слова
+            <button id="sent-pick-hard" class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-medium text-stone-700 transition">
+              Капризные
             </button>
-            <button id="sent-pick-all" class="px-3 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-medium text-stone-700 transition">
+            <button id="sent-pick-all" class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-medium text-stone-700 transition">
               Выбрать все
             </button>
-            <button id="sent-generate-btn" class="px-4 py-1.5 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] text-white text-xs sm:text-sm font-medium shadow-sm flex items-center gap-1.5 transition">
-              <i data-lucide="wand-2" class="w-4 h-4"></i>
+            <button id="sent-generate-btn" class="px-3.5 sm:px-4 py-1.5 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] text-white text-xs sm:text-sm font-medium shadow-sm flex items-center gap-1.5 transition">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
               <span>Создать фразы</span>
             </button>
           </div>
         </div>
 
-        <!-- Selectable Dictionary Chips -->
+        <!-- Selectable Dictionary Chips (collapsible on mobile so phrases appear immediately!) -->
         <div class="space-y-2">
           <div class="flex items-center justify-between text-xs text-stone-500">
-            <span>Выбрано слов: <strong id="sent-selected-count" class="text-stone-900">0</strong></span>
+            <button type="button" id="sent-chips-toggle-btn" class="flex items-center gap-1.5 font-medium text-stone-700 hover:text-stone-900 md:pointer-events-none">
+              <span>Выбрано слов: <strong id="sent-selected-count" class="text-stone-900">0</strong></span>
+              <span id="sent-chips-chevron" class="md:hidden text-[11px] text-[#C83E37] font-semibold">Выбрать слова ▾</span>
+            </button>
             <button id="sent-clear-selection" class="text-stone-500 hover:text-[#C83E37] underline">Сбросить выбор</button>
           </div>
-          <div id="sent-word-chips" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1"></div>
+          <div id="sent-word-chips-wrap" class="hidden md:block">
+            <div id="sent-word-chips" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto py-1 pr-1"></div>
+          </div>
         </div>
 
         <!-- Display & Submode Bar -->
-        <div class="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-1.5">
-            <button data-sent-view="read" class="sent-view-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Чтение и разбор</button>
-            <button data-sent-view="story" class="sent-view-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Мини-история</button>
-            <button data-sent-view="scramble" class="sent-view-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Собери фразу</button>
-            <button data-sent-view="cloze" class="sent-view-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Заполни пропуск</button>
+        <div class="pt-2.5 sm:pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
+            <button data-sent-view="read" class="sent-view-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition">Чтение и разбор</button>
+            <button data-sent-view="story" class="sent-view-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition">Мини-история</button>
+            <button data-sent-view="scramble" class="sent-view-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition">Собери фразу</button>
+            <button data-sent-view="cloze" class="sent-view-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition">Заполни пропуск</button>
           </div>
           <div class="flex flex-wrap items-center gap-3 text-xs text-stone-600">
             <label class="flex items-center gap-1.5 cursor-pointer select-none">
@@ -525,28 +546,40 @@
           <div id="kpi-coverage" class="text-xs text-[#1F7A5C] mt-1">0% словаря</div>
         </div>
         <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
-          <div class="text-xs font-medium text-stone-500">Слова-призраки</div>
+          <div class="text-xs font-medium text-stone-500">Капризные слова</div>
           <div id="kpi-hard" class="text-3xl font-bold text-[#C83E37] mt-1">0</div>
-          <div class="text-xs text-stone-400 mt-1">требуют повтора</div>
+          <div class="text-xs text-stone-400 mt-1">частые ошибки</div>
         </div>
         <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
           <div class="text-xs font-medium text-stone-500">Ответов сегодня</div>
           <div id="kpi-reviews" class="text-3xl font-bold text-amber-600 mt-1">0</div>
-          <div id="kpi-day-streak" class="text-xs text-amber-700 font-medium mt-1">🔥 0 дн. подряд</div>
+          <div id="kpi-day-streak" class="text-xs text-amber-700 font-medium mt-1 whitespace-nowrap">🔥 0 дней подряд</div>
         </div>
+      </div>
+
+      <!-- Daily Goal + Red Seals Rank + Word of the Day -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div id="progress-goal-seals-card" class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-4"></div>
+        <div id="word-of-day-card" class="bg-gradient-to-br from-[#FFFDF9] to-amber-50/40 rounded-2xl border border-amber-200/70 p-5 shadow-sm flex flex-col justify-between gap-3"></div>
       </div>
 
       <!-- 7-Day Study Activity & Daily Streak Card (100% pure CSS, works offline & in China) -->
       <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="font-bold text-stone-900 text-sm flex items-center gap-2">
-              <span>Активность за последние 7 дней</span>
-              <span id="activity-streak-pill" class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">🔥 0 дн. подряд</span>
-            </h3>
-            <p class="text-xs text-stone-500 mt-0.5">Считаются ответы во всех 5 тренажёрах и упражнениях с фразами</p>
+        <div class="flex flex-wrap items-start sm:items-center justify-between gap-2.5">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="font-bold text-stone-900 text-sm">Активность за 7 дней</h3>
+              <span id="activity-streak-pill" class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold whitespace-nowrap shrink-0">🔥 0 дней подряд</span>
+            </div>
+            <p class="text-xs text-stone-500">Считаются ответы во всех 5 тренажёрах и упражнениях с фразами</p>
           </div>
-          <div id="activity-week-total" class="text-xs font-semibold text-stone-600 bg-stone-50 border border-stone-200/80 px-3 py-1 rounded-xl">За неделю: 0</div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div id="activity-week-total" class="text-xs font-semibold text-stone-600 bg-stone-50 border border-stone-200/80 px-3 py-1.5 rounded-xl whitespace-nowrap">За неделю: 0</div>
+            <button type="button" id="progress-share-btn" onclick="openShareCardModal()" class="px-3 py-1.5 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] text-white text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition whitespace-nowrap">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              <span>Поделиться</span>
+            </button>
+          </div>
         </div>
         <div id="activity-7day-chart" class="grid grid-cols-7 gap-2 sm:gap-3 items-end h-32 pt-2"></div>
       </div>
@@ -561,12 +594,12 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm flex flex-col">
-          <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center justify-between mb-3 gap-2">
             <div>
-              <h3 class="font-bold text-stone-900 text-sm">Слова-призраки (частые ошибки)</h3>
-              <p class="text-xs text-stone-500">Слова со статусом «Сложное» или ошибками в тренажёрах</p>
+              <h3 class="font-bold text-stone-900 text-sm">Капризные слова</h3>
+              <p class="text-xs text-stone-500">Слова, в которых чаще всего были ошибки</p>
             </div>
-            <button id="drill-ghosts-btn" class="px-3 py-1.5 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] text-white text-xs font-medium transition">
+            <button id="drill-ghosts-btn" class="px-3 py-1.5 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] text-white text-xs font-medium shrink-0 transition">
               Тренировать
             </button>
           </div>
@@ -598,8 +631,12 @@
             <span>Импорт JSON</span>
             <input id="import-json-input" type="file" accept=".json" class="hidden" />
           </label>
-          <button id="reset-demo-btn" class="px-3 py-2 rounded-xl border border-red-200 hover:bg-red-50 text-xs font-medium text-red-700">
-            Сбросить базу
+          <button id="reset-demo-btn" class="px-3 py-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-medium text-stone-700">
+            Сбросить к стартовым
+          </button>
+          <button type="button" id="dict-clear-all-btn" class="px-3 py-2 rounded-xl border border-red-200 hover:bg-red-50 text-xs font-medium text-red-700 flex items-center gap-1.5 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Очистить словарь</span>
           </button>
         </div>
       </div>
@@ -697,12 +734,46 @@
       </div>
     </section>
 
-    <footer class="mt-8 pt-4 border-t border-stone-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-400">
-      <span>HanziLab · Умный словарь и тренажёры китайского языка</span>
+    <footer class="mt-8 pt-4 pb-6 md:pb-2 border-t border-stone-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-400">
+      <span>HanziLab · Учи китайский легко и в кайф</span>
       <a href="./privacy.html" target="_blank" rel="noopener" class="hover:text-stone-700 underline underline-offset-2 transition">Политика конфиденциальности</a>
     </footer>
 
   </main>
+
+  <!-- ==================== SHARE VICTORY CARD MODAL ==================== -->
+  <div id="share-modal" class="hidden fixed inset-0 z-50 bg-stone-900/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-sm overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-3.5 border-b border-stone-100 flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-stone-900 text-sm flex items-center gap-2">
+          <i data-lucide="share-2" class="w-4 h-4 text-[#C83E37]"></i>
+          <span>Карточка победы</span>
+        </h3>
+        <button type="button" id="close-share-modal" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3.5">
+        <div class="rounded-2xl overflow-hidden border border-stone-200 bg-[#FAF9F6] shadow-xs">
+          <img id="share-card-preview" alt="Карточка прогресса HanziLab" class="w-full h-auto block" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="share-card-native-btn" class="col-span-2 py-2.5 px-4 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Поделиться в Telegram / Stories</span>
+          </button>
+          <button type="button" id="share-card-download-btn" class="py-2 px-3 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-semibold text-stone-700 flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Скачать PNG</span>
+          </button>
+          <button type="button" id="share-card-copy-btn" class="py-2 px-3 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-semibold text-stone-700 flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Текст</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== HSK 1–3 STARTER DECKS MODAL ==================== -->
   <div id="hsk-modal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
@@ -1240,6 +1311,12 @@
     const SESSION_KEY = 'hanzilab_current_user_v1';
 
     const STARTER_WORDS = [
+      // First 5 iconic welcoming words so a brand-new user gets an instant win in 30 seconds!
+      { id: 'w0a', hanzi: '你好', pinyin: 'nǐ hǎo', ru: 'привет, здравствуйте', en: 'hello, hi', pos: 'other', measure: '', tag: 'HSK 1', note: '你 (ты) + 好 (хороший) — главное китайское приветствие', status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w0b', hanzi: '谢谢', pinyin: 'xiè xie', ru: 'спасибо', en: 'thank you', pos: 'other', measure: '', tag: 'HSK 1', note: 'Второй слог читается легко, без ударения', status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w9', hanzi: '茶', pinyin: 'chá', ru: 'чай', en: 'tea', pos: 'noun', measure: '杯', tag: 'Еда', note: '艹 (трава) + 人 (человек) + 木 (дерево) — человек среди трав и деревьев', status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w0c', hanzi: '猫', pinyin: 'māo', ru: 'кошка, кот', en: 'cat', pos: 'noun', measure: '只', tag: 'Животные', note: '犭 (зверь) + 苗 — звучит прямо как «мяу»!', status: 'new', mistakes: 0, reviews: 0 },
+      { id: 'w12', hanzi: '朋友', pinyin: 'péng you', ru: 'друг', en: 'friend', pos: 'noun', measure: '个', tag: 'Люди', note: '朋 (две луны рядом) + 友 (рука помощи)', status: 'new', mistakes: 0, reviews: 0 },
       { id: 'w1', hanzi: '喜欢', pinyin: 'xǐ huan', ru: 'нравиться, любить', en: 'to like', pos: 'verb', measure: '', tag: 'HSK 1', note: '喜 (радость) + 欢 (весёлый)', status: 'new', mistakes: 0, reviews: 0 },
       { id: 'w2', hanzi: '学习', pinyin: 'xué xí', ru: 'учить, изучать', en: 'to study, to learn', pos: 'verb', measure: '', tag: 'Учёба', note: '学 (учиться) + 习 (практика)', status: 'new', mistakes: 0, reviews: 0 },
       { id: 'w3', hanzi: '喝', pinyin: 'hē', ru: 'пить', en: 'to drink', pos: 'verb', measure: '', tag: 'Еда', note: 'Ключ 口 (рот) слева', status: 'new', mistakes: 0, reviews: 0 },
@@ -1249,10 +1326,8 @@
       { id: 'w6', hanzi: '买', pinyin: 'mǎi', ru: 'покупать', en: 'to buy', pos: 'verb', measure: '', tag: 'Покупки', note: 'Не путать с 卖 (mài — продавать, сверху 十)', status: 'new', mistakes: 0, reviews: 0 },
       { id: 'w7', hanzi: '说', pinyin: 'shuō', ru: 'говорить, сказать', en: 'to speak, to say', pos: 'verb', measure: '', tag: 'HSK 1', note: '讠 (речь) + 兑', status: 'new', mistakes: 0, reviews: 0 },
       { id: 'w8', hanzi: '咖啡', pinyin: 'kā fēi', ru: 'кофе', en: 'coffee', pos: 'noun', measure: '杯', tag: 'Еда', note: 'Фонетическое заимствование (оба иероглифа с ключом 口)', status: 'new', mistakes: 0, reviews: 0 },
-      { id: 'w9', hanzi: '茶', pinyin: 'chá', ru: 'чай', en: 'tea', pos: 'noun', measure: '杯', tag: 'Еда', note: '艹 (трава) + 人 (человек) + 木 (дерево)', status: 'new', mistakes: 0, reviews: 0 },
       { id: 'w10', hanzi: '书', pinyin: 'shū', ru: 'книга', en: 'book', pos: 'noun', measure: '本', tag: 'Учёба', note: 'Счётное слово для книг — 本 (běn)', status: 'new', mistakes: 0, reviews: 0 },
       { id: 'w11', hanzi: '中文', pinyin: 'Zhōng wén', ru: 'китайский язык', en: 'Chinese language', pos: 'noun', measure: '', tag: 'Учёба', note: '中 (середина) + 文 (письменность)', status: 'new', mistakes: 0, reviews: 0 },
-      { id: 'w12', hanzi: '朋友', pinyin: 'péng you', ru: 'друг', en: 'friend', pos: 'noun', measure: '个', tag: 'Люди', note: '朋 (две луны рядом) + 友 (рука помощи)', status: 'new', mistakes: 0, reviews: 0 },
       { id: 'w13', hanzi: '电影', pinyin: 'diàn yǐng', ru: 'фильм, кино', en: 'movie, film', pos: 'noun', measure: '部', tag: 'Досуг', note: '电 (электричество) + 影 (тень)', status: 'new', mistakes: 0, reviews: 0 },
       { id: 'w14', hanzi: '音乐', pinyin: 'yīn yuè', ru: 'музыка', en: 'music', pos: 'noun', measure: '首', tag: 'Досуг', note: '音 (звук) + 乐 (радость/музыка)', status: 'new', mistakes: 0, reviews: 0 },
       { id: 'w15', hanzi: '苹果', pinyin: 'píng guǒ', ru: 'яблоко', en: 'apple', pos: 'noun', measure: '个', tag: 'Еда', note: '艹 (растение) + 果 (плод)', status: 'new', mistakes: 0, reviews: 0 },
@@ -1262,6 +1337,40 @@
       { id: 'w19', hanzi: '有趣', pinyin: 'yǒu qù', ru: 'интересный', en: 'interesting, fun', pos: 'adj', measure: '', tag: 'База', note: '有 (иметь) + 趣 (интерес)', status: 'new', mistakes: 0, reviews: 0 },
       { id: 'w20', hanzi: '今天', pinyin: 'jīn tiān', ru: 'сегодня', en: 'today', pos: 'time', measure: '', tag: 'Время', note: '今 (нынешний) + 天 (день/небо)', status: 'new', mistakes: 0, reviews: 0 },
       { id: 'w21', hanzi: '每天', pinyin: 'měi tiān', ru: 'каждый день', en: 'every day', pos: 'time', measure: '', tag: 'Время', note: '每 (каждый) + 天 (день)', status: 'new', mistakes: 0, reviews: 0 }
+    ];
+
+    // Curated Red Ink Seal Ranks (earned as words are learned!)
+    const SEAL_RANKS = [
+      { min: 0, char: '初', title: 'Первые шаги', desc: 'Начало пути в китайском' },
+      { min: 5, char: '芽', title: 'Первые иероглифы', desc: '5+ слов в памяти' },
+      { min: 20, char: '茶', title: 'Уверенный путник', desc: '20+ слов в памяти' },
+      { min: 50, char: '雅', title: 'Знаток HSK 1', desc: '50+ слов в памяти' },
+      { min: 100, char: '龙', title: 'Мастер иероглифов', desc: '100+ слов в памяти' }
+    ];
+
+    // Daily Etymology Discovery Bank ("Слово дня") — rotates by calendar date!
+    const WORD_OF_DAY_BANK = [
+      { hanzi: '好', pinyin: 'hǎo', ru: 'хороший, хорошо', en: 'good', pos: 'adj', formula: '女 (женщина) + 子 (ребёнок)', story: 'В древнем Китае мать с ребёнком на руках считалась главным символом счастья и добра.' },
+      { hanzi: '休', pinyin: 'xiū', ru: 'отдыхать', en: 'to rest', pos: 'verb', formula: '亻 (человек) + 木 (дерево)', story: 'Путник прислонился к дереву в тени — самый наглядный иероглиф для слова «отдых».' },
+      { hanzi: '明', pinyin: 'míng', ru: 'светлый, ясный; завтра', en: 'bright, clear', pos: 'adj', formula: '日 (солнце) + 月 (луна)', story: 'Солнце и луна вместе дают максимум света — отсюда же слово 明天 (завтра, «светлый день»).' },
+      { hanzi: '安', pinyin: 'ān', ru: 'спокойный, мирный', en: 'peaceful, safe', pos: 'adj', formula: '宀 (крыша) + 女 (женщина)', story: 'Когда дома под крышей уют и спокойствие — это и есть гармония 平安 (píng ān).' },
+      { hanzi: '看', pinyin: 'kàn', ru: 'смотреть', en: 'to look, watch', pos: 'verb', formula: '手 (рука) + 目 (глаз)', story: 'Представь, что ты приложил ладонь козырьком ко лбу, чтобы вглядеться вдаль!' },
+      { hanzi: '茶', pinyin: 'chá', ru: 'чай', en: 'tea', pos: 'noun', formula: '艹 (трава) + 人 (человек) + 木 (дерево)', story: 'Человек посреди трав и деревьев — именно там рождается настоящий китайский чай.' },
+      { hanzi: '家', pinyin: 'jiā', ru: 'дом, семья', en: 'home, family', pos: 'noun', formula: '宀 (крыша) + 豕 (поросёнок)', story: 'В древности если под крышей держали хозяйство — значит семья оседлая и в доме достаток.' },
+      { hanzi: '忙', pinyin: 'máng', ru: 'занятой, спешить', en: 'busy', pos: 'adj', formula: '忄 (сердце) + 亡 (терять)', story: 'Когда слишком много дел, сердце «теряется» — мудрое напоминание делать паузы.' },
+      { hanzi: '问', pinyin: 'wèn', ru: 'спрашивать', en: 'to ask', pos: 'verb', formula: '门 (ворота) + 口 (рот)', story: 'Голос, который раздаётся в воротах: «Эй, есть кто дома?» — так появилось «спрашивать».' },
+      { hanzi: '听', pinyin: 'tīng', ru: 'слушать', en: 'to listen', pos: 'verb', formula: '口 (рот) + 斤 (топор/мера)', story: 'Внимательно «взвешивать» слова, которые произносит собеседник.' },
+      { hanzi: '猫', pinyin: 'māo', ru: 'кошка, кот', en: 'cat', pos: 'noun', formula: '犭 (зверь) + 苗 (росток)', story: 'Зверёк на поле, чьё имя в китайском звучит почти как «мяу» — māo!' },
+      { hanzi: '朋', pinyin: 'péng', ru: 'друг, товарищ', en: 'friend', pos: 'noun', formula: '月 + 月 (две связки рядом)', story: 'Две одинаковые половинки рядом — символ равных и верных друзей (朋友).' },
+      { hanzi: '鲜', pinyin: 'xiān', ru: 'свежий, вкусный', en: 'fresh', pos: 'adj', formula: '鱼 (рыба) + 羊 (барашек)', story: 'В китайской кухне сочетание рыбы и баранины считалось эталоном свежести и вкуса.' },
+      { hanzi: '男', pinyin: 'nán', ru: 'мужчина', en: 'man, male', pos: 'noun', formula: '田 (поле) + 力 (сила)', story: 'Тот, кто прикладывает силу в поле — древний образ кормильца.' },
+      { hanzi: '想', pinyin: 'xiǎng', ru: 'думать, хотеть, скучать', en: 'to think, miss', pos: 'verb', formula: '相 (образ) + 心 (сердце)', story: 'Когда держишь чей-то образ прямо в сердце — это и значит думать и скучать.' },
+      { hanzi: '东西', pinyin: 'dōng xi', ru: 'вещь, предмет', en: 'thing, stuff', pos: 'noun', formula: '东 (восток) + 西 (запад)', story: 'В древней столице рынки стояли на востоке и западе: пойти за покупками — купить «восток-запад»!' },
+      { hanzi: '电脑', pinyin: 'diàn nǎo', ru: 'компьютер', en: 'computer', pos: 'noun', formula: '电 (электричество) + 脑 (мозг)', story: 'Китайцы не заимствуют длинные слова, а собирают их как конструктор: компьютер = «электро-мозг»!' },
+      { hanzi: '火山', pinyin: 'huǒ shān', ru: 'вулкан', en: 'volcano', pos: 'noun', formula: '火 (огонь) + 山 (гора)', story: 'Буквально «огненная гора» — зная 2 простых иероглифа, сразу читаешь сложное слово.' },
+      { hanzi: '冰', pinyin: 'bīng', ru: 'лёд', en: 'ice', pos: 'noun', formula: '冫 (капля холода) + 水 (вода)', story: 'К воде добавили ледяную точку слева — и вода превратилась в лёд!' },
+      { hanzi: '森', pinyin: 'sēn', ru: 'дремучий лес', en: 'dense forest', pos: 'noun', formula: '木 + 木 + 木 (три дерева)', story: 'Одно дерево 木, два дерева 林 (роща), а три дерева 森 — уже целый густой лес.' },
+      { hanzi: '笑', pinyin: 'xiào', ru: 'смеяться, улыбаться', en: 'to laugh, smile', pos: 'verb', formula: '⺮ (бамбук) + 夭 (гибкий)', story: 'Глаза-щёлочки, похожие на листья бамбука, когда человек искренне смеётся.' }
     ];
 
     const HSK_PACK_EXTRA = [
@@ -1711,15 +1820,19 @@
       flashcardFrontMode: 'hanzi', // 'hanzi' | 'audio' | 'meaning'
       fcRoundSize: 7,
       fcSoundEnabled: true,
+      fcAutoSpeak: true,
+      dailyGoal: 7,
+      dailyGoalCelebratedDate: '',
+      onboardingDone: false,
       audioRate: 0.9,
       streak: 0,
       activityHistory: {}, // { 'YYYY-MM-DD': count }
       hidePinyin: false,
-      activeTab: 'dictionary',
+      activeTab: 'trainers',
       trainerMode: 'flashcards',
       trainerScope: 'srs',
       selectedDictWordIds: [],
-      selectedSentenceWordIds: ['w1', 'w8', 'w12', 'w20'],
+      selectedSentenceWordIds: ['w0a', 'w9', 'w0c', 'w12'],
       sentView: 'read',
       generatedSentences: [],
       generatedStory: null,
@@ -1743,6 +1856,7 @@
     function recordDailyActivity(delta = 1) {
       ensureDailyCounters();
       const today = todayDateKey();
+      const prevToday = Math.max(state.activityHistory[today] || 0, state.reviewsToday || 0);
       state.reviewsToday = Math.max(0, (state.reviewsToday || 0) + delta);
       state.activityHistory[today] = Math.max(0, (state.activityHistory[today] || 0) + delta);
       // Keep only last 60 days so localStorage stays compact
@@ -1750,6 +1864,64 @@
       if (keys.length > 60) {
         keys.slice(0, keys.length - 60).forEach(k => { delete state.activityHistory[k]; });
       }
+      const goal = Math.max(1, Number(state.dailyGoal) || 7);
+      const nowToday = Math.max(state.activityHistory[today] || 0, state.reviewsToday || 0);
+      if (delta > 0 && prevToday < goal && nowToday >= goal && state.dailyGoalCelebratedDate !== today) {
+        state.dailyGoalCelebratedDate = today;
+        triggerHaptic([15, 45, 22]);
+        showToast(`🍵 Цель дня выполнена (${goal} из ${goal})! День защищён 🔥`);
+      }
+      updateDailyGoalBadge();
+    }
+
+    function getTodayActivityCount() {
+      ensureDailyCounters();
+      const today = todayDateKey();
+      return Math.max((state.activityHistory && state.activityHistory[today]) || 0, state.reviewsToday || 0);
+    }
+
+    function updateDailyGoalBadge() {
+      const box = document.getElementById('trainer-daily-goal');
+      const txt = document.getElementById('trainer-daily-goal-text');
+      if (!box || !txt) return;
+      const goal = Math.max(1, Number(state.dailyGoal) || 7);
+      const done = getTodayActivityCount();
+      const met = done >= goal;
+      if (met) {
+        txt.textContent = 'Цель дня ✓';
+        box.className = 'px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[#1F7A5C] text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0';
+      } else {
+        txt.textContent = `${done}/${goal}`;
+        box.className = 'px-2.5 py-1.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-700 text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0';
+      }
+    }
+
+    function triggerHaptic(pattern = 12) {
+      try {
+        if (navigator && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern);
+        }
+      } catch (e) {}
+    }
+
+    function getSealRankInfo() {
+      const learnedCount = state.words.filter(w => w.status === 'mastered' || (w.reviews || 0) >= 2).length;
+      let current = SEAL_RANKS[0];
+      let next = SEAL_RANKS[1] || null;
+      for (let i = 0; i < SEAL_RANKS.length; i++) {
+        if (learnedCount >= SEAL_RANKS[i].min) {
+          current = SEAL_RANKS[i];
+          next = SEAL_RANKS[i + 1] || null;
+        }
+      }
+      return { learnedCount, current, next };
+    }
+
+    function getWordOfTheDay() {
+      const key = todayDateKey() || '2026-01-01';
+      let hash = 0;
+      for (let i = 0; i < key.length; i++) hash = ((hash * 31) + key.charCodeAt(i)) >>> 0;
+      return WORD_OF_DAY_BANK[hash % WORD_OF_DAY_BANK.length];
     }
 
     function dateKeyDaysAgo(daysAgo) {
@@ -1837,6 +2009,10 @@
             state.flashcardFrontMode = parsed.flashcardFrontMode || 'hanzi';
             state.fcRoundSize = [5, 7, 10].includes(Number(parsed.fcRoundSize)) ? Number(parsed.fcRoundSize) : 7;
             state.fcSoundEnabled = parsed.fcSoundEnabled !== undefined ? !!parsed.fcSoundEnabled : true;
+            state.fcAutoSpeak = parsed.fcAutoSpeak !== undefined ? !!parsed.fcAutoSpeak : true;
+            state.dailyGoal = [5, 7, 10, 15].includes(Number(parsed.dailyGoal)) ? Number(parsed.dailyGoal) : 7;
+            state.dailyGoalCelebratedDate = parsed.dailyGoalCelebratedDate || '';
+            state.onboardingDone = parsed.onboardingDone !== undefined ? !!parsed.onboardingDone : ((parsed.reviewsToday || 0) > 0 || Object.keys(parsed.activityHistory || {}).length > 0);
             state.audioRate = [0.65, 0.9].includes(Number(parsed.audioRate)) ? Number(parsed.audioRate) : 0.9;
             state.streak = parsed.streak || 0;
             state.activityHistory = (parsed.activityHistory && typeof parsed.activityHistory === 'object') ? parsed.activityHistory : {};
@@ -1933,6 +2109,10 @@
           flashcardFrontMode: state.flashcardFrontMode,
           fcRoundSize: state.fcRoundSize,
           fcSoundEnabled: state.fcSoundEnabled,
+          fcAutoSpeak: state.fcAutoSpeak,
+          dailyGoal: state.dailyGoal,
+          dailyGoalCelebratedDate: state.dailyGoalCelebratedDate,
+          onboardingDone: state.onboardingDone,
           audioRate: state.audioRate,
           streak: state.streak,
           activityHistory: state.activityHistory || {},
@@ -2640,6 +2820,8 @@
       const query = (document.getElementById('dict-search').value || '').trim().toLowerCase();
       const statusFilter = document.getElementById('dict-filter-status').value;
       const posFilter = document.getElementById('dict-filter-pos').value;
+      const filterDot = document.getElementById('dict-filters-dot');
+      if (filterDot) filterDot.classList.toggle('hidden', statusFilter === 'all' && posFilter === 'all');
 
       const filtered = state.words.filter(w => {
         if (statusFilter !== 'all' && w.status !== statusFilter) return false;
@@ -3612,6 +3794,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     }
 
     function playStampSound() {
+      triggerHaptic(12);
       if (!state.fcSoundEnabled) return;
       try {
         const ctx = getFcAudioCtx();
@@ -3668,6 +3851,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     }
 
     function playRoundCompleteSound() {
+      triggerHaptic([15, 40, 22]);
       if (!state.fcSoundEnabled) return;
       try {
         const ctx = getFcAudioCtx();
@@ -3915,7 +4099,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           trainerSession.roundStatus = {};
           return [];
         }
-        const roundSize = Math.max(1, Number(state.fcRoundSize) || 7);
+        const isFirstWelcomeRound = !state.onboardingDone && state.reviewsToday === 0 && (trainerSession.roundNumber || 1) === 1 && state.trainerScope === 'srs';
+        const roundSize = isFirstWelcomeRound ? 5 : Math.max(1, Number(state.fcRoundSize) || 7);
         const batch = queue.slice(0, roundSize);
         trainerSession.roundIds = [...batch];
         trainerSession.roundQueue = [...batch];
@@ -4000,6 +4185,32 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       renderTrainer();
     }
 
+    function toggleFlashcardAutoSpeak() {
+      state.fcAutoSpeak = !(state.fcAutoSpeak !== false);
+      saveState({ skipCloud: true });
+      showToast(state.fcAutoSpeak ? 'Автоозвучка при перевороте включена' : 'Автоозвучка выключена');
+      renderTrainer();
+    }
+
+    function practiceLastRoundInMatch() {
+      const ids = Array.isArray(trainerSession.roundIds) && trainerSession.roundIds.length >= 2
+        ? [...trainerSession.roundIds]
+        : null;
+      trainerSession.matchFocusIds = ids;
+      trainerSession.matchPairs = [];
+      state.trainerMode = 'match';
+      renderTrainer();
+    }
+
+    function practiceLastRoundInPhrases() {
+      const ids = Array.isArray(trainerSession.roundIds) && trainerSession.roundIds.length > 0
+        ? trainerSession.roundIds.slice(0, 5)
+        : state.words.slice(0, 4).map(w => w.id);
+      state.selectedSentenceWordIds = [...ids];
+      switchTab('sentences');
+      generateSentencesFromSelected();
+    }
+
     function setDailyNewLimit(val) {
       state.dailyNewLimit = Number(val);
       saveState({ skipCloud: true });
@@ -4070,14 +4281,14 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     function renderTrainerEmptyScope(arena, scope, topRowHtml = '') {
       let title = 'Нет слов для этого фильтра';
       let desc = 'Выбери другой набор слов, чтобы продолжить тренировку.';
-      let primaryBtn = `<button type="button" onclick="switchToSrsScope()" class="px-5 py-3 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white text-sm font-semibold shadow-sm transition">Очередь на сегодня (SRS)</button>`;
+      let primaryBtn = `<button type="button" onclick="switchToSrsScope()" class="px-5 py-3 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white text-sm font-semibold shadow-sm transition">План на сегодня</button>`;
       if (scope === 'selected') {
         title = 'В словаре ничего не выбрано';
         desc = 'Отметь галочками нужные слова во вкладке «Словарь», чтобы тренировать только их.';
         primaryBtn = `<button type="button" onclick="switchTab('dictionary')" class="px-5 py-3 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white text-sm font-semibold shadow-sm transition">Перейти в словарь</button>`;
       } else if (scope === 'hard') {
-        title = 'Сложных слов сейчас нет 🎉';
-        desc = 'Отличный результат! У тебя пока нет слов со статусом «Сложное» или ошибками.';
+        title = 'Капризных слов сейчас нет 🎉';
+        desc = 'Отличный результат! У тебя пока нет слов с ошибками или статусом «Сложное».';
       } else if (scope === 'due') {
         title = 'Все слова уже выучены!';
         desc = 'Новых и невыученных слов не осталось — можешь свободно повторить весь словарь.';
@@ -4108,6 +4319,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
     function renderTrainer() {
       ensureDailyCounters();
+      updateDailyGoalBadge();
       const scopeSel = document.getElementById('trainer-scope');
       if (scopeSel && scopeSel.value !== state.trainerScope) scopeSel.value = state.trainerScope;
       document.getElementById('trainer-streak').textContent = state.streak;
@@ -4116,8 +4328,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       document.querySelectorAll('.trainer-mode-btn').forEach(btn => {
         const active = btn.dataset.mode === state.trainerMode;
         btn.className = active
-          ? 'trainer-mode-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 bg-[#C83E37] text-white shadow-xs'
-          : 'trainer-mode-btn px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200';
+          ? 'trainer-mode-btn shrink-0 whitespace-nowrap px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-[#C83E37] text-white shadow-xs'
+          : 'trainer-mode-btn shrink-0 whitespace-nowrap px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200';
       });
 
       const arena = document.getElementById('trainer-arena');
@@ -4180,6 +4392,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     function buildFlashcardSettingsPopoverHtml(queueLen, stats, frontMode) {
       const roundSize = Number(state.fcRoundSize) || 7;
       const soundOn = !!state.fcSoundEnabled;
+      const autoSpeakOn = state.fcAutoSpeak !== false;
       return `
         <div id="fc-settings-wrap" class="relative shrink-0">
           <button id="fc-settings-btn" type="button" onclick="toggleFlashcardSettings(event)" title="Настройки карточек" aria-label="Настройки карточек" class="w-9 h-9 rounded-full bg-white border border-stone-200 hover:border-stone-300 text-stone-500 hover:text-stone-800 flex items-center justify-center transition shadow-2xs ${trainerSession.settingsOpen ? 'border-stone-400 text-stone-900 bg-stone-100' : ''}">
@@ -4251,8 +4464,16 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
               </div>
             </div>
 
-            <!-- Stamp sound toggle -->
+            <!-- Auto-speak on flip toggle -->
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-100">
+              <span class="text-xs font-medium text-stone-600">Автоозвучка слова</span>
+              <button type="button" onclick="toggleFlashcardAutoSpeak()" role="switch" aria-checked="${autoSpeakOn}" class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${autoSpeakOn ? 'bg-[#1F7A5C]' : 'bg-stone-300'}">
+                <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${autoSpeakOn ? 'translate-x-6' : 'translate-x-1'}"></span>
+              </button>
+            </div>
+
+            <!-- Stamp sound toggle -->
+            <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-medium text-stone-600">Звук печати</span>
               <button type="button" onclick="toggleFlashcardSound()" role="switch" aria-checked="${soundOn}" class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${soundOn ? 'bg-[#1F7A5C]' : 'bg-stone-300'}">
                 <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${soundOn ? 'translate-x-6' : 'translate-x-1'}"></span>
@@ -4280,6 +4501,16 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         const cleanFirstTry = Math.max(0, roundTotal - trainerSession.roundMissedIds.size);
         const accuracyPct = Math.round((cleanFirstTry / roundTotal) * 100);
         const nextBatchCount = Math.min(Number(state.fcRoundSize) || 7, queue.length);
+        const isFirstEverCelebration = !!trainerSession.justCompletedFirstOnboarding;
+        const todayDone = getTodayActivityCount();
+        const dailyGoal = Math.max(1, Number(state.dailyGoal) || 7);
+        const goalMet = todayDone >= dailyGoal;
+        const guestSaveHtml = !state.currentUser ? `
+          <div class="pt-2 border-t border-stone-100">
+            <button type="button" onclick="openAuthModal(false)" class="w-full py-2.5 px-4 rounded-xl bg-amber-50/90 hover:bg-amber-100/80 border border-amber-200/80 text-amber-900 text-xs font-semibold flex items-center justify-center gap-2 transition">
+              <span>☁️ Сохранить прогресс через Google (телефон + ПК)</span>
+            </button>
+          </div>` : '';
 
         arena.innerHTML = `
           <div class="max-w-lg mx-auto space-y-4">
@@ -4298,15 +4529,15 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
               </div>
             </div>
 
-            <div class="bg-white rounded-3xl border border-stone-200/90 shadow-md shadow-stone-900/[0.04] p-7 sm:p-9 text-center space-y-5 fc-enter">
+            <div class="bg-white rounded-3xl border border-stone-200/90 shadow-md shadow-stone-900/[0.04] p-6 sm:p-8 text-center space-y-4 fc-enter">
               <div class="relative w-20 h-20 mx-auto flex items-center justify-center">
                 <div class="w-20 h-20 rounded-3xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-4xl select-none">🍵</div>
                 <div class="absolute -bottom-1.5 -right-1.5 w-9 h-9 rounded-lg border-2 border-[#C83E37] bg-[#FDF2F2] text-[#C83E37] fc-seal-char font-bold text-lg flex items-center justify-center -rotate-6 shadow-xs">会</div>
               </div>
 
-              <div class="space-y-1.5">
-                <h3 class="text-2xl font-bold text-stone-900">Раунд пройден!</h3>
-                <p class="text-sm text-stone-500">Отличный темп — слова уже укладываются в память.</p>
+              <div class="space-y-1">
+                <h3 class="text-xl sm:text-2xl font-bold text-stone-900">${isFirstEverCelebration ? `Ты уже знаешь ${roundTotal} ${pluralWordsRu(roundTotal)} по-китайски!` : 'Раунд пройден!'}</h3>
+                <p class="text-xs sm:text-sm text-stone-500">${goalMet ? 'Цель дня выполнена — серия дней защищена 🔥' : `До цели дня осталось всего ${Math.max(1, dailyGoal - todayDone)} ${pluralWordsRu(Math.max(1, dailyGoal - todayDone))}!`}</p>
               </div>
 
               <div class="inline-flex items-center divide-x divide-stone-200 bg-stone-50 border border-stone-200/70 rounded-2xl px-2 py-2.5">
@@ -4320,15 +4551,26 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                 </div>
               </div>
 
-              <div class="pt-1 space-y-2.5">
+              <div class="pt-1 space-y-2">
                 <button type="button" onclick="startNextFlashcardRound()" class="w-full py-3.5 px-6 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white font-semibold text-base shadow-sm shadow-[#C83E37]/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
                   <span>Ещё ${nextBatchCount} ${pluralWordsRu(nextBatchCount)}</span>
                   <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </button>
-                <div class="text-xs text-stone-400">
-                  Осталось в очереди: ${queue.length} ${pluralWordsRu(queue.length)}
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="practiceLastRoundInMatch()" class="py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200/80 text-stone-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="grid-2x2" class="w-3.5 h-3.5 text-[#1F7A5C]"></i>
+                    <span>Закрепить в «Пары»</span>
+                  </button>
+                  <button type="button" onclick="openShareCardModal({ roundTotal: ${roundTotal}, accuracyPct: ${accuracyPct} })" class="py-2.5 px-3 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5 text-[#C83E37]"></i>
+                    <span>Поделиться</span>
+                  </button>
+                </div>
+                <div class="text-[11px] text-stone-400 pt-0.5">
+                  В плане на сегодня ещё: ${queue.length} ${pluralWordsRu(queue.length)} · <button type="button" onclick="practiceLastRoundInPhrases()" class="underline hover:text-stone-700">Посмотреть в живых фразах</button>
                 </div>
               </div>
+              ${guestSaveHtml}
             </div>
           </div>`;
         return;
@@ -4380,7 +4622,11 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                     Взять ещё +5 новых слов
                   </button>` : ''}
                 <button type="button" onclick="switchToFreePracticeAll()" class="px-5 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-sm font-semibold transition active:scale-[0.98]">
-                  Повторить все слова свободно
+                  Повторить все слова
+                </button>
+                <button type="button" onclick="openShareCardModal()" class="px-4 py-3 rounded-2xl border border-stone-200 hover:bg-stone-50 text-stone-700 text-sm font-semibold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="share-2" class="w-4 h-4 text-[#C83E37]"></i>
+                  <span>Поделиться</span>
                 </button>
               </div>
             </div>
@@ -4464,9 +4710,19 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       }
 
       const showStackGhost = roundQueue.length > 1;
+      const showWelcomeHero = !state.onboardingDone && state.reviewsToday === 0 && doneCount === 0;
+      const welcomeBannerHtml = showWelcomeHero ? `
+        <div id="fc-welcome-banner" class="rounded-2xl bg-gradient-to-r from-[#FDF2F2] via-[#FFFBF5] to-emerald-50/70 border border-[#C83E37]/20 px-4 py-3 flex items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm text-stone-800 leading-snug">
+            <span class="font-bold text-[#C83E37]">Выучи 5 китайских слов за 2 минуты!</span>
+            <span class="text-stone-600"> Нажми на карточку, послушай и поставь печать <b class="hanzi text-[#C83E37]">会</b>.</span>
+          </div>
+          <span class="text-xl shrink-0 select-none">🍵</span>
+        </div>` : '';
 
       arena.innerHTML = `
-        <div class="max-w-lg mx-auto space-y-4">
+        <div class="max-w-lg mx-auto space-y-3.5 sm:space-y-4">
+          ${welcomeBannerHtml}
           <!-- Minimal Round Progress Bar + Streak + Gear -->
           <div class="flex items-center justify-between gap-3 px-1">
             <div class="flex items-center gap-2.5 flex-1 min-w-0">
@@ -4591,6 +4847,11 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       }
       const el = document.getElementById('fc-inner');
       if (el) el.classList.toggle('flipped', trainerSession.flipped);
+      if (trainerSession.flipped && state.fcAutoSpeak !== false) {
+        const roundQueue = trainerSession.roundQueue || [];
+        const w = roundQueue.length > 0 ? state.words.find(x => x.id === roundQueue[0]) : null;
+        if (w) speakChinese(w.hanzi);
+      }
     }
 
     function answerFlashcard(choice) {
@@ -4693,6 +4954,12 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         if (roundQueue.length === 0) {
           trainerSession.roundCompleted = true;
           roundJustFinished = true;
+          if (!state.onboardingDone) {
+            state.onboardingDone = true;
+            trainerSession.justCompletedFirstOnboarding = true;
+          } else {
+            trainerSession.justCompletedFirstOnboarding = false;
+          }
         }
       }
 
@@ -5042,7 +5309,17 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     // --- 6D. MATCH PAIRS GAME ---
     function initMatchPairs() {
       trainerSession.pool = getTrainerPool(false);
-      const sample = [...trainerSession.pool].sort(() => Math.random() - 0.5).slice(0, Math.min(5, trainerSession.pool.length));
+      let sample = [];
+      if (Array.isArray(trainerSession.matchFocusIds) && trainerSession.matchFocusIds.length >= 2) {
+        sample = trainerSession.matchFocusIds
+          .map(id => state.words.find(w => w.id === id))
+          .filter(Boolean)
+          .slice(0, 5);
+        trainerSession.matchFocusIds = null;
+      }
+      if (sample.length < 2) {
+        sample = [...trainerSession.pool].sort(() => Math.random() - 0.5).slice(0, Math.min(5, trainerSession.pool.length));
+      }
       trainerSession.matchPairs = {
         left: [...sample].sort(() => Math.random() - 0.5),
         right: [...sample].sort(() => Math.random() - 0.5)
@@ -5080,9 +5357,9 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                   const matched = trainerSession.matchMatchedIds.includes(w.id);
                   const selected = trainerSession.matchSelectedLeft === w.id;
                   return `
-                    <button onclick="selectMatchLeft('${escapeJsAttr(w.id)}')" ${matched ? 'disabled' : ''} class="w-full min-h-[78px] p-3 rounded-2xl border text-center flex flex-col items-center justify-center transition ${matched ? 'bg-emerald-50 border-emerald-200 opacity-40' : selected ? 'bg-red-50 border-[#C83E37] ring-2 ring-[#C83E37]/20' : 'bg-white border-stone-200 hover:border-stone-400'}">
+                    <button onclick="selectMatchLeft('${escapeJsAttr(w.id)}')" ${matched ? 'disabled' : ''} class="w-full h-[86px] p-2.5 sm:p-3 rounded-2xl border text-center flex flex-col items-center justify-center overflow-hidden transition ${matched ? 'bg-emerald-50 border-emerald-200 opacity-40' : selected ? 'bg-red-50 border-[#C83E37] ring-2 ring-[#C83E37]/20' : 'bg-white border-stone-200 hover:border-stone-400'}">
                       <div class="text-2xl font-bold hanzi text-stone-900 leading-tight">${escapeHtml(w.hanzi)}</div>
-                      <div class="text-xs mt-1">${renderTonePinyin(w.pinyin, true)}</div>
+                      <div class="text-xs mt-1 truncate max-w-full">${renderTonePinyin(w.pinyin, true)}</div>
                     </button>`;
                 }).join('')}
               </div>
@@ -5090,9 +5367,9 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                 ${right.map(w => {
                   const matched = trainerSession.matchMatchedIds.includes(w.id);
                   return `
-                    <button onclick="selectMatchRight('${escapeJsAttr(w.id)}')" ${matched ? 'disabled' : ''} class="w-full min-h-[78px] p-3 rounded-2xl border text-left flex flex-col justify-center transition ${matched ? 'bg-emerald-50 border-emerald-200 opacity-40' : 'bg-white border-stone-200 hover:border-stone-400'}">
-                      <div class="text-sm font-semibold text-stone-900 leading-snug line-clamp-2">${escapeHtml(w.ru)}</div>
-                      ${w.en ? `<div class="text-xs text-stone-500 mt-0.5 truncate">${escapeHtml(w.en)}</div>` : ''}
+                    <button onclick="selectMatchRight('${escapeJsAttr(w.id)}')" ${matched ? 'disabled' : ''} class="w-full h-[86px] p-2.5 sm:p-3 rounded-2xl border text-left flex flex-col justify-center overflow-hidden transition ${matched ? 'bg-emerald-50 border-emerald-200 opacity-40' : 'bg-white border-stone-200 hover:border-stone-400'}">
+                      <div class="text-xs sm:text-sm font-semibold text-stone-900 leading-snug line-clamp-2">${escapeHtml(w.ru)}</div>
+                      ${w.en ? `<div class="text-[11px] sm:text-xs text-stone-500 mt-0.5 truncate">${escapeHtml(w.en)}</div>` : ''}
                     </button>`;
                 }).join('')}
               </div>
@@ -5355,6 +5632,82 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     // Natural curated living Chinese sentences with accurate Russian & English translations
     // Each word can have multiple natural variants rotated on each generation
     const CURATED_SENTENCES = {
+      '你好': [
+        { tokens: ['你好', '！', '认识', '你', '很', '高兴', '。'], ru: 'Привет! Очень рад с тобой познакомиться.', en: 'Hello! Very nice to meet you.', tip: 'Самое естественное начало разговора на китайском: 你好！(nǐ hǎo).' },
+        { tokens: ['老师', '，', '你好', '！', '今天', '天气', '很', '好', '。'], ru: 'Здравствуйте, учитель! Сегодня отличная погода.', en: 'Hello, teacher! The weather is nice today.', tip: 'Если два 3-х тона стоят подряд (nǐ hǎo), первый в речи звучит как 2-й: ní hǎo.' }
+      ],
+      '谢谢': [
+        { tokens: ['谢谢', '你', '的', '帮助', '！'], ru: 'Большое спасибо за твою помощь!', en: 'Thank you for your help!', tip: 'Второй слог в 谢谢 (xiè xie) произносится легко, без ударения.' },
+        { tokens: ['这', '杯', '茶', '很', '好喝', '，', '谢谢', '！'], ru: 'Этот чай очень вкусный, спасибо!', en: 'This cup of tea is delicious, thank you!', tip: 'Отвечать на 谢谢 принято фразой 不客气 (bú kèqi — «не за что»).' }
+      ],
+      '再见': [
+        { tokens: ['明天', '见', '，', '再见', '！'], ru: 'Увидимся завтра, пока!', en: 'See you tomorrow, goodbye!', tip: '再 (снова) + 见 (увидеться) — буквально «до новой встречи».' }
+      ],
+      '对不起': [
+        { tokens: ['对不起', '，', '我', '来', '晚', '了', '。'], ru: 'Извини, я опоздал.', en: 'Sorry, I am late.', tip: 'На извинение 对不起 обычно отвечают 没关系 (ничего страшного).' }
+      ],
+      '没关系': [
+        { tokens: ['没关系', '，', '我们', '还有', '时间', '。'], ru: 'Ничего страшного, у нас ещё есть время.', en: 'No problem, we still have time.', tip: 'Очень тёплая вежливая фраза — пригодится в любой поездке.' }
+      ],
+      '钱': [
+        { tokens: ['这', '本', '书', '多少', '钱', '？'], ru: 'Сколько стоит эта книга?', en: 'How much is this book?', tip: 'Главная фраза для покупок в Китае: 多少钱？ (duōshao qián?).' },
+        { tokens: ['我', '今天', '没有', '带', '很多', '钱', '。'], ru: 'Я сегодня не взял с собой много денег.', en: 'I did not bring much money today.', tip: 'Отрицание прошлого действия строится через 没有 (méiyǒu).' }
+      ],
+      '商店': [
+        { tokens: ['我', '去', '商店', '买', '一点儿', '水果', '。'], ru: 'Я схожу в магазин купить немного фруктов.', en: 'I am going to the store to buy some fruit.', tip: '去 + место + действие: «пойти куда-то, чтобы сделать что-то».' },
+        { tokens: ['家', '附近', '有', '一', '家', '小', '商店', '。'], ru: 'Рядом с домом есть небольшой магазинчик.', en: 'There is a small shop near my home.', tip: 'Для магазинов, ресторанов и компаний используется счётное слово 家 (jiā).' }
+      ],
+      '水': [
+        { tokens: ['请', '给', '我', '一', '杯', '热', '水', '。'], ru: 'Дайте мне, пожалуйста, стакан горячей воды.', en: 'Please give me a glass of hot water.', tip: 'В Китае почти всегда пьют именно горячую воду — 热水 (rè shuǐ)!' }
+      ],
+      '老师': [
+        { tokens: ['我们', '的', '中文', '老师', '很', '热情', '。'], ru: 'Наш учитель китайского очень душевный.', en: 'Our Chinese teacher is very enthusiastic.', tip: 'Счётное слово для учителей — вежливое 位 (wèi): 一位老师.' }
+      ],
+      '学生': [
+        { tokens: ['他', '是', '学习', '中文', '的', '学生', '。'], ru: 'Он студент, который изучает китайский.', en: 'He is a student who studies Chinese.', tip: 'Определение с 的 всегда стоит ПЕРЕД существительным (学生).' }
+      ],
+      '家': [
+        { tokens: ['晚上', '我', '喜欢', '在', '家', '看', '电影', '。'], ru: 'Вечером я люблю смотреть фильмы дома.', en: 'In the evening I like watching movies at home.', tip: '在家 (zài jiā) означает «дома» и ставится перед действием.' }
+      ],
+      '学校': [
+        { tokens: ['我', '每天', '早上', '八点', '去', '学校', '。'], ru: 'Каждое утро в восемь я иду в школу.', en: 'Every morning at 8 I go to school.', tip: 'Порядок времени: сначала 每天 (каждый день), потом 早上 (утром), потом час.' }
+      ],
+      '医院': [
+        { tokens: ['朋友', '感冒', '了', '，', '我', '陪', '他', '去', '医院', '。'], ru: 'Друг простудился, я провожу его в больницу.', en: 'My friend caught a cold, I am going to the hospital with him.', tip: '医院 буквально «учреждение медицины» (医 + 院).' }
+      ],
+      '饭店': [
+        { tokens: ['这', '家', '饭店', '的', '菜', '非常', '好吃', '！'], ru: 'Блюда в этом ресторане невероятно вкусные!', en: 'The food at this restaurant is super delicious!', tip: '饭店 может означать как ресторан, так и гостиницу.' }
+      ],
+      '东西': [
+        { tokens: ['商店', '里', '的', '东西', '又', '便宜', '又', '好', '。'], ru: 'Вещи в этом магазине и недорогие, и качественные.', en: 'The things in this shop are both affordable and good.', tip: '东西 буквально «восток-запад», а вместе означает просто «вещи».' }
+      ],
+      '电脑': [
+        { tokens: ['我', '每天', '都', '用', '电脑', '工作', '。'], ru: 'Я каждый день работаю за компьютером.', en: 'I use a computer for work every day.', tip: '用电脑 (с помощью компьютера) ставится ПЕРЕД глаголом 工作.' }
+      ],
+      '衣服': [
+        { tokens: ['这', '件', '衣服', '很', '适合', '你', '！'], ru: 'Эта вещь тебе очень идёт!', en: 'This piece of clothing suits you very well!', tip: 'Для верхней одежды используют счётное слово 件 (jiàn).' }
+      ],
+      '狗': [
+        { tokens: ['朋友', '家', '有', '一', '只', '很', '聪明', '的', '狗', '。'], ru: 'У друга дома живёт очень умная собака.', en: 'My friend has a very smart dog at home.', tip: 'Для собак и кошек используется счётное слово 只 (zhī).' }
+      ],
+      '休息': [
+        { tokens: ['累', '了', '就', '休息', '一下', '，', '喝', '杯', '茶', '吧', '。'], ru: 'Если устал — отдохни немного, выпей чаю.', en: 'If you are tired, take a short rest and have some tea.', tip: '一下 (yíxià) после глагола смягчает просьбу: «чуть-чуть отдохни».' }
+      ],
+      '卖': [
+        { tokens: ['这', '家', '店', '卖', '很多', '好喝', '的', '中国', '茶', '。'], ru: 'В этой лавке продаётся много вкусного китайского чая.', en: 'This shop sells lots of delicious Chinese tea.', tip: 'Запомни пару: 买 (mǎi — покупать) и 卖 (mài — продавать, сверху «плюсик» 十).' }
+      ],
+      '穿': [
+        { tokens: ['今天', '很', '冷', '，', '多', '穿', '一点儿', '衣服', '。'], ru: 'Сегодня холодно, одевайся потеплее.', en: 'It is cold today, put on warmer clothes.', tip: '多 + глагол (多穿, 多喝) — дружеский совет «делай побольше».' }
+      ],
+      '找': [
+        { tokens: ['你', '在', '找', '什么', '呢', '？'], ru: 'Что ты ищешь?', en: 'What are you looking for?', tip: 'В сочетании с 在...呢 фраза звучит максимально мягко и живо.' }
+      ],
+      '忙': [
+        { tokens: ['最近', '工作', '很', '忙', '，', '周末', '想', '好好', '休息', '。'], ru: 'В последнее время много дел на работе, на выходных хочу как следует отдохнуть.', en: 'Work has been busy lately, I want to rest well this weekend.', tip: '好好 + глагол означает «как следует, от души».' }
+      ],
+      '觉得': [
+        { tokens: ['我', '觉得', '每天', '学', '几', '个', '词', '很', '轻松', '。'], ru: 'Мне кажется, учить по несколько слов в день очень легко.', en: 'I feel learning a few words every day is super easy.', tip: '觉得 (juéde) — идеальный глагол для личного мнения.' }
+      ],
       '喜欢': [
         { tokens: ['我', '最', '喜欢', '喝', '热', '咖啡', '。'], ru: 'Больше всего я люблю пить горячий кофе.', en: 'I like drinking hot coffee the most.', tip: '最喜欢 (zuì xǐhuan) — «любить больше всего».' },
         { tokens: ['你', '喜欢', '看', '电影', '吗', '？'], ru: 'Тебе нравится смотреть фильмы?', en: 'Do you like watching movies?', tip: 'После 喜欢 может идти как существительное, так и действие (глагол).' },
@@ -5495,7 +5848,30 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       '有点儿': { hanzi: '有点儿', pinyin: 'yǒu diǎnr', ru: 'немного (с оттенком жалобы)', en: 'a bit (slightly negative)', pos: 'other', note: 'Ставится ПЕРЕД прилагательным: 有点儿累' },
       '可爱': { hanzi: '可爱', pinyin: 'kě ài', ru: 'милый, симпатичный', en: 'cute, lovely', pos: 'adj', note: '可 (достойный) + 爱 (любви)' },
       '明年': { hanzi: '明年', pinyin: 'míng nián', ru: 'в следующем году', en: 'next year', pos: 'time', note: '明 (следующий) + 年 (год)' },
-      '我觉得': { hanzi: '我觉得', pinyin: 'wǒ jué de', ru: 'я считаю, по-моему', en: 'I think, in my opinion', pos: 'other', note: 'Самая частая связка для выражения мнения' }
+      '我觉得': { hanzi: '我觉得', pinyin: 'wǒ jué de', ru: 'я считаю, по-моему', en: 'I think, in my opinion', pos: 'other', note: 'Самая частая связка для выражения мнения' },
+      '多少': { hanzi: '多少', pinyin: 'duō shao', ru: 'сколько', en: 'how much / how many', pos: 'other', note: '多少钱 — сколько стоит?' },
+      '带': { hanzi: '带', pinyin: 'dài', ru: 'брать с собой, носить', en: 'to bring, carry', pos: 'verb', note: '带钱 — взять деньги с собой' },
+      '附近': { hanzi: '附近', pinyin: 'fù jìn', ru: 'рядом, поблизости', en: 'nearby', pos: 'noun', note: '家附近 — рядом с домом' },
+      '小': { hanzi: '小', pinyin: 'xiǎo', ru: 'маленький', en: 'small, little', pos: 'adj', note: 'Антоним 大 (большой)' },
+      '请': { hanzi: '请', pinyin: 'qǐng', ru: 'пожалуйста, просить', en: 'please, invite', pos: 'verb', note: 'Вежливое начало просьбы' },
+      '还有': { hanzi: '还有', pinyin: 'hái yǒu', ru: 'ещё есть', en: 'still have', pos: 'verb', note: '还 (ещё) + 有 (иметь)' },
+      '晚': { hanzi: '晚', pinyin: 'wǎn', ru: 'поздно', en: 'late', pos: 'adj', note: '来晚了 — опоздал' },
+      '见': { hanzi: '见', pinyin: 'jiàn', ru: 'увидеться', en: 'to see, meet', pos: 'verb', note: '明天见 — до завтра!' },
+      '八点': { hanzi: '八点', pinyin: 'bā diǎn', ru: 'восемь часов', en: '8 o’clock', pos: 'time', note: '点 (diǎn) — час на часах' },
+      '感冒': { hanzi: '感冒', pinyin: 'gǎn mào', ru: 'простудиться', en: 'catch a cold', pos: 'verb', note: '感冒了 — простудился' },
+      '陪': { hanzi: '陪', pinyin: 'péi', ru: 'сопровождать, составить компанию', en: 'to accompany', pos: 'verb', note: '陪朋友 — составить компанию другу' },
+      '里': { hanzi: '里', pinyin: 'lǐ', ru: 'внутри, в', en: 'inside, in', pos: 'other', note: 'Ставится ПОСЛЕ места: 商店里' },
+      '便宜': { hanzi: '便宜', pinyin: 'pián yi', ru: 'дешёвый, недорогой', en: 'affordable, cheap', pos: 'adj', note: 'Обрати внимание на чтение pián' },
+      '件': { hanzi: '件', pinyin: 'jiàn', ru: 'счётное слово (одежда, дела)', en: 'measure word (clothes)', pos: 'other', note: '一件衣服 — одна вещь' },
+      '适合': { hanzi: '适合', pinyin: 'shì hé', ru: 'подходить, быть к лицу', en: 'to suit, fit', pos: 'verb', note: '很适合你 — тебе очень идёт' },
+      '聪明': { hanzi: '聪明', pinyin: 'cōng ming', ru: 'умный, сообразительный', en: 'smart, clever', pos: 'adj', note: 'О людях и животных' },
+      '就': { hanzi: '就', pinyin: 'jiù', ru: 'тогда, сразу', en: 'then, just', pos: 'other', note: 'Связка следствия' },
+      '一下': { hanzi: '一下', pinyin: 'yí xià', ru: 'немного, разок', en: 'a bit, briefly', pos: 'other', note: 'Смягчает действие' },
+      '店': { hanzi: '店', pinyin: 'diàn', ru: 'лавка, магазин', en: 'shop', pos: 'noun', note: '一家店 — один магазин' },
+      '多': { hanzi: '多', pinyin: 'duō', ru: 'много, побольше', en: 'more, many', pos: 'adj', note: 'Перед глаголом — «побольше»' },
+      '最近': { hanzi: '最近', pinyin: 'zuì jìn', ru: 'в последнее время', en: 'recently, lately', pos: 'time', note: '最 (самый) + 近 (близкий)' },
+      '好好': { hanzi: '好好', pinyin: 'hǎo hǎo', ru: 'как следует, от души', en: 'properly, well', pos: 'other', note: '好好休息 — хорошенько отдохнуть' },
+      '轻松': { hanzi: '轻松', pinyin: 'qīng sōng', ru: 'лёгкий, непринуждённый', en: 'easy, relaxed', pos: 'adj', note: '轻 (лёгкий) + 松 (свободный)' }
     });
 
     // Semantic groups so dynamic combinations NEVER produce absurd pairs like "drink a book" or "delicious movie"
@@ -5564,8 +5940,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         if (SEMANTIC_SETS.place.has(h)) {
           return {
             targetId: word.id,
-            tokens: [makeToken('今天'), makeToken('我', ), makeToken('想'), makeToken('去'), makeToken(h, word), makeToken('。')],
-            ru: `Сегодня я хочу пойти туда: ${ru}.`,
+            tokens: [makeToken('今天'), makeToken('我'), makeToken('想'), makeToken('去'), makeToken(h, word), makeToken('。')],
+            ru: `Сегодня хочу заглянуть в «${ru}».`,
             en: `Today I want to go to the ${en}.`,
             grammarTip: `После глагола 去 (идти/ехать) сразу ставится место назначения (${h}).`
           };
@@ -5573,8 +5949,8 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         if (SEMANTIC_SETS.person.has(h)) {
           return {
             targetId: word.id,
-            tokens: [makeToken('明天'), makeToken('我'), makeToken('和'), makeToken(h, word), makeToken('一起', ), makeToken('喝'), makeToken('茶'), makeToken('。')],
-            ru: `Завтра мы вместе пьём чай (компания: ${ru}).`,
+            tokens: [makeToken('明天'), makeToken('我'), makeToken('和'), makeToken(h, word), makeToken('一起'), makeToken('喝'), makeToken('茶'), makeToken('。')],
+            ru: `Завтра мы вместе попьём чаю (компания — ${ru}).`,
             en: `Tomorrow I will drink tea together with ${en}.`,
             grammarTip: `Конструкция 和 + человек (${h}) + 一起 + действие.`
           };
@@ -5583,7 +5959,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           return {
             targetId: word.id,
             tokens: [makeToken('我'), makeToken('想'), makeToken('买'), makeToken('一'), makeToken(mw), makeToken(h, word), makeToken('。')],
-            ru: `Я хочу купить: ${ru}.`,
+            ru: `Я хочу купить «${ru}».`,
             en: `I want to buy one ${en}.`,
             grammarTip: `Между числительным 一 и существительным ${h} стоит счётное слово ${mw}.`
           };
@@ -5591,7 +5967,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         return {
           targetId: word.id,
           tokens: [makeToken('我'), makeToken('很'), makeToken('喜欢'), makeToken(h, word), makeToken('。')],
-          ru: `Мне очень нравится: ${ru}.`,
+          ru: `Мне очень нравится «${ru}».`,
           en: `I really like ${en}.`,
           grammarTip: `Универсальная живая конструкция: 我很喜欢 + предмет/явление (${h}).`
         };
@@ -6079,6 +6455,9 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       if (kpiDayStreak) kpiDayStreak.textContent = dayStreakLabel;
       if (actStreakPill) actStreakPill.textContent = dayStreakLabel;
 
+      renderGoalAndSealsCard();
+      renderWordOfDayCard();
+
       const chartEl = document.getElementById('activity-7day-chart');
       const weekTotalEl = document.getElementById('activity-week-total');
       if (chartEl) {
@@ -6187,6 +6566,323 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           </div>`).join('');
       }
       safeCreateIcons();
+    }
+
+    function renderGoalAndSealsCard() {
+      const el = document.getElementById('progress-goal-seals-card');
+      if (!el) return;
+      const goal = Math.max(1, Number(state.dailyGoal) || 7);
+      const todayDone = getTodayActivityCount();
+      const goalPct = Math.min(100, Math.round((todayDone / goal) * 100));
+      const goalMet = todayDone >= goal;
+      const { learnedCount, current, next } = getSealRankInfo();
+      const nextTarget = next ? next.min : current.min;
+      const rankPct = next ? Math.min(100, Math.round(((learnedCount - current.min) / Math.max(1, next.min - current.min)) * 100)) : 100;
+
+      el.innerHTML = `
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-sm font-bold text-stone-900 flex items-center gap-1.5">
+              <span>🍵</span>
+              <span>Цель дня: 1 чайная пауза</span>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${goalMet ? 'bg-emerald-50 border border-emerald-200 text-[#1F7A5C]' : 'bg-stone-100 text-stone-600'}">
+              ${goalMet ? 'День защищён 🔥' : `${todayDone} / ${goal}`}
+            </span>
+          </div>
+          <div class="h-2.5 w-full rounded-full bg-stone-100 overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-500 ${goalMet ? 'bg-[#1F7A5C]' : 'bg-[#C83E37]'}" style="width:${goalPct}%"></div>
+          </div>
+          <div class="text-xs text-stone-500">
+            ${goalMet
+              ? 'Отличный ритм! Сегодняшняя серия засчитана — заходи завтра, чтобы не прервать огонь.'
+              : `Сделай ещё <b>${goal - todayDone}</b> ${pluralWordsRu(goal - todayDone)} в любом тренажёре — и день защищён!`}
+          </div>
+        </div>
+
+        <div class="pt-3.5 border-t border-stone-100 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl border-2 border-[#C83E37] bg-[#FDF2F2] text-[#C83E37] fc-seal-char font-bold text-2xl flex items-center justify-center shrink-0 shadow-2xs -rotate-3">${current.char}</div>
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold uppercase tracking-wide text-stone-400">Красная печать</div>
+                <div class="text-sm font-bold text-stone-900 truncate">${escapeHtml(current.title)}</div>
+                <div class="text-[11px] text-stone-500">${next ? `До «${escapeHtml(next.title)}»: ${learnedCount}/${nextTarget}` : `Максимальный ранг (${learnedCount} слов)!`}</div>
+              </div>
+            </div>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-stone-100 overflow-hidden">
+            <div class="h-full rounded-full bg-[#C83E37] transition-all duration-500" style="width:${rankPct}%"></div>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5 pt-0.5">
+            ${SEAL_RANKS.map(r => {
+              const unlocked = learnedCount >= r.min;
+              return `
+                <div title="${escapeHtml(r.title)} (${r.min}+ слов)" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border text-center ${unlocked ? 'border-[#C83E37]/30 bg-[#FDF2F2]/60' : 'border-stone-200/70 bg-stone-50/70 opacity-45'}">
+                  <span class="w-7 h-7 rounded-lg border ${unlocked ? 'border-[#C83E37] text-[#C83E37] bg-white' : 'border-stone-300 text-stone-400 bg-stone-100'} fc-seal-char font-bold text-sm flex items-center justify-center">${r.char}</span>
+                  <span class="text-[10px] font-medium ${unlocked ? 'text-stone-700' : 'text-stone-400'} tabular-nums">${r.min}+</span>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderWordOfDayCard() {
+      const el = document.getElementById('word-of-day-card');
+      if (!el) return;
+      const wod = getWordOfTheDay();
+      const inDict = state.words.some(w => w.hanzi === wod.hanzi);
+      el.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100/80 px-2.5 py-0.5 rounded-full">✨ Слово дня</span>
+            <button type="button" onclick="speakChinese('${escapeJsAttr(wod.hanzi)}')" class="px-2.5 py-1 rounded-lg bg-white border border-amber-200 hover:border-[#C83E37] text-stone-700 hover:text-[#C83E37] text-xs font-medium flex items-center gap-1 transition">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              <span>Слушать</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-white border border-amber-200/80 shadow-2xs flex items-center justify-center text-4xl font-bold hanzi text-stone-900 shrink-0">${escapeHtml(wod.hanzi)}</div>
+            <div class="min-w-0">
+              <div class="text-base font-bold">${renderTonePinyin(wod.pinyin, false)}</div>
+              <div class="text-sm font-semibold text-stone-900">${escapeHtml(wod.ru)}</div>
+              <div class="text-xs font-medium text-[#1F7A5C] mt-0.5">${escapeHtml(wod.formula)}</div>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${escapeHtml(wod.story)}</p>
+        </div>
+        <div class="pt-2 border-t border-amber-200/50 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-stone-400">Обновляется каждый день</span>
+          ${inDict
+            ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[#1F7A5C] text-xs font-semibold">✓ Уже в словаре</span>`
+            : `<button type="button" id="wod-add-btn" onclick="addWordOfDayToDict()" class="px-3.5 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                 <span>В мой словарь</span>
+               </button>`}
+        </div>`;
+    }
+
+    async function addWordOfDayToDict() {
+      const wod = getWordOfTheDay();
+      if (state.words.some(w => w.hanzi === wod.hanzi)) {
+        showToast(`«${wod.hanzi}» уже в твоём словаре`);
+        return;
+      }
+      const w = normalizeWordSrs({
+        id: generateWordId('wod'),
+        hanzi: wod.hanzi,
+        pinyin: wod.pinyin,
+        ru: wod.ru,
+        en: wod.en || '',
+        pos: wod.pos || 'other',
+        measure: '',
+        tag: 'Слово дня',
+        note: `${wod.formula} — ${wod.story}`,
+        status: 'new',
+        mistakes: 0,
+        reviews: 0
+      });
+      state.words.unshift(w);
+      markWordsDirty(w);
+      resetSrsQueue();
+      saveState({ skipCloud: true, pending: true });
+      document.getElementById('nav-word-count').textContent = state.words.length;
+      renderProgress();
+      if (isCloudConnected && supabaseClient && state.currentUser) {
+        const res = await syncDirtyChangesToCloud([w]);
+        showToast(res.ok ? `Слово дня «${wod.hanzi}» сохранено в облако!` : `Добавлено в словарь: ${wod.hanzi}`);
+      } else {
+        showToast(`Слово дня «${wod.hanzi}» добавлено в словарь!`);
+      }
+    }
+
+    // --- Shareable Victory Card Generator (100% local HTML5 Canvas, works offline & in China) ---
+    let _lastShareCardDataUrl = '';
+    let _lastShareCardText = '';
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function buildShareCardDataUrl(opts = {}) {
+      const todayDone = getTodayActivityCount();
+      const dayStreak = getDailyStudyStreak();
+      const { learnedCount, current } = getSealRankInfo();
+      const roundTotal = opts.roundTotal || todayDone;
+      const accuracyPct = opts.accuracyPct != null ? opts.accuracyPct : null;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext('2d');
+
+      // Warm rice-paper background
+      ctx.fillStyle = '#FAF9F6';
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      // Subtle decorative ink frame
+      ctx.strokeStyle = '#E7E5E4';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(48, 48, 984, 984);
+
+      ctx.strokeStyle = 'rgba(200, 62, 55, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(66, 66, 948, 948);
+
+      // Top brand badge
+      ctx.fillStyle = '#C83E37';
+      drawRoundedRectPath(ctx, 108, 108, 64, 64, 16);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 36px "PingFang SC", "Noto Sans SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('汉', 140, 142);
+
+      ctx.fillStyle = '#1C1917';
+      ctx.font = 'bold 34px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('HanziLab', 192, 132);
+      ctx.fillStyle = '#78716C';
+      ctx.font = '22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText('Китайский — легко и в кайф', 192, 164);
+
+      // Authentic Red Chinese Seal Stamp in center-top
+      ctx.save();
+      ctx.translate(540, 355);
+      ctx.rotate(-0.07);
+      ctx.fillStyle = '#FDF2F2';
+      ctx.strokeStyle = '#C83E37';
+      ctx.lineWidth = 10;
+      drawRoundedRectPath(ctx, -108, -108, 216, 216, 28);
+      ctx.fill();
+      ctx.stroke();
+      ctx.lineWidth = 3;
+      drawRoundedRectPath(ctx, -92, -92, 184, 184, 20);
+      ctx.stroke();
+      ctx.fillStyle = '#C83E37';
+      ctx.font = 'bold 116px "KaiTi", "STKaiti", "Songti SC", "PingFang SC", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('会', 0, -10);
+      ctx.font = 'bold 20px -apple-system, sans-serif';
+      ctx.fillText('З Н А Ю', 0, 68);
+      ctx.restore();
+
+      // Main Victory Headline
+      ctx.fillStyle = '#1C1917';
+      ctx.font = 'bold 54px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const headline = opts.roundTotal
+        ? `🍵 Раунд пройден: ${roundTotal} ${pluralWordsRu(roundTotal)}!`
+        : (todayDone > 0 ? `🍵 Сегодня: ${todayDone} ${pluralWordsRu(todayDone)}!` : '🍵 Учу китайский с HanziLab!');
+      ctx.fillText(headline, 540, 545);
+
+      ctx.fillStyle = '#57534E';
+      ctx.font = '28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText(`Печать «${current.char}» · ${current.title}`, 540, 608);
+
+      // 3 Stat Tiles
+      const tiles = [
+        { val: `🔥 ${dayStreak}`, label: `${pluralDaysRu(dayStreak)} подряд`, color: '#D97706' },
+        { val: accuracyPct != null ? `${accuracyPct}%` : `${todayDone}`, label: accuracyPct != null ? 'с первого раза' : 'ответов сегодня', color: '#1F7A5C' },
+        { val: `${Math.max(learnedCount, state.words.length)}`, label: learnedCount >= 5 ? 'слов в памяти' : 'слов в словаре', color: '#1C1917' }
+      ];
+      tiles.forEach((t, idx) => {
+        const x = 110 + idx * 295;
+        const y = 680;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#E7E5E4';
+        ctx.lineWidth = 3;
+        drawRoundedRectPath(ctx, x, y, 270, 178, 26);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = t.color;
+        ctx.font = 'bold 54px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(t.val, x + 135, y + 72);
+
+        ctx.fillStyle = '#78716C';
+        ctx.font = '24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillText(t.label, x + 135, y + 130);
+      });
+
+      // Footer
+      ctx.fillStyle = '#A8A29E';
+      ctx.font = '24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('pickdick001.github.io/hanzilab', 540, 965);
+
+      const text = opts.roundTotal
+        ? `🍵 Прошёл раунд в HanziLab: ${roundTotal} ${pluralWordsRu(roundTotal)}${accuracyPct != null ? ` (${accuracyPct}% с первого раза)` : ''} · 🔥 ${dayStreak} ${pluralDaysRu(dayStreak)} подряд!\nУчи китайский бесплатно: https://pickdick001.github.io/hanzilab/`
+        : `🍵 Мой прогресс в HanziLab: сегодня ${todayDone} ответов · 🔥 ${dayStreak} ${pluralDaysRu(dayStreak)} подряд · Печать «${current.char} ${current.title}»!\nПопробуй сам: https://pickdick001.github.io/hanzilab/`;
+
+      return { dataUrl: canvas.toDataURL('image/png'), text };
+    }
+
+    function openShareCardModal(opts = {}) {
+      try {
+        const res = buildShareCardDataUrl(opts);
+        _lastShareCardDataUrl = res.dataUrl;
+        _lastShareCardText = res.text;
+        const img = document.getElementById('share-card-preview');
+        if (img) img.src = res.dataUrl;
+        const modal = document.getElementById('share-modal');
+        if (modal) modal.classList.remove('hidden');
+        safeCreateIcons();
+      } catch (e) {
+        showToast('Не удалось сформировать карточку');
+      }
+    }
+
+    function closeShareCardModal() {
+      const modal = document.getElementById('share-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function shareCardNative() {
+      if (!_lastShareCardDataUrl) return;
+      try {
+        const resp = await fetch(_lastShareCardDataUrl);
+        const blob = await resp.blob();
+        const file = new File([blob], 'hanzilab-progress.png', { type: 'image/png' });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: 'Мой прогресс в HanziLab', text: _lastShareCardText, files: [file] });
+          return;
+        }
+        if (navigator.share) {
+          await navigator.share({ title: 'Мой прогресс в HanziLab', text: _lastShareCardText, url: 'https://pickdick001.github.io/hanzilab/' });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      downloadShareCardPng();
+      copyTextSafe(_lastShareCardText, 'Картинка скачана, а текст скопирован — можно отправлять!');
+    }
+
+    function downloadShareCardPng() {
+      if (!_lastShareCardDataUrl) return;
+      const a = document.createElement('a');
+      a.href = _lastShareCardDataUrl;
+      a.download = `hanzilab_${todayDateKey()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Карточка PNG сохранена!');
+    }
+
+    function copyShareCardText() {
+      copyTextSafe(_lastShareCardText, 'Текст прогресса скопирован!');
     }
 
     // =========================================================================
@@ -7227,6 +7923,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         ['word-modal', closeWordModal],
         ['import-modal', closeImportModal],
         ['hsk-modal', closeHskModal],
+        ['share-modal', closeShareCardModal],
         ['auth-modal', closeAuthModal],
         ['mobile-modal', closeMobileModal],
         ['cloud-modal', closeCloudModal]
@@ -7444,6 +8141,10 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           state.reviewsToday = 0;
           state.newTodayCount = 0;
           state.streak = 0;
+          state.activityHistory = {};
+          state.onboardingDone = false;
+          state.dailyGoalCelebratedDate = '';
+          updateDailyGoalBadge();
           markWordsDeleted('ALL');
           markWordsDirty(state.words);
           resetSrsQueue();
@@ -7794,6 +8495,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           resetSrsQueue();
           saveState({ skipCloud: true, pending: true });
           renderDictionary();
+          if (state.activeTab === 'progress') renderProgress();
           if (isCloudConnected && supabaseClient && state.currentUser) {
             const res = await syncDirtyChangesToCloud();
             showToast(res.ok ? 'Весь словарь очищен' : 'Очищено локально (синхронизируется при появлении сети)');
@@ -7868,6 +8570,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
           resetSrsQueue();
           saveState({ skipCloud: true, pending: true });
           renderDictionary();
+          if (state.activeTab === 'progress') renderProgress();
           if (isCloudConnected && supabaseClient && state.currentUser) {
             const res = await syncDirtyChangesToCloud();
             showToast(res.ok ? `Удалено слов: ${count}` : `Удалено локально: ${count} (синхронизируется при сети)`);
@@ -7905,6 +8608,48 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         copyTextSafe(sql, 'SQL-схема скопирована! Вставь её в Supabase → SQL Editor → Run');
       });
 
+      // Mobile Dictionary filters drawer toggle
+      const dictFiltersToggle = document.getElementById('dict-filters-toggle-btn');
+      if (dictFiltersToggle) {
+        dictFiltersToggle.addEventListener('click', () => {
+          const row = document.getElementById('dict-filters-row');
+          const meta = document.getElementById('dict-meta-row');
+          const isOpen = dictFiltersToggle.getAttribute('aria-expanded') === 'true';
+          dictFiltersToggle.setAttribute('aria-expanded', String(!isOpen));
+          if (row) {
+            row.classList.toggle('hidden', isOpen);
+            row.classList.toggle('grid', !isOpen);
+            row.classList.toggle('grid-cols-2', !isOpen);
+          }
+          if (meta) {
+            meta.classList.toggle('hidden', isOpen);
+            meta.classList.toggle('flex', !isOpen);
+          }
+        });
+      }
+
+      // Mobile Phrases word-chip picker toggle
+      const sentChipsToggle = document.getElementById('sent-chips-toggle-btn');
+      if (sentChipsToggle) {
+        sentChipsToggle.addEventListener('click', () => {
+          const wrap = document.getElementById('sent-word-chips-wrap');
+          const chev = document.getElementById('sent-chips-chevron');
+          if (!wrap) return;
+          const hiddenNow = wrap.classList.toggle('hidden');
+          if (chev) chev.textContent = hiddenNow ? 'Выбрать слова ▾' : 'Скрыть слова ▴';
+        });
+      }
+
+      // Share Victory Card modal buttons
+      const closeShareBtn = document.getElementById('close-share-modal');
+      if (closeShareBtn) closeShareBtn.addEventListener('click', closeShareCardModal);
+      const nativeShareBtn = document.getElementById('share-card-native-btn');
+      if (nativeShareBtn) nativeShareBtn.addEventListener('click', shareCardNative);
+      const dlShareBtn = document.getElementById('share-card-download-btn');
+      if (dlShareBtn) dlShareBtn.addEventListener('click', downloadShareCardPng);
+      const copyShareBtn = document.getElementById('share-card-copy-btn');
+      if (copyShareBtn) copyShareBtn.addEventListener('click', copyShareCardText);
+
       // Confirm modal buttons
       document.getElementById('confirm-cancel').addEventListener('click', () => {
         document.getElementById('confirm-modal').classList.add('hidden');
@@ -7929,13 +8674,15 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       URL.revokeObjectURL(url);
     }
 
-    // Boot
+    // Boot — land immediately on Cards ("Тренажёры") for instant 5-second start!
     loadState();
     bindEvents();
     updateHidePinyinBtn();
     updateHeaderUserUI();
     updateAdminNavVisibility();
-    switchTab('dictionary');
+    document.getElementById('nav-word-count').textContent = state.words.length;
+    updateDailyGoalBadge();
+    switchTab(state.words.length > 0 ? 'trainers' : 'dictionary');
     checkUrlSyncHash();
     initSupabaseCloud();
 
