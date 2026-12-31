@@ -284,9 +284,9 @@
         <div class="flex flex-col lg:flex-row gap-2 sm:gap-3">
           <div class="flex items-center gap-2 flex-1">
             <div class="relative flex-1 min-w-0">
-              <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input id="dict-search" type="text" placeholder="Поиск слова или пиньиня..." class="w-full pl-9 pr-8 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-[#C83E37]/20 focus:border-[#C83E37]" />
-              <button type="button" id="dict-search-clear" title="Очистить поиск" aria-label="Очистить поиск" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 flex items-center justify-center text-xs transition">✕</button>
+              <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="dict-search" type="text" placeholder="Поиск..." class="w-full pl-8 sm:pl-9 pr-7 sm:pr-8 py-2 text-sm rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-[#C83E37]/20 focus:border-[#C83E37]" />
+              <button type="button" id="dict-search-clear" title="Очистить поиск" aria-label="Очистить поиск" class="hidden absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 flex items-center justify-center text-xs transition">✕</button>
             </div>
             <button type="button" id="dict-filters-toggle-btn" aria-expanded="false" class="sm:hidden shrink-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-medium text-stone-700 flex items-center gap-1.5 relative transition">
               <i data-lucide="sliders-horizontal" class="w-4 h-4 text-stone-600"></i>
@@ -314,11 +314,11 @@
               <option value="time">Время</option>
               <option value="other">Прочее</option>
             </select>
-            <button id="open-import-modal-btn" class="w-full sm:w-auto justify-center px-3 py-2 text-xs font-medium rounded-xl border border-stone-200 hover:bg-red-50 hover:border-[#C83E37]/40 text-stone-700 flex items-center gap-1.5 transition">
+            <button id="open-import-modal-btn" class="col-span-2 sm:col-span-1 w-full sm:w-auto justify-center px-3 py-2 text-xs font-medium rounded-xl border border-stone-200 hover:bg-red-50 hover:border-[#C83E37]/40 text-stone-700 flex items-center gap-1.5 transition">
               <i data-lucide="file-up" class="w-4 h-4 text-[#C83E37]"></i>
               <span>Импорт</span>
             </button>
-            <button id="add-hsk-pack-btn" class="w-full sm:w-auto justify-center px-3 py-2 text-xs font-medium rounded-xl border border-stone-200 hover:bg-emerald-50/70 hover:border-[#1F7A5C]/40 text-stone-700 flex items-center gap-1.5 transition">
+            <button id="add-hsk-pack-btn" class="hidden sm:flex sm:w-auto justify-center px-3 py-2 text-xs font-medium rounded-xl border border-stone-200 hover:bg-emerald-50/70 hover:border-[#1F7A5C]/40 text-stone-700 items-center gap-1.5 transition">
               <i data-lucide="package-plus" class="w-4 h-4 text-[#1F7A5C]"></i>
               <span>Наборы HSK 1–3</span>
             </button>
@@ -2769,7 +2769,7 @@
                 <h4 class="font-bold text-stone-900 text-sm">${escapeHtml(deck.title)}</h4>
               </div>
               <p class="text-xs text-stone-500">${escapeHtml(deck.desc)}</p>
-              <div class="text-xs text-stone-400 hanzi">${escapeHtml(sample)}… · <span class="text-stone-600 font-medium">В словаре: ${owned}/${total}</span></div>
+              <div class="text-xs text-stone-400 flex flex-wrap items-center gap-x-1.5 gap-y-0.5"><span class="hanzi">${escapeHtml(sample)}…</span><span>·</span><span class="text-stone-600 font-medium whitespace-nowrap">В словаре: ${owned}/${total}</span></div>
             </div>
             <button type="button" onclick="installHskDeck('${escapeJsAttr(deck.id)}')" ${missing.length === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-semibold shrink-0 transition ${missing.length === 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default' : 'bg-[#1F7A5C] hover:bg-[#176148] text-white shadow-xs'}">
               ${missing.length === 0 ? 'Уже добавлен ✓' : `Добавить +${missing.length}`}
@@ -2815,6 +2815,8 @@
       }
     }
 
+    let lastFilteredDictWords = [];
+
     function renderDictionary() {
       document.getElementById('nav-word-count').textContent = state.words.length;
       const query = (document.getElementById('dict-search').value || '').trim().toLowerCase();
@@ -2828,12 +2830,13 @@
         if (posFilter !== 'all' && w.pos !== posFilter) return false;
         return matchesDictQuery(w, query);
       });
+      lastFilteredDictWords = filtered;
 
-      document.getElementById('dict-summary-count').textContent = `Показано: ${filtered.length} из ${state.words.length}`;
       const grid = document.getElementById('dict-grid');
       const pagEl = document.getElementById('dict-pagination');
 
       if (filtered.length === 0) {
+        document.getElementById('dict-summary-count').textContent = `Показано: 0 из ${state.words.length}`;
         grid.innerHTML = `
           <div class="col-span-full bg-white rounded-2xl border border-dashed border-stone-300 p-10 text-center space-y-2">
             <div class="text-2xl hanzi text-stone-400">空</div>
@@ -2852,6 +2855,9 @@
 
       const visibleSlice = filtered.slice(0, dictVisibleLimit);
       const remaining = filtered.length - visibleSlice.length;
+      document.getElementById('dict-summary-count').textContent = remaining > 0
+        ? `Показано ${visibleSlice.length} из ${filtered.length}`
+        : `Показано: ${filtered.length} из ${state.words.length}`;
 
       grid.innerHTML = visibleSlice.map(w => {
         const sm = statusMeta(w.status);
@@ -2897,7 +2903,7 @@
         }
 
         return `
-          <article class="bg-white rounded-2xl border ${isSelected ? 'border-[#C83E37] ring-2 ring-[#C83E37]/20 bg-red-50/10' : 'border-stone-200'} p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-3">
+          <article data-word-card="${escapeHtml(w.id)}" class="bg-white rounded-2xl border ${isSelected ? 'border-[#C83E37] ring-2 ring-[#C83E37]/20 bg-red-50/10' : 'border-stone-200'} p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-start gap-2.5">
@@ -2962,12 +2968,24 @@
 
 
     function toggleDictWordSelection(id) {
+      let nowSelected = false;
       if (state.selectedDictWordIds.includes(id)) {
         state.selectedDictWordIds = state.selectedDictWordIds.filter(x => x !== id);
+        nowSelected = false;
       } else {
         state.selectedDictWordIds.push(id);
+        nowSelected = true;
       }
-      renderDictionary();
+      // Update card highlight in-place without rebuilding the entire dictionary grid DOM!
+      const card = document.querySelector(`[data-word-card="${CSS.escape(id)}"]`);
+      if (card) {
+        card.classList.toggle('border-[#C83E37]', nowSelected);
+        card.classList.toggle('ring-2', nowSelected);
+        card.classList.toggle('ring-[#C83E37]/20', nowSelected);
+        card.classList.toggle('bg-red-50/10', nowSelected);
+        card.classList.toggle('border-stone-200', !nowSelected);
+      }
+      updateDictBulkBar(lastFilteredDictWords);
     }
 
     function updateDictBulkBar(visibleFiltered) {
@@ -4295,6 +4313,10 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       } else if (scope === 'srs') {
         title = 'План на сегодня выполнен! 🍵';
         desc = 'Все запланированные слова на сегодня пройдены.';
+        const hasNew = getSrsDailyStats().allNew.length > 0;
+        primaryBtn = hasNew
+          ? `<button type="button" onclick="addExtraNewCardsToday(5)" class="px-5 py-3 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white text-sm font-semibold shadow-sm transition">Взять ещё +5 новых слов</button>`
+          : `<button type="button" onclick="openHskModal()" class="px-5 py-3 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white text-sm font-semibold shadow-sm transition">Наборы HSK 1–3</button>`;
       }
       arena.innerHTML = `
         <div class="max-w-lg mx-auto space-y-4">
@@ -4671,7 +4693,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         const isCurrent = id === w.id;
         let cls = 'bg-stone-200 h-2';
         if (st === 'done') cls = 'bg-[#1F7A5C] h-2';
-        else if (isCurrent) cls = isRelearn ? 'bg-amber-500 h-2.5 ring-2 ring-amber-400/35' : 'bg-[#C83E37] h-2.5 ring-2 ring-[#C83E37]/25';
+        else if (isCurrent) cls = isRelearn ? 'bg-amber-100 border-2 border-amber-500 h-2.5' : 'bg-red-50 border-2 border-[#C83E37] h-2.5';
         else if (st === 'relearn') cls = 'bg-amber-400 h-2';
         return `<span data-round-dot="${escapeHtml(id)}" class="flex-1 rounded-full transition-all duration-300 ${cls}"></span>`;
       }).join('');
@@ -4756,7 +4778,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
               </div>
 
               <div class="flashcard-perspective">
-                <div id="fc-inner" onclick="flipFlashcard()" class="flashcard-inner cursor-pointer relative w-full min-h-[340px] sm:min-h-[370px] ${trainerSession.flipped ? 'flipped' : ''}">
+                <div id="fc-inner" onclick="flipFlashcard()" class="flashcard-inner cursor-pointer relative w-full min-h-[385px] sm:min-h-[405px] ${trainerSession.flipped ? 'flipped' : ''}">
                   <!-- Front -->
                   <div class="flashcard-face absolute inset-0 bg-white rounded-3xl border border-stone-200/90 shadow-md shadow-stone-900/[0.04] p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-4">
                     ${isRelearn ? `<span class="absolute top-4 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/70 text-amber-700 text-[11px] font-medium">↻ Ещё раз</span>` : ''}
@@ -4765,11 +4787,11 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                   </div>
 
                   <!-- Back -->
-                  <div class="flashcard-face flashcard-back absolute inset-0 bg-white rounded-3xl border-2 border-[#C83E37]/20 shadow-md shadow-stone-900/[0.04] p-5 sm:p-6 flex flex-col overflow-y-auto text-center">
+                  <div class="flashcard-face flashcard-back absolute inset-0 bg-white rounded-3xl border-2 border-[#C83E37]/20 shadow-md shadow-stone-900/[0.04] p-4 sm:p-6 flex flex-col overflow-y-auto text-center">
                     <button type="button" onclick="event.stopPropagation(); openWordModal('${escapeJsAttr(w.id)}')" title="Редактировать слово" aria-label="Редактировать слово" class="absolute top-3.5 right-3.5 p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition z-10">
                       <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                     </button>
-                    <div class="my-auto w-full flex flex-col items-center gap-2">
+                    <div class="my-auto w-full flex flex-col items-center gap-1.5">
                       <div class="flex items-center gap-2">
                         <div class="text-3xl sm:text-4xl font-bold hanzi text-stone-900">${escapeHtml(w.hanzi)}</div>
                         <button type="button" onclick="event.stopPropagation(); speakChinese('${escapeJsAttr(w.hanzi)}')" title="Озвучить слово" aria-label="Озвучить слово" class="p-2 rounded-full bg-stone-100 hover:bg-red-50 text-stone-700 hover:text-[#C83E37] transition">
@@ -5708,6 +5730,54 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       '觉得': [
         { tokens: ['我', '觉得', '每天', '学', '几', '个', '词', '很', '轻松', '。'], ru: 'Мне кажется, учить по несколько слов в день очень легко.', en: 'I feel learning a few words every day is super easy.', tip: '觉得 (juéde) — идеальный глагол для личного мнения.' }
       ],
+      '知道': [
+        { tokens: ['我', '知道', '这个', '词', '怎么', '读', '！'], ru: 'Я знаю, как читается это слово!', en: 'I know how to read this word!', tip: '怎么读 (zěnme dú) — «как это читается?».' }
+      ],
+      '介绍': [
+        { tokens: ['请', '介绍', '一下', '你', '的', '中国', '朋友', '。'], ru: 'Познакомь меня, пожалуйста, со своим китайским другом.', en: 'Please introduce your Chinese friend.', tip: '介绍一下 — вежливая просьба рассказать или представить.' }
+      ],
+      '帮助': [
+        { tokens: ['谢谢', '你', '一直', '帮助', '我', '学习', '中文', '。'], ru: 'Спасибо, что всегда помогаешь мне учить китайский.', en: 'Thank you for always helping me study Chinese.', tip: '帮助 может быть и глаголом («помогать»), и существительным («помощь»).' }
+      ],
+      '希望': [
+        { tokens: ['我', '希望', '明年', '能', '去', '北京', '旅游', '。'], ru: 'Надеюсь, в следующем году смогу съездить в Пекин.', en: 'I hope I can travel to Beijing next year.', tip: 'После 希望 (xīwàng) сразу идёт желаемое событие.' }
+      ],
+      '开始': [
+        { tokens: ['我们', '现在', '开始', '上课', '吧', '！'], ru: 'Давай начнём занятие прямо сейчас!', en: 'Let us start the lesson right now!', tip: '开始 + действие означает «начать что-то делать».' }
+      ],
+      '准备': [
+        { tokens: ['我', '已经', '准备', '好', '了', '，', '出发', '吧', '！'], ru: 'Я уже готов, поехали!', en: 'I am all ready, let us go!', tip: '准备好了 (zhǔnbèi hǎo le) — «полностью готов».' }
+      ],
+      '运动': [
+        { tokens: ['每天', '运动', '半', '小时', '对', '身体', '很', '好', '。'], ru: 'Полчаса спорта каждый день очень полезны для здоровья.', en: 'Half an hour of exercise every day is great for your health.', tip: '对...很好 — «очень полезно для...».' }
+      ],
+      '跑步': [
+        { tokens: ['早上', '我', '喜欢', '在', '公园', '跑步', '。'], ru: 'По утрам я люблю бегать в парке.', en: 'In the morning I like jogging in the park.', tip: 'Место (在公园) всегда стоит перед глаголом 跑步.' }
+      ],
+      '游泳': [
+        { tokens: ['夏天', '很', '热', '，', '我们', '去', '游泳', '吧', '！'], ru: 'Летом жарко, давай пойдём поплаваем!', en: 'Summer is hot, let us go swimming!', tip: 'В обоих иероглифах 游泳 есть ключ 氵 (вода).' }
+      ],
+      '睡觉': [
+        { tokens: ['太', '晚', '了', '，', '早', '一点儿', '睡觉', '吧', '。'], ru: 'Уже поздно, ложись спать пораньше.', en: 'It is late, go to sleep a bit earlier.', tip: '早一点儿 (zǎo yìdiǎnr) — «пораньше».' }
+      ],
+      '听': [
+        { tokens: ['我', '喜欢', '听', '中文', '歌', '练习', '听力', '。'], ru: 'Я люблю слушать китайские песни, чтобы тренировать слух.', en: 'I like listening to Chinese songs to practice listening.', tip: '听 — слушать, 听力 — понимание на слух.' }
+      ],
+      '写': [
+        { tokens: ['我', '每天', '都', '练习', '写', '几', '个', '汉字', '。'], ru: 'Каждый день я тренируюсь писать несколько иероглифов.', en: 'Every day I practice writing a few Chinese characters.', tip: '写汉字 — писать китайские иероглифы.' }
+      ],
+      '读': [
+        { tokens: ['每天', '大声', '读', '中文', '很', '有帮助', '。'], ru: 'Читать по-китайски вслух каждый день очень помогает.', en: 'Reading Chinese aloud every day is very helpful.', tip: '读 (dú) — именно «читать вслух», в отличие от 看书.' }
+      ],
+      '开车': [
+        { tokens: ['下雨', '的', '时候', '，', '开车', '要', '慢', '一点儿', '。'], ru: 'Когда идёт дождь, машину нужно вести помедленнее.', en: 'When it rains, drive a little slower.', tip: '开车 буквально «заводить/вести машину».' }
+      ],
+      '打电话': [
+        { tokens: ['到', '家', '以后', '，', '给', '我', '打电话', '吧', '。'], ru: 'Как доберёшься до дома, позвони мне.', en: 'Call me after you get home.', tip: '给 + человек + 打电话 — «позвонить кому-то».' }
+      ],
+      '住': [
+        { tokens: ['你', '现在', '住', '在', '哪个', '城市', '？'], ru: 'В каком городе ты сейчас живёшь?', en: 'Which city do you live in now?', tip: '住在 (zhù zài) — «проживать в...».' }
+      ],
       '喜欢': [
         { tokens: ['我', '最', '喜欢', '喝', '热', '咖啡', '。'], ru: 'Больше всего я люблю пить горячий кофе.', en: 'I like drinking hot coffee the most.', tip: '最喜欢 (zuì xǐhuan) — «любить больше всего».' },
         { tokens: ['你', '喜欢', '看', '电影', '吗', '？'], ru: 'Тебе нравится смотреть фильмы?', en: 'Do you like watching movies?', tip: 'После 喜欢 может идти как существительное, так и действие (глагол).' },
@@ -5871,7 +5941,26 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       '多': { hanzi: '多', pinyin: 'duō', ru: 'много, побольше', en: 'more, many', pos: 'adj', note: 'Перед глаголом — «побольше»' },
       '最近': { hanzi: '最近', pinyin: 'zuì jìn', ru: 'в последнее время', en: 'recently, lately', pos: 'time', note: '最 (самый) + 近 (близкий)' },
       '好好': { hanzi: '好好', pinyin: 'hǎo hǎo', ru: 'как следует, от души', en: 'properly, well', pos: 'other', note: '好好休息 — хорошенько отдохнуть' },
-      '轻松': { hanzi: '轻松', pinyin: 'qīng sōng', ru: 'лёгкий, непринуждённый', en: 'easy, relaxed', pos: 'adj', note: '轻 (лёгкий) + 松 (свободный)' }
+      '轻松': { hanzi: '轻松', pinyin: 'qīng sōng', ru: 'лёгкий, непринуждённый', en: 'easy, relaxed', pos: 'adj', note: '轻 (лёгкий) + 松 (свободный)' },
+      '怎么': { hanzi: '怎么', pinyin: 'zěn me', ru: 'как, каким образом', en: 'how', pos: 'other', note: '怎么读 — как читается?' },
+      '一直': { hanzi: '一直', pinyin: 'yì zhí', ru: 'всегда, постоянно, прямо', en: 'always, straight', pos: 'other', note: 'Показывает непрерывность действия' },
+      '上课': { hanzi: '上课', pinyin: 'shàng kè', ru: 'начинать урок, учиться на занятии', en: 'attend class', pos: 'verb', note: '上 (начинать) + 课 (урок)' },
+      '出发': { hanzi: '出发', pinyin: 'chū fā', ru: 'отправляться в путь', en: 'set off, depart', pos: 'verb', note: '出发吧 — поехали!' },
+      '半': { hanzi: '半', pinyin: 'bàn', ru: 'половина, пол-', en: 'half', pos: 'other', note: '半小时 — полчаса' },
+      '小时': { hanzi: '小时', pinyin: 'xiǎo shí', ru: 'час (длительность)', en: 'hour', pos: 'time', note: '一个小时 — один час' },
+      '对': { hanzi: '对', pinyin: 'duì', ru: 'для, по отношению к; верно', en: 'for, towards; correct', pos: 'other', note: '对身体很好 — полезно для здоровья' },
+      '夏天': { hanzi: '夏天', pinyin: 'xià tiān', ru: 'лето', en: 'summer', pos: 'time', note: '夏 (лето) + 天 (сезон)' },
+      '早': { hanzi: '早', pinyin: 'zǎo', ru: 'рано, ранний', en: 'early', pos: 'adj', note: 'Антоним 晚 (поздно)' },
+      '歌': { hanzi: '歌', pinyin: 'gē', ru: 'песня', en: 'song', pos: 'noun', note: '中文歌 — китайская песня' },
+      '练习': { hanzi: '练习', pinyin: 'liàn xí', ru: 'тренироваться, практиковать', en: 'practice', pos: 'verb', note: '练习写字 — тренироваться писать' },
+      '听力': { hanzi: '听力', pinyin: 'tīng lì', ru: 'аудирование, понимание на слух', en: 'listening skill', pos: 'noun', note: '听 (слушать) + 力 (сила/навык)' },
+      '汉字': { hanzi: '汉字', pinyin: 'hàn zì', ru: 'китайский иероглиф', en: 'Chinese character', pos: 'noun', note: '汉 (ханьский) + 字 (знак)' },
+      '大声': { hanzi: '大声', pinyin: 'dà shēng', ru: 'громко, вслух', en: 'loudly, aloud', pos: 'other', note: '大 (большой) + 声 (голос)' },
+      '有帮助': { hanzi: '有帮助', pinyin: 'yǒu bāng zhù', ru: 'полезно, помогает', en: 'helpful', pos: 'adj', note: '有 (иметь) + 帮助 (помощь)' },
+      '下雨': { hanzi: '下雨', pinyin: 'xià yǔ', ru: 'идёт дождь', en: 'to rain', pos: 'verb', note: '下 (падать вниз) + 雨 (дождь)' },
+      '以后': { hanzi: '以后', pinyin: 'yǐ hòu', ru: 'после, потом', en: 'after, later', pos: 'time', note: 'Ставится ПОСЛЕ события: 到家以后' },
+      '哪个': { hanzi: '哪个', pinyin: 'nǎ ge', ru: 'какой, который', en: 'which', pos: 'other', note: '哪 (какой) + 个' },
+      '城市': { hanzi: '城市', pinyin: 'chéng shì', ru: 'город', en: 'city', pos: 'noun', note: '城 (стена/город) + 市 (рынок/город)' }
     });
 
     // Semantic groups so dynamic combinations NEVER produce absurd pairs like "drink a book" or "delicious movie"
@@ -5920,18 +6009,18 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         if (variant === 0) {
           return {
             targetId: word.id,
-            tokens: [makeToken('我'), makeToken('每天'), makeToken('都'), makeToken('想'), makeToken(h, word), makeToken('。')],
-            ru: `Я каждый день хочу «${ru}».`,
-            en: `Every day I want to ${cleanEn}.`,
-            grammarTip: `Связка 每天...都... («каждый день...») + 想 («хотеть») + глагол ${h}.`
+            tokens: [makeToken('你'), makeToken('喜欢'), makeToken(h, word), makeToken('吗'), makeToken('？')],
+            ru: `Тебе нравится «${ru}»?`,
+            en: `Do you like to ${cleanEn}?`,
+            grammarTip: `После 喜欢 («нравиться») можно сразу поставить глагол ${h}, а 吗 делает вопрос.`
           };
         }
         return {
           targetId: word.id,
-          tokens: [makeToken('你'), makeToken('经常'), makeToken(h, word), makeToken('吗', ), makeToken('？')],
-          ru: `Ты часто это делаешь (${ru})?`,
-          en: `Do you often ${cleanEn}?`,
-          grammarTip: `Наречие 经常 («часто») всегда ставится перед глаголом ${h}, а 吗 превращает фразу в вопрос.`
+          tokens: [makeToken('我'), makeToken('经常'), makeToken(h, word), makeToken('。')],
+          ru: `Я часто так делаю — «${ru}».`,
+          en: `I often ${cleanEn}.`,
+          grammarTip: `Наречие 经常 («часто») всегда ставится прямо перед глаголом ${h}.`
         };
       }
 
@@ -6549,17 +6638,17 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         ghostEl.innerHTML = `<div class="p-6 text-center text-xs text-stone-400">Пока нет проблемных слов — отличная работа!</div>`;
       } else {
         ghostEl.innerHTML = ghosts.map(w => `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 border border-stone-100">
-            <div class="flex items-center gap-3">
-              <span class="text-xl font-bold hanzi text-stone-900">${escapeHtml(w.hanzi)}</span>
-              <div>
-                <div class="text-xs font-semibold">${renderTonePinyin(w.pinyin, false)}</div>
-                <div class="text-xs text-stone-500">${escapeHtml(w.ru)} · ${escapeHtml(w.en)}</div>
+          <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-stone-50 border border-stone-100">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <span class="text-xl font-bold hanzi text-stone-900 whitespace-nowrap shrink-0">${escapeHtml(w.hanzi)}</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-semibold truncate">${renderTonePinyin(w.pinyin, false)}</div>
+                <div class="text-xs text-stone-500 truncate">${escapeHtml(w.ru)}${w.en ? ` · ${escapeHtml(w.en)}` : ''}</div>
               </div>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-semibold">Ошибок: ${w.mistakes || 0}</span>
-              <button onclick="speakChinese('${escapeJsAttr(w.hanzi)}')" class="p-1.5 rounded-lg hover:bg-stone-200 text-stone-600">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-semibold whitespace-nowrap shrink-0">Ошибок: ${w.mistakes || 0}</span>
+              <button onclick="speakChinese('${escapeJsAttr(w.hanzi)}')" class="p-1.5 rounded-lg hover:bg-stone-200 text-stone-600 shrink-0" aria-label="Озвучить">
                 <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
