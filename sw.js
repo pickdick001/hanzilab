@@ -1,5 +1,22 @@
-const CACHE_NAME = 'hanzilab-cache-v5';
-const CORE_ASSETS = ['./', './index.html', './manifest.json', './privacy.html'];
+const CACHE_NAME = 'hanzilab-cache-v7';
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './privacy.html',
+  './data/boya/boya-registry.js',
+  './data/boya/elem1-u01-05.js',
+  './data/boya/elem1-u06-10.js',
+  './data/boya/elem1-u11-15.js',
+  './data/boya/elem1-u16-20.js',
+  './data/boya/elem1-u21-25.js',
+  './data/boya/elem1-u26-30.js',
+  './data/boya/ls1-u01-05.js',
+  './data/boya/ls1-u06-10.js',
+  './data/boya/ls1-u11-15.js',
+  './data/boya/ls1-u16-20.js',
+  './data/boya/ls1-u21-25.js'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

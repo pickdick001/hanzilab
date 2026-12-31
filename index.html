@@ -251,31 +251,49 @@
   </header>
 
   <!-- Mobile Fixed Bottom App Navigation -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center justify-around shadow-lg" aria-label="Мобильное меню">
-    <button data-tab="dictionary" class="nav-tab-mobile flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center justify-around shadow-lg" aria-label="Мобильное меню">
+    <button data-tab="dictionary" class="nav-tab-mobile flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl text-[10px] font-medium">
       <i data-lucide="book-open" class="w-5 h-5"></i>
       <span>Словарь</span>
     </button>
-    <button data-tab="trainers" class="nav-tab-mobile flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium">
+    <button data-tab="trainers" class="nav-tab-mobile flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl text-[10px] font-medium">
       <i data-lucide="gamepad-2" class="w-5 h-5"></i>
       <span>Тренажёры</span>
     </button>
-    <button data-tab="sentences" class="nav-tab-mobile flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium">
+    <button data-tab="boya" class="nav-tab-mobile flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl text-[10px] font-medium">
+      <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+      <span>Boya</span>
+    </button>
+    <button data-tab="sentences" class="nav-tab-mobile flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl text-[10px] font-medium">
       <i data-lucide="sparkles" class="w-5 h-5"></i>
       <span>Фразы</span>
     </button>
-    <button data-tab="progress" class="nav-tab-mobile flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium">
+    <button data-tab="progress" class="nav-tab-mobile flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl text-[10px] font-medium">
       <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
       <span>Прогресс</span>
     </button>
-    <button data-tab="admin" id="nav-admin-mobile" style="display:none" class="nav-tab-mobile flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium">
+    <button data-tab="admin" id="nav-admin-mobile" style="display:none" class="nav-tab-mobile flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl text-[10px] font-medium">
       <i data-lucide="shield-check" class="w-5 h-5"></i>
       <span>Админ</span>
     </button>
   </nav>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 pb-28 md:pb-10">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 pb-28 md:pb-10">
+
+    <!-- Prominent 1-Click Mode Switcher: General Learning <-> Boya Chinese Textbooks -->
+    <div id="mode-switcher-bar" class="mb-4 flex items-center justify-center">
+      <div class="inline-grid grid-cols-2 gap-1 bg-stone-200/75 p-1 rounded-2xl w-full sm:w-auto sm:min-w-[420px]">
+        <button type="button" id="mode-btn-general" onclick="switchFromModeBar('general')" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="layers" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+          <span>Общий словарь</span>
+        </button>
+        <button type="button" id="mode-btn-boya" onclick="switchFromModeBar('boya')" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="graduation-cap" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+          <span>Учебник: Boya Chinese</span>
+        </button>
+      </div>
+    </div>
 
     <!-- ==================== TAB 1: DICTIONARY ==================== -->
     <section id="tab-dictionary" class="tab-panel space-y-4 sm:space-y-5">
@@ -378,9 +396,9 @@
     </section>
 
     <!-- ==================== TAB 2: TRAINERS ==================== -->
-    <section id="tab-trainers" class="tab-panel hidden space-y-4">
+    <section id="tab-trainers" class="tab-panel hidden space-y-2.5 sm:space-y-4">
       <!-- Mode Selector (1 sleek horizontal scrollable strip on mobile, zero 3-row stack!) -->
-      <div class="bg-white rounded-2xl border border-stone-200 p-2.5 sm:p-3 shadow-sm space-y-2.5 lg:space-y-0 lg:flex lg:items-center lg:justify-between lg:gap-3">
+      <div class="bg-white rounded-2xl border border-stone-200 p-2 sm:p-3 shadow-sm space-y-2 lg:space-y-0 lg:flex lg:items-center lg:justify-between lg:gap-3">
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
           <button data-mode="flashcards" class="trainer-mode-btn shrink-0 whitespace-nowrap px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
             <i data-lucide="layers" class="w-4 h-4 shrink-0"></i>
@@ -405,8 +423,9 @@
         </div>
 
         <div class="flex items-center justify-between lg:justify-end gap-2 shrink-0">
-          <select id="trainer-scope" class="px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-xl border border-stone-200 bg-white focus:outline-none focus:border-[#C83E37]">
+          <select id="trainer-scope" class="max-w-[205px] sm:max-w-none px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-xl border border-stone-200 bg-white focus:outline-none focus:border-[#C83E37]">
             <option value="srs">План на сегодня</option>
+            <option value="lesson" id="trainer-scope-lesson-opt" class="hidden">Урок учебника Boya</option>
             <option value="all">Все слова</option>
             <option value="due">Новые и «Учу»</option>
             <option value="hard">Капризные слова</option>
@@ -423,8 +442,27 @@
         </div>
       </div>
 
+      <!-- Active Boya Lesson Context Banner (compact single-row bar on mobile!) -->
+      <div id="trainer-lesson-banner" class="hidden bg-gradient-to-r from-[#FDF2F2] via-white to-emerald-50/50 rounded-2xl border border-[#C83E37]/25 px-3 py-1.5 flex items-center justify-between gap-2 shadow-2xs">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <span class="w-6 h-6 rounded-lg bg-[#C83E37] text-white flex items-center justify-center shrink-0">
+            <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+          </span>
+          <div id="trainer-lesson-banner-title" class="text-xs sm:text-sm font-bold text-stone-900 truncate">Урок учебника</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="returnToActiveBoyaLesson()" class="px-2.5 py-1 rounded-xl bg-white border border-stone-200 hover:border-[#C83E37] text-xs font-semibold text-stone-700 hover:text-[#C83E37] whitespace-nowrap transition">← К уроку</button>
+          <button type="button" onclick="switchToSrsScope()" class="hidden sm:inline-block px-2 py-1 rounded-xl text-xs font-medium text-stone-500 hover:text-stone-800 hover:bg-stone-100 whitespace-nowrap transition">Общий план</button>
+        </div>
+      </div>
+
       <!-- Dynamic Trainer Arena -->
       <div id="trainer-arena" class="min-h-[420px]"></div>
+    </section>
+
+    <!-- ==================== TAB: BOYA CHINESE TEXTBOOKS ==================== -->
+    <section id="tab-boya" class="tab-panel hidden space-y-5">
+      <div id="boya-root" class="space-y-5"></div>
     </section>
 
     <!-- ==================== TAB 3: SENTENCES & STORIES ==================== -->
@@ -1302,6 +1340,20 @@
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-20 md:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-stone-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg flex items-center justify-center sm:justify-start gap-2 max-w-md mx-auto sm:mx-0"></div>
 
+  <!-- Modular Boya Chinese Textbooks Data (30 Elementary I + 25 Listening & Speaking I = 55 full lessons) -->
+  <script src="./data/boya/boya-registry.js"></script>
+  <script src="./data/boya/elem1-u01-05.js"></script>
+  <script src="./data/boya/elem1-u06-10.js"></script>
+  <script src="./data/boya/elem1-u11-15.js"></script>
+  <script src="./data/boya/elem1-u16-20.js"></script>
+  <script src="./data/boya/elem1-u21-25.js"></script>
+  <script src="./data/boya/elem1-u26-30.js"></script>
+  <script src="./data/boya/ls1-u01-05.js"></script>
+  <script src="./data/boya/ls1-u06-10.js"></script>
+  <script src="./data/boya/ls1-u11-15.js"></script>
+  <script src="./data/boya/ls1-u16-20.js"></script>
+  <script src="./data/boya/ls1-u21-25.js"></script>
+
   <script>
     // =========================================================================
     // 1. DATA & STARTER VOCABULARY
@@ -1831,6 +1883,7 @@
       activeTab: 'trainers',
       trainerMode: 'flashcards',
       trainerScope: 'srs',
+      activeLessonFilter: null, // { bookId, lessonNum, label, titleZh, titleRu, wordIds }
       selectedDictWordIds: [],
       selectedSentenceWordIds: ['w0a', 'w9', 'w0c', 'w12'],
       sentView: 'read',
@@ -2543,7 +2596,7 @@
       showToast(state.audioRate <= 0.75 ? 'Скорость речи: медленно (0.7×)' : 'Скорость речи: обычно (1×)');
     }
 
-    function speakChinese(text) {
+    function speakChinese(text, customRate = null) {
       const cleanText = String(text || '').trim();
       if (!cleanText) return;
       if (!('speechSynthesis' in window)) {
@@ -2571,7 +2624,7 @@
           if (chunks.length === 0) chunks = [cleanText];
         }
 
-        const rate = Number(state.audioRate) || 0.9;
+        const rate = customRate != null ? Number(customRate) : (Number(state.audioRate) || 0.9);
         const speakChunk = (idx) => {
           if (myToken !== _speakSeqToken || idx >= chunks.length) return;
           const utter = new SpeechSynthesisUtterance(chunks[idx]);
@@ -2679,12 +2732,19 @@
       document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
         const active = btn.dataset.tab === tab;
         btn.className = active
-          ? 'nav-tab-mobile flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#C83E37] bg-red-50'
-          : 'nav-tab-mobile flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-[11px] font-medium text-stone-500';
+          ? 'nav-tab-mobile flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-lg text-[10px] font-semibold text-[#C83E37] bg-red-50'
+          : 'nav-tab-mobile flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-lg text-[10px] font-medium text-stone-500';
       });
+
+      updateModeSwitcherBar(tab);
 
       if (tab === 'dictionary') renderDictionary();
       if (tab === 'trainers') renderTrainer();
+      if (tab === 'boya') {
+        renderBoyaView();
+      } else if (location.hash && location.hash.startsWith('#boya=')) {
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      }
       if (tab === 'sentences') {
         renderSentenceChips();
         if (state.generatedSentences.length === 0) generateSentencesFromSelected();
@@ -2693,6 +2753,31 @@
       if (tab === 'progress') renderProgress();
       if (tab === 'admin') renderAdminDashboard();
       safeCreateIcons();
+    }
+
+    function updateModeSwitcherBar(tab) {
+      const genBtn = document.getElementById('mode-btn-general');
+      const boyaBtn = document.getElementById('mode-btn-boya');
+      if (!genBtn || !boyaBtn) return;
+      const inBoya = tab === 'boya' || (tab === 'trainers' && state.trainerScope === 'lesson' && !!state.activeLessonFilter);
+      genBtn.className = !inBoya
+        ? 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-white text-stone-900 shadow-xs'
+        : 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 whitespace-nowrap text-stone-600 hover:text-stone-900';
+      boyaBtn.className = inBoya
+        ? 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-[#C83E37] text-white shadow-xs'
+        : 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap text-[#C83E37] hover:bg-white/70';
+    }
+
+    function switchFromModeBar(mode) {
+      if (mode === 'boya') {
+        switchTab('boya');
+      } else {
+        if (state.trainerScope === 'lesson') {
+          state.trainerScope = 'srs';
+          resetSrsQueue();
+        }
+        switchTab('dictionary');
+      }
     }
 
     function updateHidePinyinBtn() {
@@ -4292,7 +4377,12 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       if (scope === 'due') pool = state.words.filter(w => w.status === 'new' || w.status === 'learning' || w.status === 'hard');
       if (scope === 'hard') pool = state.words.filter(w => w.status === 'hard' || (w.mistakes || 0) > 0);
       if (scope === 'selected') pool = state.words.filter(w => state.selectedDictWordIds.includes(w.id));
-      if (allowFallback && pool.length === 0 && scope !== 'srs') pool = state.words;
+      if (scope === 'lesson') {
+        const ids = (state.activeLessonFilter && Array.isArray(state.activeLessonFilter.wordIds)) ? state.activeLessonFilter.wordIds : [];
+        const byId = new Map(state.words.map(w => [w.id, w]));
+        pool = ids.map(id => byId.get(id)).filter(Boolean);
+      }
+      if (allowFallback && pool.length === 0 && scope !== 'srs' && scope !== 'lesson') pool = state.words;
       return pool;
     }
 
@@ -4300,7 +4390,11 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       let title = 'Нет слов для этого фильтра';
       let desc = 'Выбери другой набор слов, чтобы продолжить тренировку.';
       let primaryBtn = `<button type="button" onclick="switchToSrsScope()" class="px-5 py-3 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white text-sm font-semibold shadow-sm transition">План на сегодня</button>`;
-      if (scope === 'selected') {
+      if (scope === 'lesson') {
+        title = 'Урок не выбран';
+        desc = 'Выбери любой урок в разделе «Учебник: Boya Chinese», чтобы тренировать его слова.';
+        primaryBtn = `<button type="button" onclick="switchTab('boya')" class="px-5 py-3 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white text-sm font-semibold shadow-sm transition">Открыть учебник Boya</button>`;
+      } else if (scope === 'selected') {
         title = 'В словаре ничего не выбрано';
         desc = 'Отметь галочками нужные слова во вкладке «Словарь», чтобы тренировать только их.';
         primaryBtn = `<button type="button" onclick="switchTab('dictionary')" class="px-5 py-3 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white text-sm font-semibold shadow-sm transition">Перейти в словарь</button>`;
@@ -4342,6 +4436,25 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     function renderTrainer() {
       ensureDailyCounters();
       updateDailyGoalBadge();
+      const lessonOpt = document.getElementById('trainer-scope-lesson-opt');
+      const lessonBanner = document.getElementById('trainer-lesson-banner');
+      const lessonBannerTitle = document.getElementById('trainer-lesson-banner-title');
+      const hasLesson = !!(state.activeLessonFilter && state.activeLessonFilter.wordIds && state.activeLessonFilter.wordIds.length);
+      if (lessonOpt) {
+        lessonOpt.classList.toggle('hidden', !hasLesson);
+        if (hasLesson) {
+          const shortBook = state.activeLessonFilter.bookId === 'ls1' ? 'Boya L&S I' : 'Boya Elem I';
+          lessonOpt.textContent = `${shortBook} · Урок ${state.activeLessonFilter.lessonNum}`;
+        }
+      }
+      if (lessonBanner) {
+        const showBanner = state.trainerScope === 'lesson' && hasLesson;
+        lessonBanner.classList.toggle('hidden', !showBanner);
+        if (showBanner && lessonBannerTitle) {
+          lessonBannerTitle.textContent = `${state.activeLessonFilter.label} — ${state.activeLessonFilter.titleZh} (${state.activeLessonFilter.titleRu})`;
+        }
+      }
+      updateModeSwitcherBar(state.activeTab);
       const scopeSel = document.getElementById('trainer-scope');
       if (scopeSel && scopeSel.value !== state.trainerScope) scopeSel.value = state.trainerScope;
       document.getElementById('trainer-streak').textContent = state.streak;
@@ -4598,8 +4711,48 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         return;
       }
 
-      // 2. Empty non-SRS filter OR Daily SRS Queue Complete celebration!
+      // 2. Empty non-SRS filter OR Boya Lesson Complete OR Daily SRS Queue Complete celebration!
       if (queue.length === 0 || roundQueue.length === 0) {
+        if (state.trainerScope === 'lesson' && state.activeLessonFilter && trainerSession.roundCompleted) {
+          const lf = state.activeLessonFilter;
+          const bObj = getBoyaBook(lf.bookId);
+          const nextL = bObj && bObj.lessons ? bObj.lessons.find(l => l.num === lf.lessonNum + 1) : null;
+          arena.innerHTML = `
+            <div class="max-w-lg mx-auto space-y-4">
+              <div class="flex items-center justify-between gap-3 px-1">
+                <div class="flex items-center gap-2 text-xs font-semibold text-[#1F7A5C]">
+                  <span class="text-lg">🎓</span>
+                  <span>Урок ${lf.lessonNum} пройден</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${undoBtnHtml}
+                  ${settingsHtml}
+                </div>
+              </div>
+              <div class="bg-white rounded-3xl border border-emerald-200/80 shadow-md shadow-stone-900/[0.04] p-7 sm:p-9 text-center space-y-5 fc-enter">
+                <div class="relative w-20 h-20 mx-auto flex items-center justify-center">
+                  <div class="w-20 h-20 rounded-3xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-4xl select-none">🎓</div>
+                  <div class="absolute -bottom-1.5 -right-1.5 w-9 h-9 rounded-lg border-2 border-[#C83E37] bg-[#FDF2F2] text-[#C83E37] fc-seal-char font-bold text-lg flex items-center justify-center -rotate-6 shadow-xs">会</div>
+                </div>
+                <div class="space-y-1.5">
+                  <h3 class="text-2xl font-bold text-stone-900">Урок ${lf.lessonNum} пройден!</h3>
+                  <p class="text-sm text-stone-600"><span class="hanzi font-bold text-stone-800">${escapeHtml(lf.titleZh)}</span> — ${escapeHtml(lf.titleRu)}</p>
+                  <p class="text-xs text-stone-500">Все слова урока (${lf.wordIds.length}) пройдены — теперь переходи к грамматике и практике!</p>
+                </div>
+                <div class="flex flex-col sm:flex-row justify-center gap-2.5 pt-1">
+                  <button type="button" onclick="openBoyaLesson('${escapeJsAttr(lf.bookId)}', ${lf.lessonNum}, 'grammar'); switchTab('boya');" class="px-5 py-3 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white text-sm font-semibold shadow-sm transition">
+                    К грамматике урока →
+                  </button>
+                  ${nextL ? `<button type="button" onclick="openBoyaLesson('${escapeJsAttr(lf.bookId)}', ${nextL.num}, 'words'); switchTab('boya');" class="px-5 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-sm font-semibold transition">Урок ${nextL.num} →</button>` : ''}
+                </div>
+                <div class="pt-1 flex items-center justify-center gap-4 text-xs text-stone-500">
+                  <button type="button" onclick="startBoyaLessonSrs('${escapeJsAttr(lf.bookId)}', ${lf.lessonNum})" class="underline hover:text-stone-800">Повторить урок ещё раз</button>
+                  <button type="button" onclick="openShareCardModal({ roundTotal: ${lf.wordIds.length} })" class="underline hover:text-[#C83E37]">Поделиться победой</button>
+                </div>
+              </div>
+            </div>`;
+          return;
+        }
         if (state.trainerScope !== 'srs' && !trainerSession.roundCompleted) {
           const topRow = `
             <div class="flex items-center justify-end gap-2 px-1">
@@ -4677,13 +4830,24 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         trainerSession.hintUsed = false;
       }
 
-      // Build live natural example sentence for the card back
-      const example = buildSentenceForWord(w, state.words, 0);
-      const exampleHanzi = example.tokens.map(t => t.hanzi).join('');
-      const examplePinyinHtml = example.tokens
-        .filter(t => t.pos !== 'punct')
-        .map(t => renderTonePinyin(t.pinyin || '', false))
-        .join(' ');
+      // Build live natural example sentence for the card back (prioritize authentic Boya textbook example!)
+      const boyaEx = getBoyaWordExample(w.hanzi);
+      let exampleHanzi = '';
+      let examplePinyinHtml = '';
+      let exampleRu = '';
+      if (boyaEx && boyaEx.exZh) {
+        exampleHanzi = boyaEx.exZh;
+        examplePinyinHtml = boyaEx.exPy ? renderTonePinyin(boyaEx.exPy, false) : '';
+        exampleRu = boyaEx.exRu || '';
+      } else {
+        const example = buildSentenceForWord(w, state.words, 0);
+        exampleHanzi = example.tokens.map(t => t.hanzi).join('');
+        examplePinyinHtml = example.tokens
+          .filter(t => t.pos !== 'punct')
+          .map(t => renderTonePinyin(t.pinyin || '', false))
+          .join(' ');
+        exampleRu = example.ru || '';
+      }
 
       // Round progress dots
       const roundTotal = trainerSession.roundIds.length || 1;
@@ -4743,7 +4907,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         </div>` : '';
 
       arena.innerHTML = `
-        <div class="max-w-lg mx-auto space-y-3.5 sm:space-y-4">
+        <div class="max-w-lg mx-auto space-y-2.5 sm:space-y-4">
           ${welcomeBannerHtml}
           <!-- Minimal Round Progress Bar + Streak + Gear -->
           <div class="flex items-center justify-between gap-3 px-1">
@@ -4778,7 +4942,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
               </div>
 
               <div class="flashcard-perspective">
-                <div id="fc-inner" onclick="flipFlashcard()" class="flashcard-inner cursor-pointer relative w-full min-h-[385px] sm:min-h-[405px] ${trainerSession.flipped ? 'flipped' : ''}">
+                <div id="fc-inner" onclick="flipFlashcard()" class="flashcard-inner cursor-pointer relative w-full min-h-[345px] sm:min-h-[405px] ${trainerSession.flipped ? 'flipped' : ''}">
                   <!-- Front -->
                   <div class="flashcard-face absolute inset-0 bg-white rounded-3xl border border-stone-200/90 shadow-md shadow-stone-900/[0.04] p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-4">
                     ${isRelearn ? `<span class="absolute top-4 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/70 text-amber-700 text-[11px] font-medium">↻ Ещё раз</span>` : ''}
@@ -4815,7 +4979,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
                         </div>
                         <div class="text-base font-bold hanzi text-stone-900">${escapeHtml(exampleHanzi)}</div>
                         <div class="text-[11px] leading-snug">${examplePinyinHtml}</div>
-                        <div class="text-xs text-stone-600">${escapeHtml(example.ru)}</div>
+                        <div class="text-xs text-stone-600">${escapeHtml(exampleRu)}</div>
                       </div>
 
                       ${w.note ? `<div class="text-[11px] text-stone-500 bg-amber-50/70 border border-amber-100 rounded-xl px-3 py-1.5 max-w-md">${escapeHtml(w.note)}</div>` : ''}
@@ -4828,11 +4992,11 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
 
           <!-- Two Clean Action Buttons -->
           <div class="grid grid-cols-2 gap-3 pt-0.5">
-            <button type="button" onclick="answerFlashcard('again')" class="py-3.5 px-4 rounded-2xl bg-white hover:bg-amber-50/80 border border-stone-200 hover:border-amber-300 text-stone-600 hover:text-amber-800 font-semibold text-sm sm:text-base shadow-2xs transition active:scale-[0.98] flex items-center justify-center gap-2">
+            <button type="button" onclick="answerFlashcard('again')" class="py-3 sm:py-3.5 px-4 rounded-2xl bg-white hover:bg-amber-50/80 border border-stone-200 hover:border-amber-300 text-stone-600 hover:text-amber-800 font-semibold text-sm sm:text-base shadow-2xs transition active:scale-[0.98] flex items-center justify-center gap-2">
               <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
               <span>Ещё раз</span>
             </button>
-            <button type="button" onclick="answerFlashcard('know')" class="py-3.5 px-4 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white font-semibold text-sm sm:text-base shadow-sm shadow-[#C83E37]/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
+            <button type="button" onclick="answerFlashcard('know')" class="py-3 sm:py-3.5 px-4 rounded-2xl bg-[#C83E37] hover:bg-[#B2322B] text-white font-semibold text-sm sm:text-base shadow-sm shadow-[#C83E37]/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
               <span class="fc-seal-char w-6 h-6 rounded-md border border-white/60 bg-white/10 text-sm font-bold flex items-center justify-center leading-none">会</span>
               <span>Знаю</span>
             </button>
@@ -6975,6 +7139,931 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     }
 
     // =========================================================================
+    // 8B. BOYA CHINESE TEXTBOOKS ENGINE (Elementary I 30L + Listening I 25L)
+    // =========================================================================
+    const BOYA_STORAGE_KEY = 'hanzilab_boya_v1';
+    const boyaUi = {
+      bookId: 'elem1',
+      lessonNum: null,
+      lessonTab: 'words', // 'words' | 'grammar' | 'practice'
+      unitFilter: 'all',
+      search: '',
+      grammarAnswers: {}, // { 'elem1_1_0': optIdx }
+      listenAnswers: {},  // { 'ls1_1_0': optIdx }
+      speakDone: {},      // { 'ls1_1_0': true }
+      storyShowPinyin: true,
+      storyShowRu: true,
+      activeHintHanzi: null
+    };
+    let _boyaExampleMap = null;
+
+    function loadBoyaState() {
+      try {
+        const raw = localStorage.getItem(BOYA_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return;
+        if (parsed.bookId && getBoyaBook(parsed.bookId)) boyaUi.bookId = parsed.bookId;
+        if (parsed.lessonNum != null && getBoyaLesson(boyaUi.bookId, parsed.lessonNum)) {
+          boyaUi.lessonNum = Number(parsed.lessonNum);
+        }
+        if (['words', 'grammar', 'practice'].includes(parsed.lessonTab)) boyaUi.lessonTab = parsed.lessonTab;
+        if (typeof parsed.unitFilter === 'string') boyaUi.unitFilter = parsed.unitFilter;
+        if (parsed.grammarAnswers && typeof parsed.grammarAnswers === 'object') boyaUi.grammarAnswers = parsed.grammarAnswers;
+        if (parsed.listenAnswers && typeof parsed.listenAnswers === 'object') boyaUi.listenAnswers = parsed.listenAnswers;
+        if (parsed.speakDone && typeof parsed.speakDone === 'object') boyaUi.speakDone = parsed.speakDone;
+        if (typeof parsed.storyShowPinyin === 'boolean') boyaUi.storyShowPinyin = parsed.storyShowPinyin;
+        if (typeof parsed.storyShowRu === 'boolean') boyaUi.storyShowRu = parsed.storyShowRu;
+      } catch (e) {}
+    }
+
+    function saveBoyaState() {
+      try {
+        localStorage.setItem(BOYA_STORAGE_KEY, JSON.stringify({
+          bookId: boyaUi.bookId,
+          lessonNum: boyaUi.lessonNum,
+          lessonTab: boyaUi.lessonTab,
+          unitFilter: boyaUi.unitFilter,
+          grammarAnswers: boyaUi.grammarAnswers,
+          listenAnswers: boyaUi.listenAnswers,
+          speakDone: boyaUi.speakDone,
+          storyShowPinyin: boyaUi.storyShowPinyin,
+          storyShowRu: boyaUi.storyShowRu
+        }));
+      } catch (e) {}
+    }
+
+    function syncBoyaHashRoute() {
+      if (state.activeTab !== 'boya') return;
+      const cur = location.hash || '';
+      if (cur.startsWith('#sync=') || cur.includes('access_token=')) return;
+      const nextHash = boyaUi.lessonNum != null
+        ? `#boya=${boyaUi.bookId}/${boyaUi.lessonNum}/${boyaUi.lessonTab || 'words'}`
+        : `#boya=${boyaUi.bookId}`;
+      if (cur !== nextHash) {
+        try { history.replaceState(null, '', location.pathname + location.search + nextHash); } catch (e) {}
+      }
+    }
+
+    function restoreBoyaHashRoute() {
+      const h = (location.hash || '').trim();
+      if (!h.startsWith('#boya=')) return false;
+      const parts = h.slice(6).split('/').filter(Boolean);
+      const bookId = parts[0];
+      if (!bookId || !getBoyaBook(bookId)) return false;
+      boyaUi.bookId = bookId;
+      if (parts[1] && getBoyaLesson(bookId, parts[1])) {
+        boyaUi.lessonNum = Number(parts[1]);
+        boyaUi.lessonTab = ['words', 'grammar', 'practice'].includes(parts[2]) ? parts[2] : 'words';
+      } else {
+        boyaUi.lessonNum = null;
+      }
+      saveBoyaState();
+      switchTab('boya');
+      return true;
+    }
+
+    function getBoyaWordExample(hanzi) {
+      if (!hanzi) return null;
+      // 1. Prioritize exact example from the currently active Boya lesson
+      if (state.activeLessonFilter && state.activeLessonFilter.bookId && state.activeLessonFilter.lessonNum) {
+        const activeLesson = getBoyaLesson(state.activeLessonFilter.bookId, state.activeLessonFilter.lessonNum);
+        if (activeLesson && Array.isArray(activeLesson.words)) {
+          const match = activeLesson.words.find(w => w.hanzi === hanzi && w.exZh);
+          if (match) return { exZh: match.exZh, exPy: match.exPy || '', exRu: match.exRu || '' };
+        }
+      }
+      // 2. Fall back to lazy-built lookup across all Boya books (elem1 then ls1)
+      if (!_boyaExampleMap) {
+        _boyaExampleMap = new Map();
+        const booksMap = getBoyaBooksMap();
+        ['elem1', 'ls1'].forEach(bid => {
+          const book = booksMap[bid];
+          if (!book || !Array.isArray(book.lessons)) return;
+          book.lessons.forEach(lesson => {
+            (lesson.words || []).forEach(lw => {
+              if (lw && lw.hanzi && lw.exZh && !_boyaExampleMap.has(lw.hanzi)) {
+                _boyaExampleMap.set(lw.hanzi, { exZh: lw.exZh, exPy: lw.exPy || '', exRu: lw.exRu || '' });
+              }
+            });
+          });
+        });
+      }
+      return _boyaExampleMap.get(hanzi) || null;
+    }
+
+    function getBoyaBooksMap() {
+      return window.BOYA_BOOKS || {};
+    }
+
+    function getBoyaBook(bookId) {
+      return getBoyaBooksMap()[bookId] || null;
+    }
+
+    function getBoyaLesson(bookId, lessonNum) {
+      const book = getBoyaBook(bookId);
+      if (!book || !Array.isArray(book.lessons)) return null;
+      return book.lessons.find(l => l.num === Number(lessonNum)) || null;
+    }
+
+    function buildDictByHanziMap() {
+      const map = new Map();
+      state.words.forEach(w => {
+        if (w && w.hanzi && !map.has(w.hanzi)) map.set(w.hanzi, w);
+      });
+      return map;
+    }
+
+    function getBoyaLessonProgress(lesson, dictMap) {
+      const words = Array.isArray(lesson && lesson.words) ? lesson.words : [];
+      const total = words.length;
+      if (total === 0) return { total: 0, learned: 0, mastered: 0, inDict: 0, pct: 0 };
+      let mastered = 0;
+      let learned = 0;
+      let inDict = 0;
+      words.forEach(lw => {
+        const dw = dictMap.get(lw.hanzi);
+        if (dw) {
+          inDict += 1;
+          if (dw.status === 'mastered') {
+            mastered += 1;
+            learned += 1;
+          } else if (dw.status === 'learning' || (dw.reviews || 0) > 0) {
+            learned += 1;
+          }
+        }
+      });
+      const pct = Math.round((learned / total) * 100);
+      return { total, learned, mastered, inDict, pct };
+    }
+
+    function getBoyaBookProgress(book, dictMap) {
+      const lessons = Array.isArray(book && book.lessons) ? book.lessons : [];
+      let totalWords = 0;
+      let learnedWords = 0;
+      let completedLessons = 0;
+      lessons.forEach(l => {
+        const p = getBoyaLessonProgress(l, dictMap);
+        totalWords += p.total;
+        learnedWords += p.learned;
+        if (p.total > 0 && p.learned >= p.total) completedLessons += 1;
+      });
+      const pct = totalWords > 0 ? Math.round((learnedWords / totalWords) * 100) : 0;
+      return { totalWords, learnedWords, completedLessons, lessonCount: lessons.length, pct };
+    }
+
+    function selectBoyaBook(bookId) {
+      if (!getBoyaBook(bookId)) return;
+      boyaUi.bookId = bookId;
+      boyaUi.lessonNum = null;
+      boyaUi.unitFilter = 'all';
+      boyaUi.search = '';
+      saveBoyaState();
+      renderBoyaView();
+    }
+
+    function setBoyaUnitFilter(unit) {
+      boyaUi.unitFilter = unit || 'all';
+      saveBoyaState();
+      renderBoyaView();
+    }
+
+    function openBoyaLesson(bookId, lessonNum, tab = 'words') {
+      boyaUi.bookId = bookId;
+      boyaUi.lessonNum = Number(lessonNum);
+      boyaUi.lessonTab = tab;
+      boyaUi.activeHintHanzi = null;
+      saveBoyaState();
+      renderBoyaView();
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+    }
+
+    function closeBoyaLesson() {
+      boyaUi.lessonNum = null;
+      boyaUi.activeHintHanzi = null;
+      saveBoyaState();
+      renderBoyaView();
+    }
+
+    function setBoyaLessonTab(tab) {
+      boyaUi.lessonTab = tab;
+      boyaUi.activeHintHanzi = null;
+      saveBoyaState();
+      renderBoyaView();
+    }
+
+    function buildBoyaLessonsGridHtml(activeBook, dictMap) {
+      const q = (boyaUi.search || '').trim().toLowerCase();
+      const unitFilter = boyaUi.unitFilter || 'all';
+      const filteredLessons = (activeBook.lessons || []).filter(l => {
+        if (unitFilter !== 'all' && (l.unit || '') !== unitFilter) return false;
+        if (!q) return true;
+        if (String(l.num) === q || `урок ${l.num}`.includes(q)) return true;
+        if ((l.titleZh || '').toLowerCase().includes(q) || (l.titleRu || '').toLowerCase().includes(q)) return true;
+        if ((l.unit || '').toLowerCase().includes(q)) return true;
+        return (l.words || []).some(w => (w.hanzi || '').includes(q) || (w.ru || '').toLowerCase().includes(q));
+      });
+      if (filteredLessons.length === 0) {
+        return `<div class="col-span-full bg-white rounded-2xl border border-dashed border-stone-300 p-8 text-center text-sm text-stone-500">Уроки по запросу «${escapeHtml(boyaUi.search)}» не найдены.</div>`;
+      }
+      const isLs = activeBook.id === 'ls1';
+      return filteredLessons.map(lesson => {
+        const lp = getBoyaLessonProgress(lesson, dictMap);
+        const isDone = lp.total > 0 && lp.learned >= lp.total;
+        const gCount = (lesson.grammar || []).length;
+        return `
+          <button type="button" onclick="openBoyaLesson('${escapeJsAttr(activeBook.id)}', ${lesson.num})" class="text-left bg-white rounded-2xl border ${isDone ? 'border-emerald-300 bg-emerald-50/20' : 'border-stone-200 hover:border-[#C83E37]/50'} p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-3 group">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg ${isDone ? 'bg-emerald-100 text-[#1F7A5C]' : 'bg-stone-100 text-stone-700'}">Урок ${lesson.num}</span>
+                <span class="text-[11px] text-stone-400 truncate">${escapeHtml(lesson.unit || '')}</span>
+              </div>
+              <div class="text-lg font-bold hanzi text-stone-900 group-hover:text-[#C83E37] transition leading-snug">${escapeHtml(lesson.titleZh)}</div>
+              <div class="text-xs sm:text-sm font-medium text-stone-700 leading-snug">${escapeHtml(lesson.titleRu)}</div>
+            </div>
+            <div class="space-y-2 pt-2 border-t border-stone-100">
+              <div class="flex items-center justify-between text-[11px] text-stone-500">
+                <span>${lp.total} ${pluralWordsRu(lp.total)} · ${gCount} грамм. · ${isLs ? 'На слух' : 'Сюжет'}</span>
+                <span class="font-semibold ${lp.learned > 0 ? 'text-[#1F7A5C]' : 'text-stone-400'} tabular-nums">${lp.learned}/${lp.total}</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-stone-100 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300 ${isDone ? 'bg-[#1F7A5C]' : (isLs ? 'bg-[#1F7A5C]/80' : 'bg-[#C83E37]')}" style="width:${lp.pct}%"></div>
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    function onBoyaSearchInput(val) {
+      boyaUi.search = val;
+      if (val && val.trim() && boyaUi.unitFilter !== 'all') {
+        boyaUi.unitFilter = 'all';
+        renderBoyaView();
+        const inp = document.getElementById('boya-lesson-search');
+        if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
+        return;
+      }
+      const grid = document.getElementById('boya-lessons-grid');
+      const activeBook = getBoyaBook(boyaUi.bookId);
+      if (grid && activeBook) {
+        grid.innerHTML = buildBoyaLessonsGridHtml(activeBook, buildDictByHanziMap());
+        return;
+      }
+      renderBoyaView();
+    }
+
+    function toggleBoyaStoryOpt(opt) {
+      if (opt === 'pinyin') boyaUi.storyShowPinyin = !boyaUi.storyShowPinyin;
+      if (opt === 'ru') boyaUi.storyShowRu = !boyaUi.storyShowRu;
+      saveBoyaState();
+      renderBoyaView();
+    }
+
+    function inspectBoyaHintWord(hanzi) {
+      boyaUi.activeHintHanzi = boyaUi.activeHintHanzi === hanzi ? null : hanzi;
+      speakChinese(hanzi);
+      renderBoyaView();
+    }
+
+    function speakAllBoyaDialogue(bookId, lessonNum) {
+      const lesson = getBoyaLesson(bookId, lessonNum);
+      if (!lesson || !lesson.practice || !Array.isArray(lesson.practice.prompts)) return;
+      const fullText = lesson.practice.prompts.map(p => p.zh).filter(Boolean).join(' ');
+      if (fullText) speakChinese(fullText);
+    }
+
+    function answerBoyaGrammarQuiz(bookId, lessonNum, gIdx, optIdx) {
+      const key = `${bookId}_${lessonNum}_${gIdx}`;
+      const already = boyaUi.grammarAnswers[key] !== undefined;
+      boyaUi.grammarAnswers[key] = optIdx;
+      saveBoyaState();
+      const lesson = getBoyaLesson(bookId, lessonNum);
+      const item = lesson && lesson.grammar && lesson.grammar[gIdx];
+      if (!already && item && item.quiz) {
+        const isRight = Number(optIdx) === Number(item.quiz.answer);
+        recordDailyActivity(1);
+        if (isRight) {
+          state.streak += 1;
+          playStampSound();
+        } else {
+          state.streak = 0;
+        }
+        saveState({ profileOnly: true });
+      }
+      renderBoyaView();
+    }
+
+    function answerBoyaListenQuiz(bookId, lessonNum, qIdx, optIdx) {
+      const key = `${bookId}_${lessonNum}_${qIdx}`;
+      const already = boyaUi.listenAnswers[key] !== undefined;
+      boyaUi.listenAnswers[key] = optIdx;
+      saveBoyaState();
+      const lesson = getBoyaLesson(bookId, lessonNum);
+      const item = lesson && lesson.practice && lesson.practice.listenQuiz && lesson.practice.listenQuiz[qIdx];
+      if (!already && item) {
+        const isRight = Number(optIdx) === Number(item.answer);
+        recordDailyActivity(1);
+        if (isRight) {
+          state.streak += 1;
+          playStampSound();
+        } else {
+          state.streak = 0;
+        }
+        saveState({ profileOnly: true });
+      }
+      renderBoyaView();
+    }
+
+    function toggleBoyaSpeakDone(bookId, lessonNum, dIdx) {
+      const key = `${bookId}_${lessonNum}_${dIdx}`;
+      const nextVal = !boyaUi.speakDone[key];
+      boyaUi.speakDone[key] = nextVal;
+      saveBoyaState();
+      if (nextVal) {
+        recordDailyActivity(1);
+        triggerHaptic(10);
+        saveState({ profileOnly: true });
+      }
+      renderBoyaView();
+    }
+
+    async function syncBoyaLessonWordsToDict(bookId, lessonNum) {
+      const book = getBoyaBook(bookId);
+      const lesson = getBoyaLesson(bookId, lessonNum);
+      if (!book || !lesson || !Array.isArray(lesson.words)) return { wordIds: [], addedCount: 0 };
+
+      const dictByHanzi = buildDictByHanziMap();
+      const tagLabel = `${book.shortTitle} · Ур. ${lesson.num}`;
+      const addedWords = [];
+      const wordIds = [];
+
+      lesson.words.forEach(lw => {
+        const existing = dictByHanzi.get(lw.hanzi);
+        if (existing) {
+          wordIds.push(existing.id);
+        } else {
+          const newW = normalizeWordSrs({
+            id: generateWordId('boya'),
+            hanzi: lw.hanzi,
+            pinyin: lw.pinyin || '',
+            ru: lw.ru || '',
+            en: lw.en || '',
+            pos: lw.pos || 'other',
+            measure: lw.measure || '',
+            tag: tagLabel,
+            note: lw.proper ? 'Имя / название' : '',
+            status: 'new',
+            mistakes: 0,
+            reviews: 0
+          });
+          state.words.unshift(newW);
+          dictByHanzi.set(newW.hanzi, newW);
+          addedWords.push(newW);
+          wordIds.push(newW.id);
+        }
+      });
+
+      if (addedWords.length > 0) {
+        markWordsDirty(addedWords);
+        saveState({ skipCloud: true, pending: true });
+        document.getElementById('nav-word-count').textContent = state.words.length;
+        if (isCloudConnected && supabaseClient && state.currentUser) {
+          syncDirtyChangesToCloud(addedWords).catch(() => {});
+        }
+      }
+      return { wordIds, addedCount: addedWords.length };
+    }
+
+    async function addBoyaLessonWordsToDict(bookId, lessonNum) {
+      const res = await syncBoyaLessonWordsToDict(bookId, lessonNum);
+      if (res.addedCount > 0) {
+        showToast(`Добавлено слов урока в словарь: +${res.addedCount}`);
+      } else {
+        showToast('Все слова этого урока уже есть в твоём словаре ✓');
+      }
+      renderBoyaView();
+    }
+
+    async function startBoyaLessonSrs(bookId, lessonNum) {
+      const book = getBoyaBook(bookId);
+      const lesson = getBoyaLesson(bookId, lessonNum);
+      if (!book || !lesson) return;
+      const res = await syncBoyaLessonWordsToDict(bookId, lessonNum);
+      if (res.wordIds.length === 0) {
+        showToast('В этом уроке пока нет слов');
+        return;
+      }
+      state.activeLessonFilter = {
+        bookId,
+        lessonNum: lesson.num,
+        label: `${book.shortTitle} · Урок ${lesson.num}`,
+        titleZh: lesson.titleZh,
+        titleRu: lesson.titleRu,
+        wordIds: res.wordIds
+      };
+      state.trainerScope = 'lesson';
+      state.trainerMode = 'flashcards';
+      trainerSession.index = 0;
+      trainerSession.lockedWordId = null;
+      trainerSession.toneChoices = [];
+      trainerSession.toneChecked = false;
+      trainerSession.quizOptions = [];
+      trainerSession.quizAnswered = false;
+      trainerSession.matchPairs = [];
+      trainerSession.typeChecked = false;
+      trainerSession.typeResult = null;
+      trainerSession.typeInput = '';
+      resetSrsQueue();
+      switchTab('trainers');
+      showToast(`Карточки по уроку ${lesson.num}: ${res.wordIds.length} ${pluralWordsRu(res.wordIds.length)}`);
+    }
+
+    function returnToActiveBoyaLesson() {
+      if (state.activeLessonFilter) {
+        openBoyaLesson(state.activeLessonFilter.bookId, state.activeLessonFilter.lessonNum, 'words');
+      }
+      switchTab('boya');
+    }
+
+    function renderBoyaView() {
+      const root = document.getElementById('boya-root');
+      if (!root) return;
+      const booksMap = getBoyaBooksMap();
+      const bookList = ['elem1', 'ls1'].map(id => booksMap[id]).filter(Boolean);
+      if (bookList.length === 0) {
+        root.innerHTML = `<div class="bg-white rounded-2xl border border-stone-200 p-8 text-center text-sm text-stone-500">Загружаем модули учебника Boya Chinese…</div>`;
+        return;
+      }
+      const dictMap = buildDictByHanziMap();
+
+      if (boyaUi.lessonNum != null) {
+        const book = getBoyaBook(boyaUi.bookId) || bookList[0];
+        const lesson = getBoyaLesson(book.id, boyaUi.lessonNum);
+        if (lesson) {
+          syncBoyaHashRoute();
+          renderBoyaLessonDetail(root, book, lesson, dictMap);
+          safeCreateIcons();
+          return;
+        }
+        boyaUi.lessonNum = null;
+      }
+
+      const activeBook = getBoyaBook(boyaUi.bookId) || bookList[0];
+      const unitsMap = new Map();
+      (activeBook.lessons || []).forEach(l => {
+        if (!l.unit) return;
+        if (!unitsMap.has(l.unit)) unitsMap.set(l.unit, { unit: l.unit, first: l.num, last: l.num });
+        else unitsMap.get(l.unit).last = l.num;
+      });
+      const unitList = Array.from(unitsMap.values());
+      if (boyaUi.unitFilter !== 'all' && !unitsMap.has(boyaUi.unitFilter)) {
+        boyaUi.unitFilter = 'all';
+      }
+      syncBoyaHashRoute();
+
+      const bookCardsHtml = bookList.map(b => {
+        const isActive = b.id === activeBook.id;
+        const bp = getBoyaBookProgress(b, dictMap);
+        return `
+          <button type="button" onclick="selectBoyaBook('${escapeJsAttr(b.id)}')" class="text-left p-4 sm:p-5 rounded-2xl border-2 transition flex flex-col justify-between gap-3 ${isActive ? 'bg-white border-[#C83E37] shadow-md shadow-[#C83E37]/10' : 'bg-white/80 border-stone-200 hover:border-stone-300 shadow-xs'}">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${b.badgeCls}">${escapeHtml(b.badge)}</span>
+                ${isActive ? `<span class="text-[11px] font-semibold text-[#C83E37]">Выбрана ✓</span>` : ''}
+              </div>
+              <div class="font-bold text-stone-900 text-base sm:text-lg leading-snug">${escapeHtml(b.title)}</div>
+              <div class="text-xs font-medium text-stone-500 hanzi">${escapeHtml(b.zhTitle)}</div>
+              <p class="text-xs text-stone-500 leading-relaxed">${escapeHtml(b.subtitle)}</p>
+            </div>
+            <div class="space-y-1.5 pt-2 border-t border-stone-100">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-stone-500">${bp.lessonCount} уроков · ${bp.totalWords} ${pluralWordsRu(bp.totalWords)}</span>
+                <span class="font-bold ${bp.pct > 0 ? 'text-[#1F7A5C]' : 'text-stone-400'}">${bp.pct}%</span>
+              </div>
+              <div class="h-2 rounded-full bg-stone-100 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300 ${b.id === 'ls1' ? 'bg-[#1F7A5C]' : 'bg-[#C83E37]'}" style="width:${bp.pct}%"></div>
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+
+      const unitPillsHtml = unitList.length > 1 ? `
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label="Фильтр по блокам">
+          <button type="button" onclick="setBoyaUnitFilter('all')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${boyaUi.unitFilter === 'all' ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-600 border-stone-200 hover:border-stone-300'}">
+            Все (${activeBook.lessons.length})
+          </button>
+          ${unitList.map(u => {
+            const shortName = u.unit.split('·')[0].trim();
+            const active = boyaUi.unitFilter === u.unit;
+            return `<button type="button" title="${escapeHtml(u.unit)}" onclick="setBoyaUnitFilter('${escapeJsAttr(u.unit)}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${active ? 'bg-[#C83E37] text-white border-[#C83E37]' : 'bg-white text-stone-600 border-stone-200 hover:border-stone-300'}">${escapeHtml(shortName)} (${u.first}–${u.last})</button>`;
+          }).join('')}
+        </div>` : '';
+
+      const lessonsHtml = buildBoyaLessonsGridHtml(activeBook, dictMap);
+
+      root.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+          ${bookCardsHtml}
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-4 shadow-xs space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <h2 class="font-bold text-stone-900 text-sm sm:text-base">${escapeHtml(activeBook.title)}</h2>
+              <p class="text-xs text-stone-500">Выбери любой из ${activeBook.lessons.length} уроков — внутри слова (с карточками SRS), грамматика и практика.</p>
+            </div>
+            <div class="relative sm:w-64 shrink-0">
+              <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="boya-lesson-search" type="text" value="${escapeHtml(boyaUi.search)}" oninput="onBoyaSearchInput(this.value)" placeholder="Найти урок или слово..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-stone-200 focus:outline-none focus:border-[#C83E37]" />
+            </div>
+          </div>
+          ${unitPillsHtml}
+        </div>
+
+        <div id="boya-lessons-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          ${lessonsHtml}
+        </div>`;
+      safeCreateIcons();
+    }
+
+    function renderBoyaLessonDetail(root, book, lesson, dictMap) {
+      const lp = getBoyaLessonProgress(lesson, dictMap);
+      const isLs = book.id === 'ls1';
+      const lessons = book.lessons || [];
+      const curIdx = lessons.findIndex(l => l.num === lesson.num);
+      const prevLesson = curIdx > 0 ? lessons[curIdx - 1] : null;
+      const nextLesson = curIdx >= 0 && curIdx + 1 < lessons.length ? lessons[curIdx + 1] : null;
+      const tab = boyaUi.lessonTab || 'words';
+
+      let bodyHtml = '';
+
+      if (tab === 'words') {
+        const missingCount = lesson.words.filter(w => !dictMap.has(w.hanzi)).length;
+        bodyHtml = `
+          <div class="bg-gradient-to-r from-[#FDF2F2] via-white to-emerald-50/50 rounded-2xl border border-stone-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="text-sm font-bold text-stone-900">Слова урока (${lesson.words.length})</div>
+              <div class="text-xs text-stone-600">Запусти наши лёгкие карточки с печатью <span class="hanzi font-bold text-[#C83E37]">会</span> строго по этому уроку.</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" id="boya-learn-srs-btn" onclick="startBoyaLessonSrs('${escapeJsAttr(book.id)}', ${lesson.num})" class="px-4 py-2.5 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+                <span>Учить слова (${lesson.words.length})</span>
+              </button>
+              <button type="button" onclick="addBoyaLessonWordsToDict('${escapeJsAttr(book.id)}', ${lesson.num})" class="px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="${missingCount > 0 ? 'plus' : 'check'}" class="w-3.5 h-3.5 text-[#1F7A5C]"></i>
+                <span>${missingCount > 0 ? `В словарь (+${missingCount})` : 'Все в словаре'}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${lesson.words.map((w, idx) => {
+              const dw = dictMap.get(w.hanzi);
+              const sm = dw ? statusMeta(dw.status) : null;
+              return `
+                <article class="bg-white rounded-2xl border border-stone-200 p-4 shadow-2xs space-y-2.5 flex flex-col justify-between">
+                  <div class="space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="flex items-baseline gap-2.5 flex-wrap">
+                          <span class="text-xs font-medium text-stone-300 tabular-nums">${idx + 1}.</span>
+                          <span class="text-2xl sm:text-3xl font-bold hanzi text-stone-900">${escapeHtml(w.hanzi)}</span>
+                          <span class="text-sm font-semibold">${renderTonePinyin(w.pinyin, true)}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                          ${w.proper ? `<span title="专有名词 — имя собственное или название" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">Имя / название</span>` : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">${posLabel(w.pos)}</span>`}
+                          ${sm ? `<span class="text-[10px] px-2 py-0.5 rounded-full border ${sm.cls} font-medium">${sm.label}</span>` : ''}
+                        </div>
+                      </div>
+                      <button type="button" onclick="speakChinese('${escapeJsAttr(w.hanzi)}')" title="Озвучить слово" aria-label="Озвучить слово" class="p-2 rounded-xl bg-stone-50 hover:bg-red-50 text-stone-600 hover:text-[#C83E37] transition shrink-0">
+                        <i data-lucide="volume-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                    <div class="text-sm font-semibold text-stone-900">${escapeHtml(w.ru)}</div>
+                  </div>
+                  ${w.exZh ? `
+                    <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100 flex items-start justify-between gap-2">
+                      <div class="min-w-0 space-y-0.5">
+                        <div class="text-sm font-bold hanzi text-stone-900">${escapeHtml(w.exZh)}</div>
+                        ${w.exPy ? `<div class="text-[11px] text-stone-500">${renderTonePinyin(w.exPy, true)}</div>` : ''}
+                        <div class="text-xs text-stone-600">${escapeHtml(w.exRu || '')}</div>
+                      </div>
+                      <button type="button" onclick="speakChinese('${escapeJsAttr(w.exZh)}')" title="Озвучить пример" aria-label="Озвучить пример" class="p-1.5 rounded-lg bg-white border border-stone-200 hover:border-[#C83E37] text-stone-500 hover:text-[#C83E37] shrink-0 transition">
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>` : ''}
+                </article>`;
+            }).join('')}
+          </div>`;
+      } else if (tab === 'grammar') {
+        const grammarList = Array.isArray(lesson.grammar) ? lesson.grammar : [];
+        bodyHtml = `
+          <div class="space-y-4">
+            ${grammarList.map((g, gIdx) => {
+              const qKey = `${book.id}_${lesson.num}_${gIdx}`;
+              const chosen = boyaUi.grammarAnswers[qKey];
+              const answered = chosen !== undefined;
+              const quiz = g.quiz;
+              return `
+                <article class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-6 shadow-xs space-y-4">
+                  <div class="space-y-1.5">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#FDF2F2] border border-[#C83E37]/25 text-[#C83E37] font-bold text-sm sm:text-base hanzi">
+                      ${escapeHtml(g.formula)}
+                    </div>
+                    <h3 class="font-bold text-stone-900 text-base">${escapeHtml(g.title)}</h3>
+                    <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${escapeHtml(g.desc)}</p>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${(g.examples || []).map(ex => `
+                      <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/70 flex items-start justify-between gap-2">
+                        <div class="min-w-0 space-y-0.5">
+                          <div class="text-base font-bold hanzi text-stone-900">${escapeHtml(ex.zh)}</div>
+                          <div class="text-xs text-stone-500">${ex.py ? renderTonePinyin(ex.py, true) : ''}</div>
+                          <div class="text-xs text-stone-700 font-medium">${escapeHtml(ex.ru || '')}</div>
+                        </div>
+                        <button type="button" onclick="speakChinese('${escapeJsAttr(ex.zh)}')" aria-label="Озвучить пример" class="p-1.5 rounded-lg bg-white border border-stone-200 hover:border-[#C83E37] text-stone-600 hover:text-[#C83E37] shrink-0 transition">
+                          <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>`).join('')}
+                  </div>
+
+                  ${quiz ? `
+                    <div class="pt-3 border-t border-stone-100 space-y-2.5">
+                      <div class="text-xs font-bold uppercase tracking-wide text-[#1F7A5C]">Мини-проверка</div>
+                      <div class="text-sm font-semibold text-stone-900">${escapeHtml(quiz.prompt)}</div>
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        ${(quiz.options || []).map((opt, oIdx) => {
+                          let cls = 'border-stone-200 bg-white hover:border-stone-400 text-stone-800';
+                          if (answered) {
+                            if (oIdx === Number(quiz.answer)) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-200';
+                            else if (oIdx === Number(chosen)) cls = 'border-red-400 bg-red-50 text-red-900';
+                            else cls = 'border-stone-200 bg-stone-50 text-stone-400 opacity-60';
+                          }
+                          return `
+                            <button type="button" onclick="answerBoyaGrammarQuiz('${escapeJsAttr(book.id)}', ${lesson.num}, ${gIdx}, ${oIdx})" class="px-3.5 py-2.5 rounded-xl border text-left text-sm font-semibold hanzi transition ${cls}">
+                              ${escapeHtml(opt)}
+                            </button>`;
+                        }).join('')}
+                      </div>
+                      ${answered ? `
+                        <div class="p-2.5 rounded-xl text-xs font-medium ${Number(chosen) === Number(quiz.answer) ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-900 border border-amber-200'}">
+                          ${Number(chosen) === Number(quiz.answer) ? '✓ Верно! ' : 'Подсказка: '}${escapeHtml(quiz.explain || '')}
+                        </div>` : ''}
+                    </div>` : ''}
+                </article>`;
+            }).join('')}
+          </div>`;
+      } else {
+        const pr = lesson.practice || {};
+        const hintWords = (pr.hintWords && pr.hintWords.length ? pr.hintWords : lesson.words.slice(0, 8).map(w => w.hanzi));
+        const activeHintObj = boyaUi.activeHintHanzi ? lesson.words.find(w => w.hanzi === boyaUi.activeHintHanzi) : null;
+
+        const hintStripHtml = `
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 space-y-2.5">
+            <div class="text-xs font-bold text-stone-700">Опорные слова урока (нажми — озвучит и покажет перевод):</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${hintWords.map(h => {
+                const isAct = boyaUi.activeHintHanzi === h;
+                return `<button type="button" onclick="inspectBoyaHintWord('${escapeJsAttr(h)}')" class="px-3 py-1.5 rounded-xl border text-sm font-bold hanzi transition ${isAct ? 'bg-[#C83E37] text-white border-[#C83E37]' : 'bg-stone-50 hover:bg-red-50 text-stone-800 border-stone-200'}">${escapeHtml(h)}</button>`;
+              }).join('')}
+            </div>
+            ${activeHintObj ? `
+              <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                <div>
+                  <strong class="hanzi text-base text-stone-900 mr-1.5">${escapeHtml(activeHintObj.hanzi)}</strong>
+                  <span class="font-semibold mr-1.5">${renderTonePinyin(activeHintObj.pinyin, false)}</span>
+                  <span class="text-stone-700">— ${escapeHtml(activeHintObj.ru)}</span>
+                </div>
+                <button type="button" onclick="speakChinese('${escapeJsAttr(activeHintObj.hanzi)}')" aria-label="Озвучить слово" class="p-1.5 rounded-lg bg-white border border-amber-200 text-[#C83E37] shrink-0"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+              </div>` : ''}
+          </div>`;
+
+        if (isLs) {
+          const lqList = Array.isArray(pr.listenQuiz) ? pr.listenQuiz : [];
+          const sdList = Array.isArray(pr.speakDrills) ? pr.speakDrills : [];
+          const dlgList = Array.isArray(pr.prompts) ? pr.prompts : [];
+
+          bodyHtml = `
+            <div class="space-y-4">
+              <!-- 1. Blind Listening Comprehension Quiz -->
+              <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-xs space-y-4">
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wide text-[#1F7A5C]">1. Понимание на слух</div>
+                  <h3 class="font-bold text-stone-900 text-base mt-0.5">${escapeHtml(pr.title || 'Слушай и выбирай ответ')}</h3>
+                  <p class="text-xs sm:text-sm text-stone-500 mt-0.5">${escapeHtml(pr.summary || 'Сначала послушай фразу без текста и выбери верный ответ.')}</p>
+                </div>
+                <div class="space-y-3">
+                  ${lqList.map((q, qIdx) => {
+                    const key = `${book.id}_${lesson.num}_${qIdx}`;
+                    const chosen = boyaUi.listenAnswers[key];
+                    const answered = chosen !== undefined;
+                    return `
+                      <div class="p-3.5 sm:p-4 rounded-2xl bg-stone-50/80 border border-stone-200/80 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <span class="text-xs font-bold text-stone-500">Аудио ${qIdx + 1}</span>
+                          <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="speakChinese('${escapeJsAttr(q.audioZh)}', 0.9)" class="h-8 px-3 rounded-xl bg-[#C83E37] hover:bg-[#A62F29] border border-transparent text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-2xs transition">
+                              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                              <span>Слушать 1×</span>
+                            </button>
+                            <button type="button" onclick="speakChinese('${escapeJsAttr(q.audioZh)}', 0.65)" class="h-8 px-2.5 rounded-xl bg-white border border-stone-200 hover:border-[#C83E37] text-stone-700 text-xs font-semibold inline-flex items-center justify-center transition">
+                              0.7× медленно
+                            </button>
+                          </div>
+                        </div>
+                        <div class="text-sm font-semibold text-stone-900">${escapeHtml(q.question)}</div>
+                        <div class="grid grid-cols-1 gap-2">
+                          ${(q.options || []).map((opt, oIdx) => {
+                            let cls = 'border-stone-200 bg-white hover:border-stone-400 text-stone-800';
+                            if (answered) {
+                              if (oIdx === Number(q.answer)) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-200';
+                              else if (oIdx === Number(chosen)) cls = 'border-red-400 bg-red-50 text-red-900';
+                              else cls = 'border-stone-200 bg-white text-stone-400 opacity-60';
+                            }
+                            return `
+                              <button type="button" onclick="answerBoyaListenQuiz('${escapeJsAttr(book.id)}', ${lesson.num}, ${qIdx}, ${oIdx})" class="px-3.5 py-2.5 rounded-xl border text-left text-xs sm:text-sm font-medium transition ${cls}">
+                                ${escapeHtml(opt)}
+                              </button>`;
+                          }).join('')}
+                        </div>
+                        ${answered ? `
+                          <div class="p-3 rounded-xl bg-white border border-emerald-200 space-y-0.5">
+                            <div class="text-[11px] font-bold text-[#1F7A5C]">Расшифровка аудио:</div>
+                            <div class="text-base font-bold hanzi text-stone-900">${escapeHtml(q.audioZh)}</div>
+                            <div class="text-xs text-stone-500">${q.audioPy ? renderTonePinyin(q.audioPy, true) : ''}</div>
+                            <div class="text-xs text-stone-700">${escapeHtml(q.audioRu || '')}</div>
+                          </div>` : ''}
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- 2. Speaking / Repeat-Aloud Drills -->
+              <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-xs space-y-3">
+                <div class="text-xs font-bold uppercase tracking-wide text-[#C83E37]">2. Говорение — повтори вслух</div>
+                <div class="space-y-2.5">
+                  ${sdList.map((d, dIdx) => {
+                    const done = !!boyaUi.speakDone[`${book.id}_${lesson.num}_${dIdx}`];
+                    return `
+                      <div class="p-3.5 rounded-xl border ${done ? 'border-emerald-300 bg-emerald-50/40' : 'border-stone-200 bg-stone-50/50'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div class="space-y-0.5 min-w-0">
+                          <div class="text-base font-bold hanzi text-stone-900">${escapeHtml(d.zh)}</div>
+                          <div class="text-xs text-stone-500">${d.py ? renderTonePinyin(d.py, true) : ''}</div>
+                          <div class="text-xs text-stone-700 font-medium">${escapeHtml(d.ru || '')}</div>
+                          ${d.tip ? `<div class="text-[11px] text-amber-800 pt-0.5">💡 ${escapeHtml(d.tip)}</div>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <button type="button" onclick="speakChinese('${escapeJsAttr(d.zh)}', 0.85)" class="p-2 rounded-xl bg-white border border-stone-200 hover:border-[#C83E37] text-stone-700 hover:text-[#C83E37] transition" aria-label="Слушать фразу">
+                            <i data-lucide="volume-2" class="w-4 h-4"></i>
+                          </button>
+                          <button type="button" onclick="toggleBoyaSpeakDone('${escapeJsAttr(book.id)}', ${lesson.num}, ${dIdx})" class="px-3 py-2 rounded-xl text-xs font-semibold transition ${done ? 'bg-[#1F7A5C] text-white' : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-100'}">
+                            ${done ? 'Повторил ✓' : 'Повторил'}
+                          </button>
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- 3. Mini Dialogue -->
+              ${dlgList.length > 0 ? `
+                <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-xs space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs font-bold uppercase tracking-wide text-stone-500">3. Мини-диалог урока</div>
+                    <button type="button" onclick="speakAllBoyaDialogue('${escapeJsAttr(book.id)}', ${lesson.num})" class="px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                      <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                      <span>Слушать весь диалог</span>
+                    </button>
+                  </div>
+                  <div class="space-y-2">
+                    ${dlgList.map(line => `
+                      <div class="p-3 rounded-xl bg-stone-50 border border-stone-100 flex items-start justify-between gap-2">
+                        <div class="space-y-0.5 min-w-0">
+                          <div class="text-base font-bold hanzi text-stone-900">${escapeHtml(line.zh)}</div>
+                          <div class="text-xs text-stone-500">${line.py ? renderTonePinyin(line.py, true) : ''}</div>
+                          <div class="text-xs text-stone-700">${escapeHtml(line.ru || '')}</div>
+                        </div>
+                        <button type="button" onclick="speakChinese('${escapeJsAttr(line.zh)}')" aria-label="Озвучить реплику" class="p-1.5 rounded-lg bg-white border border-stone-200 text-stone-600 hover:text-[#C83E37] shrink-0">
+                          <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>`).join('')}
+                  </div>
+                </div>` : ''}
+
+              ${hintStripHtml}
+            </div>`;
+        } else {
+          // Elementary I: Story & Retell Practice
+          const prompts = Array.isArray(pr.prompts) ? pr.prompts : [];
+          bodyHtml = `
+            <div class="space-y-4">
+              <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-6 shadow-xs space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="text-xs font-bold uppercase tracking-wide text-[#C83E37]">Сюжет и пересказ (故事)</div>
+                    <h3 class="font-bold text-stone-900 text-base sm:text-lg">${escapeHtml(pr.title || lesson.titleRu)}</h3>
+                    <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${escapeHtml(pr.summary || '')}</p>
+                  </div>
+                  <button type="button" onclick="speakAllBoyaDialogue('${escapeJsAttr(book.id)}', ${lesson.num})" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition">
+                    <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                    <span>Озвучить всё</span>
+                  </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 text-xs text-stone-600 pt-1">
+                  <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                    <input type="checkbox" ${boyaUi.storyShowPinyin ? 'checked' : ''} onchange="toggleBoyaStoryOpt('pinyin')" class="accent-[#C83E37] rounded" />
+                    <span>Показывать пиньинь</span>
+                  </label>
+                  <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                    <input type="checkbox" ${boyaUi.storyShowRu ? 'checked' : ''} onchange="toggleBoyaStoryOpt('ru')" class="accent-[#C83E37] rounded" />
+                    <span>Показывать перевод</span>
+                  </label>
+                </div>
+
+                <div class="space-y-2.5">
+                  ${prompts.map((p, idx) => `
+                    <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/70 flex items-start justify-between gap-2.5">
+                      <div class="space-y-1 min-w-0">
+                        <div class="text-base sm:text-lg font-bold hanzi text-stone-900">${idx + 1}. ${escapeHtml(p.zh)}</div>
+                        ${boyaUi.storyShowPinyin && p.py ? `<div class="text-xs text-stone-500">${renderTonePinyin(p.py, true)}</div>` : ''}
+                        ${boyaUi.storyShowRu && p.ru ? `<div class="text-xs sm:text-sm text-stone-700">${escapeHtml(p.ru)}</div>` : ''}
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="speakChinese('${escapeJsAttr(p.zh)}', 0.9)" title="Слушать 1×" aria-label="Слушать фразу" class="p-2 rounded-xl bg-white border border-stone-200 hover:border-[#C83E37] text-stone-600 hover:text-[#C83E37] transition">
+                          <i data-lucide="volume-2" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="speakChinese('${escapeJsAttr(p.zh)}', 0.65)" title="Медленно 0.7×" aria-label="Слушать медленно" class="px-2 py-1.5 rounded-xl bg-white border border-stone-200 hover:border-[#C83E37] text-[11px] font-semibold text-stone-600 transition">0.7×</button>
+                      </div>
+                    </div>`).join('')}
+                </div>
+              </div>
+
+              ${hintStripHtml}
+            </div>`;
+        }
+      }
+
+      root.innerHTML = `
+        <!-- Lesson Header Card -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="closeBoyaLesson()" class="px-3 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-semibold text-stone-700 flex items-center gap-1 transition shrink-0">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>Все уроки</span>
+            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${prevLesson ? `<button type="button" onclick="openBoyaLesson('${escapeJsAttr(book.id)}', ${prevLesson.num}, '${escapeJsAttr(tab)}')" class="px-2.5 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-medium text-stone-600">← Ур. ${prevLesson.num}</button>` : ''}
+              ${nextLesson ? `<button type="button" onclick="openBoyaLesson('${escapeJsAttr(book.id)}', ${nextLesson.num}, '${escapeJsAttr(tab)}')" class="px-2.5 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-medium text-stone-600">Ур. ${nextLesson.num} →</button>` : ''}
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${book.badgeCls}">${escapeHtml(book.shortTitle)} · Урок ${lesson.num}</span>
+                ${lesson.unit ? `<span class="text-xs text-stone-400 truncate">${escapeHtml(lesson.unit)}</span>` : ''}
+              </div>
+              <h2 class="space-y-0.5">
+                <span class="block text-xl sm:text-2xl font-bold hanzi text-stone-900 leading-snug">${escapeHtml(lesson.titleZh)}</span>
+                <span class="block text-sm sm:text-base font-medium text-stone-500 leading-snug">${escapeHtml(lesson.titleRu)}</span>
+              </h2>
+            </div>
+            <div class="sm:w-52 shrink-0 space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-stone-500">Прогресс урока</span>
+                <span class="font-bold text-[#1F7A5C] tabular-nums">${lp.learned}/${lp.total} (${lp.pct}%)</span>
+              </div>
+              <div class="h-2 rounded-full bg-stone-100 overflow-hidden">
+                <div class="h-full rounded-full bg-[#1F7A5C] transition-all duration-300" style="width:${lp.pct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Clean Module Tabs -->
+          <div class="grid grid-cols-3 gap-1.5 bg-stone-100 p-1 rounded-xl">
+            <button type="button" data-boya-tab="words" onclick="setBoyaLessonTab('words')" class="py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1 ${tab === 'words' ? 'bg-white text-[#C83E37] shadow-xs' : 'text-stone-600 hover:text-stone-900'}">
+              <span>Слова</span>
+              <span class="hanzi text-[11px] opacity-70 hidden sm:inline">生词</span>
+              <span class="text-[11px] opacity-75">(${lesson.words.length})</span>
+            </button>
+            <button type="button" data-boya-tab="grammar" onclick="setBoyaLessonTab('grammar')" class="py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1 ${tab === 'grammar' ? 'bg-white text-[#C83E37] shadow-xs' : 'text-stone-600 hover:text-stone-900'}">
+              <span>Грамматика</span>
+              <span class="hanzi text-[11px] opacity-70 hidden sm:inline">语法</span>
+            </button>
+            <button type="button" data-boya-tab="practice" onclick="setBoyaLessonTab('practice')" class="py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1 ${tab === 'practice' ? 'bg-white text-[#C83E37] shadow-xs' : 'text-stone-600 hover:text-stone-900'}">
+              <span>${isLs ? 'На слух' : 'Сюжет'}</span>
+              <span class="hanzi text-[11px] opacity-70 hidden sm:inline">${isLs ? '听说' : '故事'}</span>
+            </button>
+          </div>
+        </div>
+
+        ${bodyHtml}`;
+    }
+
+    // =========================================================================
     // 9. EVENT LISTENERS & INITIALIZATION
     // =========================================================================
 
@@ -7421,7 +8510,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
     });
 
     window.addEventListener('beforeunload', (e) => {
-      if (cloudSyncInFlight || hasPendingSyncWork()) {
+      if (isCloudConnected && state.currentUser && (cloudSyncInFlight || hasPendingSyncWork())) {
         e.preventDefault();
         e.returnValue = '';
       }
@@ -7697,6 +8786,7 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
         updateHidePinyinBtn();
         if (state.activeTab === 'dictionary') renderDictionary();
         if (state.activeTab === 'trainers') renderTrainer();
+        if (state.activeTab === 'boya') renderBoyaView();
         if (state.activeTab === 'sentences') renderSentencesArea();
       });
 
@@ -8763,15 +9853,18 @@ create policy "words_delete_own" on public.words for delete using (auth.uid() = 
       URL.revokeObjectURL(url);
     }
 
-    // Boot — land immediately on Cards ("Тренажёры") for instant 5-second start!
+    // Boot — restore Boya route if present, else land straight on Cards for instant 5-second start!
     loadState();
+    loadBoyaState();
     bindEvents();
     updateHidePinyinBtn();
     updateHeaderUserUI();
     updateAdminNavVisibility();
     document.getElementById('nav-word-count').textContent = state.words.length;
     updateDailyGoalBadge();
-    switchTab(state.words.length > 0 ? 'trainers' : 'dictionary');
+    if (!restoreBoyaHashRoute()) {
+      switchTab(state.words.length > 0 ? 'trainers' : 'dictionary');
+    }
     checkUrlSyncHash();
     initSupabaseCloud();
 
